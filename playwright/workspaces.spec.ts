@@ -478,6 +478,18 @@ test.describe('leaving an organization', () => {
     await expect(page.getByTestId('workspace-option-acme')).toHaveCount(0)
   })
 
+  test('any organization can be left from the list, without opening it', async ({ page }) => {
+    await page.goto('/w/local/dashboard?scenario=app&workspaces=org')
+    await page.getByTestId('workspace-switcher').click()
+    await page.getByTestId('workspace-leave-acme').click()
+    const confirm = page.getByRole('alertdialog')
+    await expect(confirm).toContainText('Acme Corp')
+    await confirm.getByRole('button', { name: 'Sair' }).click()
+    await expect(page).toHaveURL(/\/w\/local\/dashboard/)
+    await page.getByTestId('workspace-switcher').click()
+    await expect(page.getByTestId('workspace-option-acme')).toHaveCount(0)
+  })
+
   test('cancel keeps the organization', async ({ page }) => {
     await page.goto('/w/acme/dashboard?scenario=app&workspaces=org')
     await page.getByTestId('workspace-switcher').click()

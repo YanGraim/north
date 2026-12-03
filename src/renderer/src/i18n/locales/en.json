@@ -976,6 +976,7 @@
       "signInFailed": "Could not sign in."
     },
     "leave": "Leave this organization",
+    "leaveNamed": "Leave {{name}}",
     "leaveTitle": "Leave {{name}}?",
     "leaveBody": "North forgets this organization on this computer and ends your session. Nothing is deleted on the server; you can add it again later.",
     "leaveConfirm": "Leave",

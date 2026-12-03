@@ -488,7 +488,10 @@ export class WorkspaceRegistry {
     const source = this.remoteFor(workspace)
     source.events?.stop()
     source.events = null
-    await source.client.logout()
+    // Best effort and not awaited: the server may be gone for good (moved, shut
+    // down), and forgetting the organization must not wait on it. logout() reads
+    // the refresh token synchronously, before forget() wipes it.
+    void source.client.logout()
     if (this.active.workspace.id === id) {
       this.active = {
         workspace: this.workspaces.get(LOCAL_WORKSPACE_ID) as Workspace,

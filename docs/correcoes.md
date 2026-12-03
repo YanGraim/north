@@ -1,6 +1,6 @@
 # Correções (bugs)
 
-- **Última atualização:** 2026-11-15
+- **Última atualização:** 2026-12-03
 
 Registro de defeitos, regressões e comportamentos inesperados em funcionalidades existentes, da abertura à correção. Procedimento: skill `ciclo-vida-recursos` (Fase 5). Commits de correção usam `fix(scope): ...` com o trailer `Refs: BUG-XXX`.
 
@@ -30,6 +30,7 @@ Registro de defeitos, regressões e comportamentos inesperados em funcionalidade
 | BUG-004 | Abrir o painel de log deixa a janela preta | REC-004 / REC-008 | Alta | Windows | ✅ Corrigido | 2026-10-31 | 2026-10-31 |
 | BUG-005 | Gancho OSC 7 aparece cortado no terminal ao conectar | REC-010 | Baixa | todas | ✅ Corrigido | 2026-11-04 | 2026-11-04 |
 | BUG-006 | Parâmetro "Tag de deploy" não lista tags no workflow da organização | REC-024 | Alta | todas | ✅ Corrigido | 2026-11-12 | 2026-11-15 (0.1.56) |
+| BUG-007 | Organização cujo servidor não existe mais não pode ser removida | REC-022 | Média | todas | ✅ Corrigido | 2026-12-03 | 2026-12-03 |
 
 ## Detalhamento
 
@@ -166,6 +167,28 @@ Os erros de listagem passam a ocultar senha Git, `user:senha@` da URL, token Bas
 **Arquivos:** `src/main/services/workflows/auth-wrap.ts`, `src/main/services/workflows/auth-wrap.test.ts`, `src/main/services/workflows/list-git-tags-service.ts`, `src/main/services/workflows/list-git-tags-service.test.ts`
 **Corrigido em:** 2026-11-15 (0.1.56, PR #9)
 **Validação:** validado por testes automatizados (list-git-tags-service, auth-wrap); não validado ao vivo no servidor da organização.
+
+### BUG-007 — Organização cujo servidor não existe mais não pode ser removida
+
+- **Área / Recurso:** workspaces/server (ADR 0018)
+- **Severidade:** Média (a organização morta fica presa no seletor; sem perda de dados)
+- **Plataforma:** todas
+- **Status:** ✅ Corrigido
+- **Reportado em:** 2026-12-03
+
+**Passos para reproduzir:**
+1. Adicionar uma organização (ex.: o North Server da Locaweb).
+2. Desligar ou apagar esse servidor.
+3. Abrir o seletor de workspace e tentar remover a organização.
+
+**Esperado:** remover a organização da lista.
+**Atual:** **Sair desta organização** só aparece com a organização aberta, e ela não abre porque o servidor não responde.
+
+**Causa raiz:** a saída dependia de ativar a organização antes (`WorkspaceSwitcher` só mostrava o item para `current`), e `removeOrganization` no main esperava o `logout` no servidor (até 15 s de timeout) antes de esquecer a organização.
+
+**Solução:** cada organização da lista ganha um ícone de saída que abre a mesma confirmação, sem ativar a organização. No main, o `logout` no servidor virou melhor esforço e não é aguardado: a organização é esquecida (token local apagado do vault) mesmo com o servidor fora do ar. Manual (visão geral) atualizado nos 3 idiomas.
+**Arquivos:** `src/main/workspaces/workspace-registry.ts`, `src/main/workspaces/workspace-registry.test.ts`, `src/renderer/src/features/workspaces/WorkspaceSwitcher.tsx`, `src/renderer/src/i18n/locales/{pt-BR,en,es}.json`, `src/renderer/src/content/manual/{pt-BR,en,es}/overview.md`, `playwright/workspaces.spec.ts`
+**Corrigido em:** 2026-12-03
 
 <!--
 ### BUG-XXX — <Título>

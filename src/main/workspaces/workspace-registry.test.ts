@@ -181,6 +181,16 @@ describe('WorkspaceRegistry — organizations', () => {
     expect(vault.hasSecret(ref)).toBe(false)
   })
 
+  it('removes an organization whose server no longer exists', async () => {
+    const { registry } = setup()
+    const gone = await startTestServer()
+    const org = await registry.addOrganization({ serverUrl: gone.url, email: 'ivo@acme.com' })
+    await gone.stop()
+    await registry.removeOrganization(org.id)
+    expect(registry.activeId()).toBe(LOCAL_WORKSPACE_ID)
+    expect(registry.list().map((w) => w.id)).toEqual([LOCAL_WORKSPACE_ID])
+  })
+
   it('keeps organization passwords on the server, not in the local vault', async () => {
     const { registry, local } = setup()
     expect(registry.secrets().kind).toBe('local')
