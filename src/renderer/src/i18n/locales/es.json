@@ -976,6 +976,7 @@
       "signInFailed": "No se pudo iniciar sesión."
     },
     "leave": "Salir de esta organización",
+    "leaveNamed": "Salir de {{name}}",
     "leaveTitle": "¿Salir de {{name}}?",
     "leaveBody": "North olvida esta organización en este equipo y cierra tu sesión. No se borra nada en el servidor; puedes agregarla de nuevo después.",
     "leaveConfirm": "Salir",

@@ -59,16 +59,19 @@ export function WorkspaceSwitcher(): React.JSX.Element {
   const organizations = workspaces.filter((w) => w.kind === 'organization')
   const inOrganization = current?.kind === 'organization'
   const [adding, setAdding] = useState(false)
-  const [leaving, setLeaving] = useState(false)
+  // The organization being left: the open one, or any row of the list (its
+  // server may be gone for good, so leaving must not require opening it).
+  const [leaving, setLeaving] = useState<Workspace | null>(null)
   const remove = useRemoveOrganization()
   const can = usePermissions()
 
   const leave = async (): Promise<void> => {
-    if (!current || current.kind !== 'organization') return
+    if (!leaving) return
     try {
-      await remove.mutateAsync(current.id)
-      setLeaving(false)
-      void navigate(workspacePath(LOCAL_WORKSPACE_ID, '/dashboard'))
+      await remove.mutateAsync(leaving.id)
+      const wasCurrent = leaving.id === current?.id
+      setLeaving(null)
+      if (wasCurrent) void navigate(workspacePath(LOCAL_WORKSPACE_ID, '/dashboard'))
     } catch (error) {
       toast.error(formatIpcError(error))
     }
@@ -127,7 +130,20 @@ export function WorkspaceSwitcher(): React.JSX.Element {
               </p>
             ) : (
               organizations.map((workspace) => (
-                <WorkspaceOption key={workspace.id} workspace={workspace} t={t} />
+                <div key={workspace.id} className="flex items-center pr-1">
+                  <div className="min-w-0 flex-1">
+                    <WorkspaceOption workspace={workspace} t={t} />
+                  </div>
+                  <DropdownMenuItem
+                    data-testid={`workspace-leave-${workspace.id}`}
+                    aria-label={t('workspaces.leaveNamed', { name: workspace.name })}
+                    title={t('workspaces.leaveNamed', { name: workspace.name })}
+                    onSelect={() => setLeaving(workspace)}
+                    className="size-6 shrink-0 justify-center p-0 text-muted"
+                  >
+                    <LogOut className="size-3.5" aria-hidden />
+                  </DropdownMenuItem>
+                </div>
               ))
             )}
           </DropdownMenuRadioGroup>
@@ -148,7 +164,7 @@ export function WorkspaceSwitcher(): React.JSX.Element {
               ) : null}
               <DropdownMenuItem
                 data-testid="workspace-leave"
-                onSelect={() => setLeaving(true)}
+                onSelect={() => setLeaving(current)}
                 className="gap-2 text-muted"
               >
                 <LogOut className="size-3.5" aria-hidden />
@@ -159,11 +175,16 @@ export function WorkspaceSwitcher(): React.JSX.Element {
         </DropdownMenuContent>
       </DropdownMenu>
       <AddOrganizationDialog open={adding} onOpenChange={setAdding} />
-      <AlertDialog open={leaving} onOpenChange={setLeaving}>
+      <AlertDialog
+        open={leaving !== null}
+        onOpenChange={(open) => {
+          if (!open) setLeaving(null)
+        }}
+      >
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>
-              {t('workspaces.leaveTitle', { name: current?.name ?? '' })}
+              {t('workspaces.leaveTitle', { name: leaving?.name ?? '' })}
             </AlertDialogTitle>
             <AlertDialogDescription>{t('workspaces.leaveBody')}</AlertDialogDescription>
           </AlertDialogHeader>

@@ -1,6 +1,6 @@
 # Ideias (backlog)
 
-- **Última atualização:** 2026-11-15
+- **Última atualização:** 2026-12-03
 
 Primeiro passo de toda funcionalidade nova: a ideia é registrada aqui, amadurece e, quando aprovada, vira um recurso em [`recursos/`](./recursos/README.md). Defeitos em algo que já existe **não** entram aqui, e sim em [`correcoes.md`](./correcoes.md). O procedimento está na skill `ciclo-vida-recursos` (`.agents/skills/`).
 
@@ -47,6 +47,7 @@ Temas de longo prazo ainda sem forma de ideia continuam no [roadmap](./07-roadma
 | IDEIA-020 | Seleção de fontes da aplicação | 🚀 Promovida | Média | 🧠 High | 2026-11-04 | REC-020 |
 | IDEIA-021 | Problemas conhecidos no manual | 🚀 Promovida | Média | ⚡ Low | 2026-11-04 | REC-021 |
 | IDEIA-024 | Melhorias no auto-update | 🚀 Promovida | Média | ⚡ Low | 2026-11-13 | REC-026 |
+| IDEIA-025 | Cofre de senhas da equipe | 💡 Nova | Alta | 🧠 High | 2026-12-03 | — |
 
 ## Detalhamento
 
@@ -625,3 +626,22 @@ Sem `--global`, as duas opções valem só para aquele repositório. `HTTP/1.1` 
 **Notas técnicas:** Itens 1–4 ficam no main e no contrato de `UpdateStatus` (código de erro). Itens 5 e 6 mexem na UI de Configurações → Atualizações e pedem manual + what's new nos 3 idiomas. Para o 5, ver as ressalvas do OpenBot (`src/main/update-service.ts`, nightly-labs/openbot) sobre `autoInstallOnAppQuit` e o Squirrel.Mac. Risco fora do código: toda a cadeia do Mac depende do `.p12` "North Code Signing"; conferir a validade e manter backup fora do repositório.
 
 **Questões em aberto:** respondidas na promoção: intervalo de 4 h; itens 5 e 6 ficam fora desta etapa.
+
+### IDEIA-025 — Cofre de senhas da equipe
+
+- **Status:** 💡 Nova
+- **Prioridade:** Alta
+- **Esforço do agente:** 🧠 High
+- **Registrada em:** 2026-12-03
+- **Área:** workspaces/server · vault
+
+**Descrição:** Um gerenciador de senhas dentro do North, no Meu workspace e nas organizações: segredos avulsos que não são uma conexão (a `NORTH_MASTER_KEY` do North Server, senhas de root, chaves de API, contas de painéis), organizados em pastas, com gerador de senha, campo de notas, copiar sem exibir, histórico de versões e reveal auditado na organização.
+
+**Motivação:** A Gruppe não usa gerenciador de senhas. Na instalação do North Server no servidor da Hostinger (2026-12-03), a `NORTH_MASTER_KEY` gerada não tinha onde ficar guardada. Quem opera infraestrutura já guarda conexões no North; os outros segredos acabam em notas soltas ou no chat.
+
+**Impacto esperado:** Um lugar só, criptografado e com papéis, para tudo que a equipe precisa lembrar e não pode vazar.
+
+**Notas técnicas:** Partir do que já existe: Accesses tipo `login`/`other`, vault local (`safeStorage`) no Meu workspace, envelope encryption com `NORTH_MASTER_KEY` e reveal auditado no North Server (ADR 0018), papéis por projeto e equipes (REC-022). Segredo nunca no renderer além do reveal pedido; copiar com limpeza da área de transferência. Ponto delicado: a própria `NORTH_MASTER_KEY` não pode depender só do servidor que ela protege — guardar no Meu workspace (local) ou exportar cifrado. Provável ADR (modelo de dados e de segurança do cofre).
+
+**Questões em aberto:** Item novo no inventário ou evolução dos Accesses? Escopo da primeira versão (pastas, gerador, histórico, anexos, TOTP)? Importar de CSV/Bitwarden/KeePass? Precisa de extensão de navegador ou só o app?
+
