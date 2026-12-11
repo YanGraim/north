@@ -822,18 +822,20 @@ export function DatabaseStudioView({
         </Button>
       </SessionIdentityBar>
 
-      <ResizablePanelGroup orientation="horizontal" className="min-h-0 flex-1">
+      <ResizablePanelGroup orientation="horizontal" className="min-h-0 flex-1 p-2">
         <ResizablePanel id="schema" defaultSize="22%" minSize="14%" className="min-w-0">
-          <SchemaTree
-            tree={tree}
-            loading={loadingTree}
-            selected={selectedTable}
-            onOpenTable={openTable}
-          />
+          <div className="h-full min-h-0 overflow-hidden rounded-xl border border-border bg-surface">
+            <SchemaTree
+              tree={tree}
+              loading={loadingTree}
+              selected={selectedTable}
+              onOpenTable={openTable}
+            />
+          </div>
         </ResizablePanel>
-        <ResizableHandle />
+        <ResizableHandle className="mx-1 w-1 rounded-full bg-transparent hover:bg-border" />
         <ResizablePanel id="work" defaultSize="78%" minSize="40%" className="min-w-0">
-          <div className="flex h-full min-h-0 flex-col">
+          <div className="flex h-full min-h-0 flex-col overflow-hidden rounded-xl border border-border bg-surface">
             <StudioTabBar
               tabs={tabs}
               activeId={activeTab?.id ?? null}

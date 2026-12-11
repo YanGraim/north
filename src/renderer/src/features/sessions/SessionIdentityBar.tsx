@@ -34,30 +34,22 @@ export function SessionIdentityBar({
   return (
     <div
       className={cn(
-        'flex h-9 shrink-0 items-center gap-2 border-b px-3',
-        accent ? '' : 'border-border bg-surface',
+        'flex h-10 shrink-0 items-center gap-2.5 border-b border-border bg-surface px-3',
         className
       )}
-      style={
-        accent
-          ? {
-              borderColor: `${accent}4d`,
-              backgroundColor: `${accent}1a`
-            }
-          : undefined
-      }
+      style={accent ? { boxShadow: `inset 0 2px 0 ${accent}` } : undefined}
       data-testid="session-identity-bar"
     >
-      {identity ? (
-        <span className="inline-flex items-center gap-1.5 rounded-md bg-surface-elevated px-2 py-1 font-mono text-[11px] text-foreground">
-          <User className="size-3 text-muted" aria-hidden />
-          {identity}
-        </span>
-      ) : null}
-      <span className="inline-flex min-w-0 items-center gap-1.5 rounded-md bg-surface-elevated px-2 py-1 font-mono text-[11px] text-foreground">
-        <Folder className="size-3 shrink-0 text-muted" aria-hidden />
+      <span className="inline-flex min-w-0 items-center gap-1.5 text-[12.5px] font-semibold text-foreground">
+        <Folder className="size-3.5 shrink-0 text-muted" aria-hidden />
         <span className="truncate">{folderLabel}</span>
       </span>
+      {identity ? (
+        <span className="inline-flex min-w-0 items-center gap-1.5 font-mono text-[11.5px] text-muted">
+          <User className="size-3 shrink-0" aria-hidden />
+          <span className="truncate">{identity}</span>
+        </span>
+      ) : null}
       {hasContext && environmentName ? (
         <EnvironmentBadge
           name={environmentName}

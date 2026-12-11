@@ -323,7 +323,8 @@
     "details": {
       "startupDirectory": "Initial directory",
       "logFiles": "Log files",
-      "follow": "Follow"
+      "follow": "Follow",
+      "path": "Path"
     },
     "session": {
       "startupDirectoryUnavailable": "Couldn't open {{path}}. Files opened in the login directory."

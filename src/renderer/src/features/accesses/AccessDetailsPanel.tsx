@@ -367,7 +367,7 @@ export function AccessDetailsPanel(): React.JSX.Element {
         </header>
 
         <ScrollArea className="min-h-0 min-w-0 flex-1 overflow-hidden">
-          <div className="min-w-0 space-y-5 overflow-x-hidden p-4">
+          <div className="min-w-0 space-y-3 overflow-x-hidden p-3">
             <DetailSection title="Credenciais">
               <dl className="min-w-0 space-y-2.5">
                 {access.url && access.type !== 'api' ? (
@@ -466,8 +466,6 @@ export function AccessDetailsPanel(): React.JSX.Element {
               </dl>
             </DetailSection>
 
-            <Separator />
-
             <DetailSection title="Organização">
               <dl className="min-w-0 space-y-3">
                 <DetailField label="Cliente" value={org.client?.name ?? '—'} />
@@ -499,8 +497,6 @@ export function AccessDetailsPanel(): React.JSX.Element {
               </dl>
             </DetailSection>
 
-            <Separator />
-
             <DetailSection title="Metadados">
               <dl className="min-w-0 space-y-3">
                 <DetailField label="Criado" value={formatRelativeDate(access.createdAt)} />
@@ -510,7 +506,6 @@ export function AccessDetailsPanel(): React.JSX.Element {
               </dl>
             </DetailSection>
 
-            <Separator />
             <DetailSection title="Notas">
               <MarkdownNotes
                 notes={access.notes}

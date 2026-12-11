@@ -323,7 +323,8 @@
     "details": {
       "startupDirectory": "Directorio inicial",
       "logFiles": "Archivos de log",
-      "follow": "Seguir"
+      "follow": "Seguir",
+      "path": "Ruta"
     },
     "session": {
       "startupDirectoryUnavailable": "No se pudo abrir {{path}}. Los archivos se abrieron en el directorio de inicio de sesión."

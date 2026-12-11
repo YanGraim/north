@@ -3,5 +3,6 @@
 - **Fixed menu on the left:** Home, Connections, Favorites, VPN, Agents, History, Terminal and Settings are always at hand, even inside a session
 - **Clients by environment:** when you open a client, one tab per environment (Production, Staging…) filters the list in one click
 - **Clearer session tabs:** name, client and environment, with a stripe in the environment color
+- **Cleaner server and database screens:** the server panel shows the client / environment / group path and groups details in blocks; sessions (terminal, database and others) get a top bar with the environment stripe; in the database, the table tree and the editor become separate panels
 
 See the [Overview](overview) chapter in the manual.

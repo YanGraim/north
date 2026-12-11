@@ -2,7 +2,6 @@ import { ConfirmDeleteDialog } from '@renderer/components/ConfirmDeleteDialog'
 import { EmptyState } from '@renderer/components/EmptyState'
 import { EnvironmentBadge } from '@renderer/components/EnvironmentBadge'
 import { InventoryIcon } from '@renderer/components/InventoryIcon'
-import { Badge } from '@renderer/components/ui/badge'
 import { Button } from '@renderer/components/ui/button'
 import {
   DropdownMenu,
@@ -38,6 +37,7 @@ import { useConnectionTags } from '@renderer/hooks/use-tags'
 import { useWorkflows } from '@renderer/hooks/use-workflows'
 import { copyToClipboard } from '@renderer/lib/clipboard'
 import { authMethodLabel, formatRelativeDate } from '@renderer/lib/connection-ui'
+import { environmentStatusColor, hasEnvironmentContext } from '@renderer/lib/environment-color'
 import { queryKeys } from '@renderer/lib/query-keys'
 import { toastError } from '@renderer/lib/toast'
 import { useInventoryDialogsStore } from '@renderer/stores/inventory-dialogs-store'
@@ -135,6 +135,10 @@ export function ConnectionDetailsPanel(): React.JSX.Element {
   }
 
   const org = resolveGroup(connection.groupId)
+  const envColor =
+    org.environment && hasEnvironmentContext(org.environment.name)
+      ? environmentStatusColor(org.environment.name, org.environment.color)
+      : null
   const canEdit = can.edit({
     clientId: org.client?.id,
     environmentId: org.environment?.id,
@@ -149,10 +153,33 @@ export function ConnectionDetailsPanel(): React.JSX.Element {
           className="flex h-full min-h-0 min-w-0 flex-col overflow-hidden"
           data-testid="connection-details-panel"
         >
-          <header className="shrink-0 border-b border-border px-4 py-3">
+          <header
+            className="shrink-0 border-b border-border px-4 pt-3 pb-3.5"
+            style={envColor ? { boxShadow: `inset 0 2px 0 ${envColor}` } : undefined}
+          >
+            <nav
+              aria-label={t('connection.details.path')}
+              className="mb-2 flex min-w-0 items-center gap-1.5 text-[11.5px] text-muted"
+            >
+              <span className="truncate">{org.client?.name ?? '—'}</span>
+              {org.environment ? (
+                <>
+                  <span aria-hidden>/</span>
+                  <span className="shrink-0" style={envColor ? { color: envColor } : undefined}>
+                    {org.environment.name}
+                  </span>
+                </>
+              ) : null}
+              {org.group ? (
+                <>
+                  <span aria-hidden>/</span>
+                  <span className="truncate">{org.group.name}</span>
+                </>
+              ) : null}
+            </nav>
             <div className="flex items-center gap-2">
               <span
-                className="flex size-8 shrink-0 items-center justify-center rounded-md bg-surface text-muted ring-1 ring-border/60"
+                className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-surface-elevated text-muted ring-1 ring-border"
                 style={
                   connection.color
                     ? { color: connection.color, backgroundColor: `${connection.color}18` }
@@ -165,7 +192,7 @@ export function ConnectionDetailsPanel(): React.JSX.Element {
                   protocol={connection.protocol}
                 />
               </span>
-              <h2 className="min-w-0 flex-1 truncate text-sm font-medium text-foreground">
+              <h2 className="min-w-0 flex-1 truncate text-[16px] font-semibold tracking-tight text-foreground">
                 {connection.name}
               </h2>
               <div className="flex shrink-0 items-center">
@@ -251,12 +278,14 @@ export function ConnectionDetailsPanel(): React.JSX.Element {
               </div>
             </div>
 
-            <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
-              <Badge variant="default" className="uppercase">
-                {connection.protocol}
-              </Badge>
-              {connection.os ? <Badge variant="outline">{connection.os}</Badge> : null}
-            </div>
+            <p className="mt-1.5 flex min-w-0 items-center gap-2 text-[12px] text-muted">
+              <span className="min-w-0 truncate font-mono">
+                {connection.username ? `${connection.username}@` : ''}
+                {connection.host}:{connection.port}
+              </span>
+              <span className="shrink-0 uppercase">{connection.protocol}</span>
+              {connection.os ? <span className="shrink-0">{connection.os}</span> : null}
+            </p>
 
             <div className="mt-3 flex items-center gap-2">
               <div className="flex min-w-0 flex-1">
@@ -324,7 +353,7 @@ export function ConnectionDetailsPanel(): React.JSX.Element {
           </header>
 
           <ScrollArea className="min-h-0 min-w-0 flex-1 overflow-hidden">
-            <div className="min-w-0 space-y-5 overflow-x-hidden p-4">
+            <div className="min-w-0 space-y-3 overflow-x-hidden p-3">
               <DetailSection title="Acesso">
                 <dl className="min-w-0 space-y-2.5">
                   <DetailField label="Host" value={`${connection.host}:${connection.port}`} mono />
@@ -384,8 +413,6 @@ export function ConnectionDetailsPanel(): React.JSX.Element {
                 </dl>
               </DetailSection>
 
-              <Separator />
-
               <DetailSection title="Organização">
                 <dl className="min-w-0 space-y-3">
                   <DetailField label="Cliente" value={org.client?.name ?? '—'} />
@@ -417,8 +444,6 @@ export function ConnectionDetailsPanel(): React.JSX.Element {
                   </div>
                 </dl>
               </DetailSection>
-
-              <Separator />
 
               <DetailSection title="Operação">
                 <dl className="min-w-0 space-y-3">
@@ -480,8 +505,6 @@ export function ConnectionDetailsPanel(): React.JSX.Element {
                 </dl>
               </DetailSection>
 
-              <Separator />
-
               <DetailSection title="Metadados">
                 <dl className="min-w-0 space-y-3">
                   <DetailField label="Criado" value={formatRelativeDate(connection.createdAt)} />
@@ -496,8 +519,6 @@ export function ConnectionDetailsPanel(): React.JSX.Element {
                 </dl>
               </DetailSection>
 
-              <Separator />
-
               <WorkflowSection
                 groupId={connection.groupId}
                 connectionId={connection.id}
@@ -506,15 +527,9 @@ export function ConnectionDetailsPanel(): React.JSX.Element {
 
               <EnvironmentUpdatesSection environmentId={org.environment?.id ?? null} />
 
-              <Separator />
-
               <ConnectionHealthSection connectionId={connection.id} />
 
-              <Separator />
-
               <ConnectionSecretsSection connectionId={connection.id} />
-
-              <Separator />
 
               {connection.notes !== undefined ? (
                 <>
