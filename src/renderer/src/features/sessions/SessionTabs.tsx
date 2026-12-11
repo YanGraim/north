@@ -1,5 +1,7 @@
 import { environmentStatusColor, hasEnvironmentContext } from '@renderer/lib/environment-color'
 import { workflowRunFolderLabel } from '@renderer/lib/resolve-connection-environment'
+import { shortcutDisplayLabel } from '@renderer/lib/shortcuts'
+import { isSplittable, normalizeSplit, pickSplitPartner } from '@renderer/lib/split-view'
 import { cn } from '@renderer/lib/utils'
 import {
   type SessionTab,
@@ -10,6 +12,7 @@ import {
 import type { SessionState } from '@shared/protocols'
 import {
   Bot,
+  Columns2,
   Database,
   FolderOpen,
   Globe,
@@ -83,6 +86,7 @@ function TabButton({
   tab,
   index,
   active,
+  split,
   onActivate,
   onClose,
   onDragStart,
@@ -91,6 +95,8 @@ function TabButton({
   tab: SessionTab
   index: number
   active: boolean
+  /** Shown in the right-hand half of a split. */
+  split?: boolean
   onActivate: () => void
   onClose?: () => void
   onDragStart: (index: number) => void
@@ -141,7 +147,9 @@ function TabButton({
         isWorkspace && 'min-w-[6.5rem] font-medium',
         active
           ? 'z-[1] -mb-px bg-background text-foreground'
-          : 'bg-surface text-muted hover:bg-surface-elevated/50 hover:text-foreground'
+          : split
+            ? 'bg-background/60 text-foreground'
+            : 'bg-surface text-muted hover:bg-surface-elevated/50 hover:text-foreground'
       )}
       style={
         accent || (isWorkspace && active)
@@ -197,6 +205,12 @@ export function SessionTabs(): React.JSX.Element {
   const setActiveTab = useSessionsStore((s) => s.setActiveTab)
   const closeTab = useSessionsStore((s) => s.closeTab)
   const reorderTabs = useSessionsStore((s) => s.reorderTabs)
+  const splitTabId = useSessionsStore((s) => s.splitTabId)
+  const toggleSplit = useSessionsStore((s) => s.toggleSplit)
+  const { t } = useTranslation()
+  const activeSplittable = isSplittable(tabs.find((tab) => tab.id === activeTabId))
+  const canSplit = activeSplittable && pickSplitPartner(tabs, activeTabId) !== null
+  const splitOn = normalizeSplit(tabs, activeTabId, splitTabId) !== null
   const dragFrom = useRef<number | null>(null)
   const [dragging, setDragging] = useState(false)
 
@@ -216,6 +230,7 @@ export function SessionTabs(): React.JSX.Element {
           tab={tab}
           index={index}
           active={tab.id === activeTabId}
+          split={splitOn && tab.id === splitTabId}
           onActivate={() => setActiveTab(tab.id)}
           onClose={
             tab.id === WORKSPACE_TAB_ID
@@ -237,6 +252,25 @@ export function SessionTabs(): React.JSX.Element {
           }}
         />
       ))}
+      <div className="ml-auto flex shrink-0 items-center px-2">
+        <button
+          type="button"
+          data-testid="split-toggle"
+          aria-pressed={splitOn}
+          disabled={!splitOn && !canSplit}
+          title={`${t(splitOn ? 'sessions.unsplit' : 'sessions.split')} (${shortcutDisplayLabel('splitView')})`}
+          aria-label={t(splitOn ? 'sessions.unsplit' : 'sessions.split')}
+          onClick={toggleSplit}
+          className={cn(
+            'inline-flex size-7 items-center justify-center rounded-md transition-colors disabled:opacity-35',
+            splitOn
+              ? 'bg-surface-elevated text-foreground'
+              : 'text-muted hover:bg-surface-elevated/60 hover:text-foreground'
+          )}
+        >
+          <Columns2 className="size-4" />
+        </button>
+      </div>
     </div>
   )
 }

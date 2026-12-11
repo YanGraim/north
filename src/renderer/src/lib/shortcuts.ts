@@ -15,6 +15,7 @@ export type ShortcutId =
   | 'sendRequest'
   | 'saveRequest'
   | 'focusUrl'
+  | 'splitView'
 
 export type ShortcutDefinition = {
   id: ShortcutId
@@ -93,6 +94,13 @@ export const SHORTCUTS: Record<ShortcutId, ShortcutDefinition> = {
     mod: true,
     label: '⌘L',
     description: 'Focar URL da request'
+  },
+  splitView: {
+    id: 'splitView',
+    key: '\\',
+    mod: true,
+    label: '⌘\\',
+    description: 'Dividir: sessão ativa ao lado da anterior'
   }
 }
 

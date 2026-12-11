@@ -5,6 +5,7 @@ import {
   resolveConnectionEnvironment,
   resolveOrgContext
 } from '@renderer/lib/resolve-connection-environment'
+import { normalizeSplit, pickSplitPartner } from '@renderer/lib/split-view'
 import type { SessionDescriptor, SessionKind, SessionState } from '@shared/protocols'
 import type { AgentWorkspace } from '@shared/types'
 import { create } from 'zustand'
@@ -62,7 +63,13 @@ export type OpenSessionOptions = {
 type SessionsState = {
   tabs: SessionTab[]
   activeTabId: string
+  /** Tab shown to the right of the active one; null when not split. */
+  splitTabId: string | null
   setActiveTab: (id: string) => void
+  /** Shows `id` next to the active tab, or the nearest session when `id` is omitted. */
+  splitWith: (id?: string) => void
+  unsplit: () => void
+  toggleSplit: () => void
   reorderTabs: (fromIndex: number, toIndex: number) => void
   beginConnectingTab: (input: {
     id: string
@@ -140,10 +147,29 @@ export function sessionKindForEngine(engine: string | null | undefined): Session
 export const useSessionsStore = create<SessionsState>((set, get) => ({
   tabs: [workspaceTab()],
   activeTabId: WORKSPACE_TAB_ID,
+  splitTabId: null,
 
   setActiveTab: (id) => {
-    set({ activeTabId: id })
+    set((state) => {
+      // Clicking the right-hand tab swaps focus without breaking the pair.
+      if (state.splitTabId === id) return { activeTabId: id, splitTabId: state.activeTabId }
+      return { activeTabId: id, splitTabId: normalizeSplit(state.tabs, id, state.splitTabId) }
+    })
     window.setTimeout(releaseStaleBodyPointerEvents, 0)
+  },
+
+  splitWith: (id) => {
+    set((state) => {
+      const partner = id ?? pickSplitPartner(state.tabs, state.activeTabId)
+      return { splitTabId: normalizeSplit(state.tabs, state.activeTabId, partner) }
+    })
+  },
+
+  unsplit: () => set({ splitTabId: null }),
+
+  toggleSplit: () => {
+    if (get().splitTabId) get().unsplit()
+    else get().splitWith()
   },
 
   reorderTabs: (fromIndex, toIndex) => {
@@ -347,7 +373,11 @@ export const useSessionsStore = create<SessionsState>((set, get) => ({
         current.activeTabId === tabId
           ? (tabs[tabs.length - 1]?.id ?? WORKSPACE_TAB_ID)
           : current.activeTabId
-      return { tabs, activeTabId }
+      return {
+        tabs,
+        activeTabId,
+        splitTabId: normalizeSplit(tabs, activeTabId, current.splitTabId)
+      }
     })
   },
 

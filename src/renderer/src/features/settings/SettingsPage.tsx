@@ -324,8 +324,6 @@ export function SettingsPage(): React.JSX.Element {
             </>
           ) : null}
 
-          <Separator />
-
           <SettingsSection
             title={t('settings.appearance.title')}
             description={t('settings.appearance.description')}
@@ -350,8 +348,6 @@ export function SettingsPage(): React.JSX.Element {
             </Row>
           </SettingsSection>
 
-          <Separator />
-
           <SettingsSection
             title={t('settings.language.title')}
             description={t('settings.language.description')}
@@ -371,8 +367,6 @@ export function SettingsPage(): React.JSX.Element {
               </Select>
             </Row>
           </SettingsSection>
-
-          <Separator />
 
           <SettingsSection
             title={t('settings.startup.title')}
@@ -411,8 +405,6 @@ export function SettingsPage(): React.JSX.Element {
             <p className="text-xs text-muted">{t('settings.startup.vpnNotificationsHint')}</p>
           </SettingsSection>
 
-          <Separator />
-
           <SettingsSection
             title={t('settings.terminal.title')}
             description={t('settings.terminal.description')}
@@ -434,11 +426,7 @@ export function SettingsPage(): React.JSX.Element {
             <p className="text-xs text-muted">{t('settings.terminal.rightButtonCopiesHint')}</p>
           </SettingsSection>
 
-          <Separator />
-
           <ExternalEditorsSection />
-
-          <Separator />
 
           <SettingsSection
             title={t('settings.editor.title')}
@@ -523,8 +511,6 @@ export function SettingsPage(): React.JSX.Element {
             </p>
           </SettingsSection>
 
-          <Separator />
-
           <SettingsSection
             title={t('settings.general.title')}
             description={t('settings.general.description')}
@@ -551,8 +537,6 @@ export function SettingsPage(): React.JSX.Element {
               </ul>
             </div>
           </SettingsSection>
-
-          <Separator />
 
           <SettingsSection
             title={t('settings.inventory.title')}
@@ -666,8 +650,6 @@ export function SettingsPage(): React.JSX.Element {
             </AlertDialogContent>
           </AlertDialog>
 
-          <Separator />
-
           <SettingsSection
             title={t('settings.updates.title')}
             description={t('settings.updates.description')}
@@ -719,8 +701,6 @@ export function SettingsPage(): React.JSX.Element {
             </div>
           </SettingsSection>
 
-          <Separator />
-
           <SettingsSection
             title={t('settings.help.title')}
             description={t('settings.help.description')}
@@ -746,8 +726,6 @@ export function SettingsPage(): React.JSX.Element {
               </Button>
             </div>
           </SettingsSection>
-
-          <Separator />
 
           <SettingsSection
             title={t('settings.about.title')}
