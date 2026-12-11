@@ -1,4 +1,5 @@
 import { EmptyState } from '@renderer/components/EmptyState'
+import { PageHeader } from '@renderer/components/PageHeader'
 import { Badge } from '@renderer/components/ui/badge'
 import { ScrollArea } from '@renderer/components/ui/scroll-area'
 import { Skeleton } from '@renderer/components/ui/skeleton'
@@ -10,6 +11,7 @@ import { formatDuration } from '@renderer/lib/format-duration'
 import type { ConnectionHistoryEntry } from '@shared/types'
 import { History } from 'lucide-react'
 import { useMemo } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 
 export function HistoryPage(): React.JSX.Element {
@@ -27,14 +29,12 @@ export function HistoryPage(): React.JSX.Element {
     }
   }, [connections, accesses])
 
+  const { t } = useTranslation()
   const groups = useMemo(() => groupByDay(entries), [entries])
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <div className="border-b border-border px-4 py-3">
-        <h1 className="text-sm font-medium text-foreground">Histórico</h1>
-        <p className="mt-0.5 text-xs text-muted">Acessos recentes agrupados por dia</p>
-      </div>
+      <PageHeader title={t('historyPage.title')} subtitle={t('historyPage.subtitle')} />
 
       <ScrollArea className="min-h-0 flex-1">
         {isLoading ? (

@@ -1,4 +1,5 @@
 import { ConfirmDeleteDialog } from '@renderer/components/ConfirmDeleteDialog'
+import { PageHeader } from '@renderer/components/PageHeader'
 import { Button } from '@renderer/components/ui/button'
 import { Input } from '@renderer/components/ui/input'
 import { AgentWorkspaceCard } from '@renderer/features/agents/AgentWorkspaceCard'
@@ -241,16 +242,16 @@ export function AgentsBoard(): React.JSX.Element {
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <div className="flex shrink-0 items-center justify-between border-b border-border px-4 py-3">
-        <div>
-          <h1 className="text-sm font-medium text-foreground">{t('agents.title')}</h1>
-          <p className="mt-0.5 text-xs text-muted">{t('agents.subtitle')}</p>
-        </div>
-        <Button type="button" size="sm" onClick={() => setCreateOpen(true)}>
-          <Plus className="size-4" />
-          {t('agents.newWorkspace')}
-        </Button>
-      </div>
+      <PageHeader
+        title={t('agents.title')}
+        subtitle={t('agents.subtitle')}
+        actions={
+          <Button type="button" size="sm" onClick={() => setCreateOpen(true)}>
+            <Plus className="size-4" />
+            {t('agents.newWorkspace')}
+          </Button>
+        }
+      />
 
       {isLoading ? null : (
         // biome-ignore lint/a11y/noStaticElementInteractions: drag-end tracking for the whole board

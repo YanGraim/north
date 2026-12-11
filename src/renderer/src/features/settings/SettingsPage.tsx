@@ -1,3 +1,4 @@
+import { PageHeader } from '@renderer/components/PageHeader'
 import {
   AlertDialog,
   AlertDialogAction,
@@ -275,13 +276,10 @@ export function SettingsPage(): React.JSX.Element {
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <div className="border-b border-border px-4 py-3">
-        <h1 className="text-sm font-medium text-foreground">{t('settings.title')}</h1>
-        <p className="mt-0.5 text-xs text-muted">{t('settings.subtitle')}</p>
-      </div>
+      <PageHeader title={t('settings.title')} subtitle={t('settings.subtitle')} />
 
       <ScrollArea className="min-h-0 flex-1">
-        <div className="mx-auto flex max-w-xl flex-col gap-8 p-4 pb-10">
+        <div className="mx-auto flex max-w-2xl flex-col gap-4 p-6 pb-10">
           <SettingsSection
             id="profile"
             title={t('settings.profile.title')}
@@ -798,9 +796,12 @@ function SettingsSection({
   children: React.ReactNode
 }): React.JSX.Element {
   return (
-    <section id={id} className="space-y-3 scroll-mt-4">
+    <section
+      id={id}
+      className="scroll-mt-4 space-y-3 rounded-xl border border-border bg-surface p-4"
+    >
       <div>
-        <h2 className="text-sm font-medium text-foreground">{title}</h2>
+        <h2 className="text-[14px] font-semibold text-foreground">{title}</h2>
         <p className="mt-0.5 text-xs text-muted">{description}</p>
       </div>
       {children}
