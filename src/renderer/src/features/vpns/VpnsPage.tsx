@@ -1,4 +1,5 @@
 import { EmptyState } from '@renderer/components/EmptyState'
+import { PageHeader } from '@renderer/components/PageHeader'
 import { Button } from '@renderer/components/ui/button'
 import { ScrollArea } from '@renderer/components/ui/scroll-area'
 import { useClients } from '@renderer/hooks/use-clients'
@@ -83,16 +84,16 @@ export function VpnsPage(): React.JSX.Element {
       }}
       onDrop={(e) => void onDrop(e)}
     >
-      <header className="flex items-center justify-between border-b border-border px-4 py-3">
-        <div>
-          <h1 className="text-sm font-medium text-foreground">{t('vpn.title')}</h1>
-          <p className="mt-0.5 text-xs text-muted">{t('vpn.subtitle')}</p>
-        </div>
-        <Button size="sm" onClick={openWizard} data-testid="vpn-new">
-          <Plus className="size-3.5" aria-hidden />
-          {t('vpn.new')}
-        </Button>
-      </header>
+      <PageHeader
+        title={t('vpn.title')}
+        subtitle={t('vpn.subtitle')}
+        actions={
+          <Button size="sm" onClick={openWizard} data-testid="vpn-new">
+            <Plus className="size-3.5" aria-hidden />
+            {t('vpn.new')}
+          </Button>
+        }
+      />
 
       {!isLoading && profiles.length === 0 ? (
         <EmptyState

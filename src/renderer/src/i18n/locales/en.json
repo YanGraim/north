@@ -1077,5 +1077,9 @@
     "allEnvironments": "All",
     "environmentsLabel": "Client environments",
     "items": "{{count}} items"
+  },
+  "historyPage": {
+    "title": "History",
+    "subtitle": "Recent access grouped by day"
   }
 }

@@ -1077,5 +1077,9 @@
     "allEnvironments": "Todos",
     "environmentsLabel": "Ambientes do cliente",
     "items": "{{count}} itens"
+  },
+  "historyPage": {
+    "title": "Histórico",
+    "subtitle": "Acessos recentes agrupados por dia"
   }
 }
