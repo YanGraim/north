@@ -57,7 +57,7 @@ Referência visual: artefato "North — nova interface", quadro **6 · Container
 | `PERMISSION_DENIED` | Socket sem permissão para o usuário |
 | `WSL_NOT_INSTALLED` | Windows sem `wsl.exe` e sem `docker.exe` |
 | `WSL_NOT_RUNNING` | WSL sem distribuição instalada/ativa |
-| `TIMEOUT` | Comando passou do tempo (15 s ações, 10 s leitura) |
+| `TIMEOUT` | Comando passou do tempo (30 s ações, 10 s leitura) |
 | `MALFORMED_OUTPUT` | Saída do CLI não é o JSON esperado |
 | `CONTAINER_NOT_FOUND` | Container sumiu (removido por fora) no meio da ação |
 | `CONTAINER_RUNNING` | Remover um container rodando |

@@ -28,3 +28,8 @@
 | 9 | Linux sem grupo `docker` | Estado "Sem permissão" | — | ⏳ | — |
 | 10 | Windows sem WSL / WSL sem distro | Estados próprios | — | — | ⏳ |
 | 11 | Trocar idioma para en/es | Todos os textos traduzidos | ⏳ | ⏳ | ⏳ |
+
+## Registro
+
+- **2026-12-11 · macOS (Docker Desktop 29.1.2):** detecção, `status`, `list` (projeto Compose `server`) e `stats` rodados contra o motor real pelo `ContainerService` (só leitura). Ações, logs e limite cobertos por Vitest e Cypress com mock; ainda sem roteiro manual no app.
+- Linux e Windows: só testes unitários (detecção e classificação de erro); roteiro manual pendente.
