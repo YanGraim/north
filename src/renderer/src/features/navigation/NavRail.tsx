@@ -19,13 +19,19 @@ import {
   Star
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { NavLink } from 'react-router-dom'
+import { NavLink, useLocation } from 'react-router-dom'
 
-type RailRoute = { to: string; labelKey: string; icon: LucideIcon; end?: boolean }
+type RailRoute = { to: string; labelKey: string; icon: LucideIcon; end?: boolean; also?: RegExp }
 
 const TOP: RailRoute[] = [
   { to: '/dashboard', labelKey: 'rail.home', icon: LayoutDashboard },
-  { to: '/connections', labelKey: 'rail.connections', icon: Server, end: true },
+  {
+    to: '/connections',
+    labelKey: 'rail.connections',
+    icon: Server,
+    end: true,
+    also: /\/(clients|tags)\//
+  },
   { to: '/favorites', labelKey: 'rail.favorites', icon: Star },
   { to: '/vpns', labelKey: 'rail.vpns', icon: ShieldCheck },
   { to: '/agents', labelKey: 'rail.agents', icon: Bot },
@@ -41,6 +47,9 @@ function RailLink({ route }: { route: RailRoute }): React.JSX.Element {
   const setActiveTab = useSessionsStore((s) => s.setActiveTab)
   const activeTabId = useSessionsStore((s) => s.activeTabId)
   const onWorkspace = activeTabId === WORKSPACE_TAB_ID
+  const { pathname } = useLocation()
+  // Client and tag pages are filtered views of the inventory, so Connections stays lit.
+  const inSection = Boolean(route.also?.test(pathname))
   const Icon = route.icon
   const label = t(route.labelKey)
   return (
@@ -53,7 +62,7 @@ function RailLink({ route }: { route: RailRoute }): React.JSX.Element {
       className={({ isActive }) =>
         cn(
           ITEM,
-          isActive && onWorkspace
+          (isActive || inSection) && onWorkspace
             ? 'bg-surface-elevated text-foreground shadow-[inset_2px_0_0_var(--color-accent)]'
             : 'text-muted hover:bg-surface-elevated/50 hover:text-foreground'
         )

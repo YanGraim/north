@@ -52,7 +52,7 @@ function Column({
     // biome-ignore lint/a11y/noStaticElementInteractions: drag-and-drop Kanban column, not a semantic list itself
     <div
       className={cn(
-        'flex min-h-0 min-w-[280px] flex-1 flex-col gap-2 rounded-lg border border-border bg-surface/40 p-3',
+        'flex min-h-0 min-w-[220px] flex-1 flex-col gap-2 rounded-xl border border-border bg-surface/40 p-3',
         dragOver && 'ring-1 ring-inset ring-accent'
       )}
       onDragOver={(event) => {
@@ -180,7 +180,7 @@ function AddColumnButton(): React.JSX.Element {
       <Button
         type="button"
         variant="outline"
-        className="h-9 min-w-[200px] shrink-0 self-start"
+        className="h-9 min-w-[150px] shrink-0 self-start"
         onClick={() => setAdding(true)}
       >
         <Plus className="size-4" />
@@ -256,7 +256,7 @@ export function AgentsBoard(): React.JSX.Element {
       {isLoading ? null : (
         // biome-ignore lint/a11y/noStaticElementInteractions: drag-end tracking for the whole board
         <div
-          className="flex min-h-0 flex-1 gap-3 overflow-x-auto p-4"
+          className="flex min-h-0 flex-1 gap-3 overflow-x-auto px-6 py-4"
           onDragEnd={() => setDraggingId(null)}
         >
           {columns.map((column) => (

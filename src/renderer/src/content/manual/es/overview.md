@@ -8,7 +8,7 @@ Organiza clientes, entornos, conexiones remotas y accesos (credenciales de base 
 
 A la izquierda hay un **menú fijo** con Inicio, Conexiones, Favoritos, VPN, Agentes, Historial, Terminal (abre la terminal local) y Ajustes. Sigue visible dentro de las sesiones: al hacer clic en un elemento vuelves a la pestaña **Panel** en la pantalla elegida. Al lado, el panel de clientes empieza con una búsqueda que abre la Command Palette (**⌘K** en macOS, **Ctrl+K** en Windows y Linux). Al abrir un cliente, arriba aparece una pestaña por ambiente con su cantidad de elementos; haz clic para filtrar o en **Todos** para ver todo. Las pestañas de sesión muestran el nombre, el cliente y el ambiente, con una franja del color del ambiente (roja en producción).
 
-Para ver dos sesiones a la vez, usa el botón de columnas al final de la barra de pestañas o **⌘\\** (macOS) / **Ctrl+\\** (Windows y Linux): la sesión activa queda a la izquierda y la anterior a la derecha. Haz clic en el lado derecho para cambiar el foco. Volver al Panel, pulsar de nuevo el atajo o cerrar una de las dos deshace la división.
+Para ver dos sesiones a la vez, usa el botón de columnas al final de la barra de pestañas o **⌘\\** (macOS) / **Ctrl+\\** (Windows y Linux): cada sesión queda en el mismo orden que su pestaña. Haz clic en un lado para darle el foco; una línea azul muestra cuál está activo. Volver al Panel, pulsar de nuevo el atajo o cerrar una de las dos deshace la división.
 
 ## Qué obtienes
 

@@ -38,7 +38,7 @@ export function HistoryPage(): React.JSX.Element {
 
       <ScrollArea className="min-h-0 flex-1">
         {isLoading ? (
-          <div className="space-y-3 p-4">
+          <div className="space-y-3 px-6 py-4">
             {['h1', 'h2', 'h3', 'h4', 'h5'].map((id) => (
               <Skeleton key={id} className="h-12 w-full" />
             ))}
@@ -61,7 +61,7 @@ export function HistoryPage(): React.JSX.Element {
           />
         ) : null}
 
-        <div className="space-y-6 p-4">
+        <div className="space-y-6 px-6 py-4">
           {groups.map((group) => (
             <section key={group.dayKey} className="space-y-2">
               <h2 className="text-[11px] font-medium uppercase tracking-wider text-muted">

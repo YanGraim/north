@@ -8,7 +8,7 @@ Organize clientes, ambientes, conexões remotas e acessos (credenciais de banco 
 
 À esquerda fica um **menu fixo** com Início, Conexões, Favoritos, VPN, Agentes, Histórico, Terminal (abre o terminal local) e Ajustes. Ele continua visível dentro das sessões: clicar num item volta para a aba **Painel** já na tela escolhida. Ao lado, o painel de clientes começa com uma busca que abre a Command Palette (**⌘K** no macOS, **Ctrl+K** no Windows e no Linux). Ao abrir um cliente, o topo mostra uma aba por ambiente, com a quantidade de itens; clique para filtrar ou em **Todos** para ver tudo. As abas de sessão mostram o nome, o cliente e o ambiente, com uma faixa na cor do ambiente (vermelha em produção).
 
-Para ver duas sessões ao mesmo tempo, use o botão de colunas no fim da barra de abas ou **⌘\\** (macOS) / **Ctrl+\\** (Windows e Linux): a sessão ativa fica à esquerda e a anterior à direita. Clique no lado direito para trocar o foco. Voltar para o Painel, apertar o atalho de novo ou fechar uma das duas desfaz a divisão.
+Para ver duas sessões ao mesmo tempo, use o botão de colunas no fim da barra de abas ou **⌘\\** (macOS) / **Ctrl+\\** (Windows e Linux): cada sessão fica do lado que ocupa na barra de abas. Clique num dos lados para dar o foco a ele; um traço azul mostra qual está ativo. Voltar para o Painel, apertar o atalho de novo ou fechar uma das duas desfaz a divisão.
 
 ## O que você ganha
 

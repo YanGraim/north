@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { normalizeSplit, pickSplitPartner, type SplitTab } from './split-view'
+import { normalizeSplit, pickSplitPartner, type SplitTab, splitSide } from './split-view'
 
 const tabs: SplitTab[] = [
   { id: 'home', kind: 'workspace' },
@@ -35,5 +35,12 @@ describe('normalizeSplit', () => {
   })
   it('drops the split when both sides are the same tab', () => {
     expect(normalizeSplit(tabs, 'b', 'b')).toBeNull()
+  })
+})
+
+describe('splitSide', () => {
+  it('follows the tab bar order, whichever side has focus', () => {
+    expect(splitSide(tabs, 'a', 'b')).toBe('left')
+    expect(splitSide(tabs, 'b', 'a')).toBe('right')
   })
 })

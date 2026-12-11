@@ -33,3 +33,9 @@ export function normalizeSplit(
   const split = tabs.find((tab) => tab.id === splitId)
   return isSplittable(active) && isSplittable(split) ? splitId : null
 }
+
+/** Panes follow the tab bar order, so moving focus never moves a session across the screen. */
+export function splitSide(tabs: SplitTab[], tabId: string, otherId: string): 'left' | 'right' {
+  const index = (id: string): number => tabs.findIndex((tab) => tab.id === id)
+  return index(tabId) < index(otherId) ? 'left' : 'right'
+}

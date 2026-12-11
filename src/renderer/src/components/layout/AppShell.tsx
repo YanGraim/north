@@ -15,9 +15,8 @@ import { WorkflowRunView } from '@renderer/features/workflows/WorkflowRunView'
 import { usePermissions } from '@renderer/hooks/use-permissions'
 import { releaseStaleBodyPointerEvents } from '@renderer/lib/release-body-pointer-events'
 import { matchesShortcut } from '@renderer/lib/shortcuts'
-import { normalizeSplit } from '@renderer/lib/split-view'
+import { normalizeSplit, splitSide } from '@renderer/lib/split-view'
 import { toastError } from '@renderer/lib/toast'
-import { cn } from '@renderer/lib/utils'
 import { useCommandPaletteStore } from '@renderer/stores/command-palette-store'
 import { useInventoryDialogsStore } from '@renderer/stores/inventory-dialogs-store'
 import { useSessionsStore, WORKSPACE_TAB_ID } from '@renderer/stores/sessions-store'
@@ -45,9 +44,17 @@ export function AppShell(): React.JSX.Element {
   const setActiveTab = useSessionsStore((s) => s.setActiveTab)
   const splitTabId = normalizeSplit(tabs, activeTabId, rawSplitTabId)
 
+  function paneSide(tabId: string): 'left' | 'right' | null {
+    if (!splitTabId) return null
+    if (tabId === activeTabId) return splitSide(tabs, tabId, splitTabId)
+    if (tabId === splitTabId) return splitSide(tabs, tabId, activeTabId)
+    return null
+  }
+
   /** Where a non-Panel tab sits: whole area, left or right half, or hidden. */
   function paneStyle(tabId: string): React.CSSProperties {
-    if (splitTabId && tabId === activeTabId) {
+    const side = paneSide(tabId)
+    if (side === 'left') {
       return {
         display: 'flex',
         left: 0,
@@ -55,9 +62,19 @@ export function AppShell(): React.JSX.Element {
         borderRight: '1px solid var(--color-border)'
       }
     }
-    if (splitTabId && tabId === splitTabId) return { display: 'flex', left: '50%', right: 0 }
+    if (side === 'right') return { display: 'flex', left: '50%', right: 0 }
     return { display: activeTabId === tabId ? 'flex' : 'none', left: 0, right: 0 }
   }
+
+  /** Marks the focused half; drawn above the session, which paints its own background. */
+  const focusMark = (tabId: string): React.JSX.Element | null =>
+    splitTabId && tabId === activeTabId ? (
+      <div
+        aria-hidden
+        data-testid="split-focus"
+        className="pointer-events-none absolute inset-x-0 top-0 z-10 h-0.5 bg-accent"
+      />
+    ) : null
 
   useEffect(() => {
     if (!workspaceActive) return
@@ -158,22 +175,14 @@ export function AppShell(): React.JSX.Element {
                 .map((tab) => (
                   <div
                     key={tab.id}
-                    data-testid={
-                      splitTabId && (tab.id === activeTabId || tab.id === splitTabId)
-                        ? `split-pane-${tab.id === activeTabId ? 'left' : 'right'}`
-                        : undefined
-                    }
-                    className={cn(
-                      'absolute inset-y-0 flex h-full min-h-0 min-w-0 flex-col',
-                      splitTabId &&
-                        tab.id === activeTabId &&
-                        'shadow-[inset_0_2px_0_var(--color-accent)]'
-                    )}
+                    data-testid={paneSide(tab.id) ? `split-pane-${paneSide(tab.id)}` : undefined}
+                    className="absolute inset-y-0 flex h-full min-h-0 min-w-0 flex-col"
                     style={paneStyle(tab.id)}
                     onPointerDown={() => {
                       if (splitTabId === tab.id) setActiveTab(tab.id)
                     }}
                   >
+                    {focusMark(tab.id)}
                     <SessionView
                       tab={tab}
                       visible={activeTabId === tab.id || splitTabId === tab.id}
@@ -186,22 +195,14 @@ export function AppShell(): React.JSX.Element {
                 .map((tab) => (
                   <div
                     key={tab.id}
-                    data-testid={
-                      splitTabId && (tab.id === activeTabId || tab.id === splitTabId)
-                        ? `split-pane-${tab.id === activeTabId ? 'left' : 'right'}`
-                        : undefined
-                    }
-                    className={cn(
-                      'absolute inset-y-0 flex h-full min-h-0 min-w-0 flex-col',
-                      splitTabId &&
-                        tab.id === activeTabId &&
-                        'shadow-[inset_0_2px_0_var(--color-accent)]'
-                    )}
+                    data-testid={paneSide(tab.id) ? `split-pane-${paneSide(tab.id)}` : undefined}
+                    className="absolute inset-y-0 flex h-full min-h-0 min-w-0 flex-col"
                     style={paneStyle(tab.id)}
                     onPointerDown={() => {
                       if (splitTabId === tab.id) setActiveTab(tab.id)
                     }}
                   >
+                    {focusMark(tab.id)}
                     <WorkflowRunView tab={tab} />
                   </div>
                 ))}
