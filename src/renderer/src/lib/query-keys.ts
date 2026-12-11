@@ -96,5 +96,10 @@ export const queryKeys = {
     platformSupport: ['vpn', 'platform-support'] as const,
     helper: ['vpn', 'helper'] as const,
     link: (target: string, id: string) => ['vpn', 'link', target, id] as const
+  },
+  containers: {
+    status: ['containers', 'status'] as const,
+    list: ['containers', 'list'] as const,
+    stats: ['containers', 'stats'] as const
   }
 }

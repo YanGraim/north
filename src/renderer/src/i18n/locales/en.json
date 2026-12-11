@@ -17,7 +17,8 @@
     "settings": "Settings",
     "newClient": "New client",
     "newTag": "New tag",
-    "vpns": "VPNs"
+    "vpns": "VPNs",
+    "containers": "Containers"
   },
   "settings": {
     "title": "Settings",
@@ -189,7 +190,8 @@
       "api": "API client",
       "agents": "Agents",
       "vpns": "VPNs",
-      "troubleshooting": "Known issues"
+      "troubleshooting": "Known issues",
+      "containers": "Containers"
     },
     "knownIssues": {
       "noticeTitle": "Guidance only",
@@ -1056,6 +1058,97 @@
     "updates": {
       "ranBy": "by {{name}}",
       "removedUser": "removed user"
+    }
+  },
+  "containers": {
+    "title": "Containers",
+    "refresh": "Refresh",
+    "recheck": "Check again",
+    "summary": "{{running}} running · {{total}} total",
+    "engine": {
+      "colima": "Colima",
+      "orbstack": "OrbStack",
+      "docker-desktop": "Docker Desktop",
+      "docker": "Docker",
+      "wsl": "Docker in WSL",
+      "custom": "DOCKER_HOST"
+    },
+    "standalone": "Stand-alone",
+    "stale": "Stopped for more than 7 days",
+    "staleHint": "Removing frees disk space; images and volumes stay.",
+    "removeAll": "Remove all",
+    "empty": "No containers yet",
+    "emptyHint": "Containers you create with docker or compose show up here.",
+    "state": {
+      "running": "Running",
+      "exited": "Stopped",
+      "paused": "Paused",
+      "restarting": "Restarting",
+      "created": "Created",
+      "dead": "Dead",
+      "removing": "Removing"
+    },
+    "action": {
+      "start": "Start",
+      "stop": "Stop",
+      "restart": "Restart",
+      "remove": "Remove",
+      "logs": "Logs",
+      "limit": "Memory limit…",
+      "actions": "Actions"
+    },
+    "confirmRemove": {
+      "title": "Remove {{name}}?",
+      "body": "The container is deleted. Its image and named volumes stay."
+    },
+    "confirmStale": {
+      "title": "Remove {{count}} stopped containers?",
+      "body": "Containers stopped for more than 7 days are deleted. Images and named volumes stay."
+    },
+    "cancel": "Cancel",
+    "unlimited": "no limit",
+    "limit": {
+      "title": "Memory limit for {{name}}",
+      "label": "Limit (MiB)",
+      "save": "Apply",
+      "invalid": "Enter between 6 MiB and 1 TiB."
+    },
+    "toast": {
+      "done": "{{name}}: done",
+      "limitSet": "Memory limit applied",
+      "staleRemoved": "{{removed}} removed, {{failed}} failed"
+    },
+    "logs": {
+      "title": "Logs — {{name}}",
+      "close": "Close logs",
+      "ended": "Log stream ended.",
+      "waiting": "Waiting for output…",
+      "follow": "Follow"
+    },
+    "error": {
+      "ENGINE_NOT_FOUND": "No container engine found",
+      "COLIMA_STOPPED": "Colima is stopped",
+      "DAEMON_NOT_RUNNING": "The Docker engine is not running",
+      "PERMISSION_DENIED": "No permission to use the Docker socket",
+      "WSL_NOT_INSTALLED": "WSL is not installed",
+      "WSL_NOT_RUNNING": "WSL has no Linux distribution",
+      "TIMEOUT": "The engine took too long to answer",
+      "MALFORMED_OUTPUT": "The engine answered in an unexpected format",
+      "CONTAINER_NOT_FOUND": "Container not found (it was removed)",
+      "CONTAINER_RUNNING": "Stop the container before removing it",
+      "BUSY": "Another action is already running on this container",
+      "INVALID_INPUT": "Invalid value",
+      "UNKNOWN": "Something went wrong talking to the engine"
+    },
+    "guide": {
+      "darwin": "Install Colima (light, no Docker Desktop) with Homebrew, then start it:",
+      "linux": "Install Docker from your distribution and start the service:",
+      "win32": "Install WSL with Ubuntu, then Docker inside it:",
+      "colima": "Start Colima:",
+      "daemon": "Start your Docker engine (Docker Desktop, OrbStack or the service):",
+      "permission": "Add your user to the docker group and sign in again:",
+      "wslDistro": "Install a Linux distribution for WSL:",
+      "copy": "Copy"
     }
   }
 }
