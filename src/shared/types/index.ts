@@ -129,6 +129,33 @@ export {
   ConnectionMonitorSchema
 } from './connection-health'
 export {
+  type ContainerAction,
+  type ContainerActionInput,
+  ContainerActionInputSchema,
+  ContainerActionSchema,
+  type ContainerEngineInfo,
+  type ContainerEngineKind,
+  ContainerEngineKindSchema,
+  type ContainerEngineStatus,
+  type ContainerErrorCode,
+  ContainerErrorCodeSchema,
+  type ContainerGroup,
+  type ContainerHostOs,
+  ContainerIdSchema,
+  type ContainerListing,
+  type ContainerLogMessage,
+  type ContainerLogsOpenResult,
+  type ContainerMemoryLimitInput,
+  ContainerMemoryLimitInputSchema,
+  type ContainerResult,
+  type ContainerState,
+  ContainerStateSchema,
+  type ContainerStats,
+  type ContainerSummary,
+  MAX_MEMORY_LIMIT,
+  MIN_MEMORY_LIMIT
+} from './containers'
+export {
   type CreateEnvironmentInput,
   CreateEnvironmentInputSchema,
   type Environment,

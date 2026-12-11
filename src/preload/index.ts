@@ -18,6 +18,8 @@ import type {
 import type {
   AppIdentity,
   ConnectionHealthStatus,
+  ContainerLogMessage,
+  ContainerLogsOpenResult,
   LogFollowChunk,
   LogFollowSnapshot,
   LogFollowStartInput,
@@ -96,6 +98,46 @@ function openAgentWorkspaceSession(
     ) as Promise<SessionDescriptor>,
     portPromise
   ]).then(([session]) => session)
+}
+
+/** Opens a container log stream and wires its dedicated MessagePort to `onMessage`. */
+function openContainerLogs(
+  containerId: string,
+  onMessage: (message: ContainerLogMessage) => void
+): ReturnType<NorthApi['containers']['openLogs']> {
+  const requestId = crypto.randomUUID()
+  let port: MessagePort | null = null
+  let resolvePort: (port: MessagePort) => void = () => {}
+  const portReady = new Promise<MessagePort>((resolve) => {
+    resolvePort = resolve
+  })
+  const onPort = (event: Electron.IpcRendererEvent, payload: { requestId: string }): void => {
+    if (payload.requestId !== requestId || !event.ports[0]) return
+    ipcRenderer.removeListener(IpcChannels.CONTAINERS_LOGS_PORT, onPort)
+    resolvePort(event.ports[0])
+  }
+  ipcRenderer.on(IpcChannels.CONTAINERS_LOGS_PORT, onPort)
+  return (
+    ipcRenderer.invoke(
+      IpcChannels.CONTAINERS_LOGS_OPEN,
+      containerId,
+      requestId
+    ) as Promise<ContainerLogsOpenResult>
+  ).then(async (result) => {
+    if (!result.ok) {
+      ipcRenderer.removeListener(IpcChannels.CONTAINERS_LOGS_PORT, onPort)
+      return result
+    }
+    port = await portReady
+    port.onmessage = (event: MessageEvent<ContainerLogMessage>) => onMessage(event.data)
+    port.start()
+    const close = (): void => {
+      port?.close()
+      port = null
+      void ipcRenderer.invoke(IpcChannels.CONTAINERS_LOGS_CLOSE, result.streamId)
+    }
+    return { ok: true as const, close }
+  })
 }
 
 const api: NorthApi = {
@@ -541,6 +583,15 @@ const api: NorthApi = {
       ipcRenderer.on(IpcChannels.VPN_STATE_CHANGED, handler)
       return () => ipcRenderer.removeListener(IpcChannels.VPN_STATE_CHANGED, handler)
     }
+  },
+  containers: {
+    status: () => ipcRenderer.invoke(IpcChannels.CONTAINERS_STATUS),
+    list: () => ipcRenderer.invoke(IpcChannels.CONTAINERS_LIST),
+    stats: () => ipcRenderer.invoke(IpcChannels.CONTAINERS_STATS),
+    act: (input) => ipcRenderer.invoke(IpcChannels.CONTAINERS_ACT, input),
+    setMemoryLimit: (input) => ipcRenderer.invoke(IpcChannels.CONTAINERS_SET_MEMORY_LIMIT, input),
+    removeStale: () => ipcRenderer.invoke(IpcChannels.CONTAINERS_REMOVE_STALE),
+    openLogs: openContainerLogs
   }
 }
 

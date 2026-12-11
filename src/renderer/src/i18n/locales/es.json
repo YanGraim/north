@@ -17,7 +17,8 @@
     "settings": "Ajustes",
     "newClient": "Nuevo cliente",
     "newTag": "Nueva etiqueta",
-    "vpns": "VPNs"
+    "vpns": "VPNs",
+    "containers": "Contenedores"
   },
   "settings": {
     "title": "Ajustes",
@@ -189,7 +190,8 @@
       "api": "Cliente API",
       "agents": "Agentes",
       "vpns": "VPNs",
-      "troubleshooting": "Problemas conocidos"
+      "troubleshooting": "Problemas conocidos",
+      "containers": "Contenedores"
     },
     "knownIssues": {
       "noticeTitle": "Solo orientación",
@@ -1056,6 +1058,96 @@
     "updates": {
       "ranBy": "por {{name}}",
       "removedUser": "persona eliminada"
+    }
+  },
+  "containers": {
+    "title": "Contenedores",
+    "refresh": "Actualizar",
+    "recheck": "Comprobar de nuevo",
+    "summary": "{{running}} en ejecución · {{total}} en total",
+    "engine": {
+      "colima": "Colima",
+      "orbstack": "OrbStack",
+      "docker-desktop": "Docker Desktop",
+      "docker": "Docker",
+      "wsl": "Docker en WSL",
+      "custom": "DOCKER_HOST"
+    },
+    "standalone": "Sueltos",
+    "stale": "Detenidos hace más de 7 días",
+    "staleHint": "Eliminar libera disco; imágenes y volúmenes se mantienen.",
+    "removeAll": "Eliminar todos",
+    "empty": "Aún no hay contenedores",
+    "emptyHint": "Los contenedores creados con docker o compose aparecen aquí.",
+    "state": {
+      "running": "En ejecución",
+      "exited": "Detenido",
+      "paused": "Pausado",
+      "restarting": "Reiniciando",
+      "created": "Creado",
+      "dead": "Muerto",
+      "removing": "Eliminando"
+    },
+    "action": {
+      "start": "Iniciar",
+      "stop": "Detener",
+      "restart": "Reiniciar",
+      "remove": "Eliminar",
+      "logs": "Logs",
+      "limit": "Límite de memoria…",
+      "actions": "Acciones"
+    },
+    "confirmRemove": {
+      "title": "¿Eliminar {{name}}?",
+      "body": "El contenedor se borra. La imagen y los volúmenes con nombre se mantienen."
+    },
+    "confirmStale": {
+      "title": "¿Eliminar {{count}} contenedores detenidos?",
+      "body": "Se borran los contenedores detenidos hace más de 7 días. Imágenes y volúmenes con nombre se mantienen."
+    },
+    "cancel": "Cancelar",
+    "limit": {
+      "title": "Límite de memoria de {{name}}",
+      "label": "Límite (MiB)",
+      "save": "Aplicar",
+      "invalid": "Indica entre 6 MiB y 1 TiB."
+    },
+    "toast": {
+      "done": "{{name}}: listo",
+      "limitSet": "Límite de memoria aplicado",
+      "staleRemoved": "{{removed}} eliminados, {{failed}} con error"
+    },
+    "logs": {
+      "title": "Logs — {{name}}",
+      "close": "Cerrar logs",
+      "ended": "El log terminó.",
+      "waiting": "Esperando salida…",
+      "follow": "Seguir"
+    },
+    "error": {
+      "ENGINE_NOT_FOUND": "No se encontró ningún motor de contenedores",
+      "COLIMA_STOPPED": "Colima está detenido",
+      "DAEMON_NOT_RUNNING": "El motor Docker no está en ejecución",
+      "PERMISSION_DENIED": "Sin permiso para usar el socket de Docker",
+      "WSL_NOT_INSTALLED": "WSL no está instalado",
+      "WSL_NOT_RUNNING": "WSL no tiene distribución Linux",
+      "TIMEOUT": "El motor tardó demasiado en responder",
+      "MALFORMED_OUTPUT": "El motor respondió en un formato inesperado",
+      "CONTAINER_NOT_FOUND": "Contenedor no encontrado (fue eliminado)",
+      "CONTAINER_RUNNING": "Detén el contenedor antes de eliminarlo",
+      "BUSY": "Ya hay una acción en curso en este contenedor",
+      "INVALID_INPUT": "Valor no válido",
+      "UNKNOWN": "Algo salió mal al hablar con el motor"
+    },
+    "guide": {
+      "darwin": "Instala Colima (ligero, sin Docker Desktop) con Homebrew e inícialo:",
+      "linux": "Instala Docker de tu distribución e inicia el servicio:",
+      "win32": "Instala WSL con Ubuntu y Docker dentro:",
+      "colima": "Inicia Colima:",
+      "daemon": "Inicia tu motor Docker (Docker Desktop, OrbStack o el servicio):",
+      "permission": "Agrega tu usuario al grupo docker y vuelve a iniciar sesión:",
+      "wslDistro": "Instala una distribución Linux para WSL:",
+      "copy": "Copiar"
     }
   }
 }

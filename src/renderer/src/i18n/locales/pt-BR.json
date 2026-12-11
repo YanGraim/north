@@ -17,7 +17,8 @@
     "settings": "Configurações",
     "newClient": "Novo cliente",
     "newTag": "Nova tag",
-    "vpns": "VPNs"
+    "vpns": "VPNs",
+    "containers": "Containers"
   },
   "settings": {
     "title": "Configurações",
@@ -189,7 +190,8 @@
       "api": "Cliente API",
       "agents": "Agentes",
       "vpns": "VPNs",
-      "troubleshooting": "Problemas conhecidos"
+      "troubleshooting": "Problemas conhecidos",
+      "containers": "Containers"
     },
     "knownIssues": {
       "noticeTitle": "Só orientação",
@@ -1056,6 +1058,96 @@
     "updates": {
       "ranBy": "por {{name}}",
       "removedUser": "pessoa removida"
+    }
+  },
+  "containers": {
+    "title": "Containers",
+    "refresh": "Atualizar",
+    "recheck": "Verificar de novo",
+    "summary": "{{running}} rodando · {{total}} no total",
+    "engine": {
+      "colima": "Colima",
+      "orbstack": "OrbStack",
+      "docker-desktop": "Docker Desktop",
+      "docker": "Docker",
+      "wsl": "Docker no WSL",
+      "custom": "DOCKER_HOST"
+    },
+    "standalone": "Avulsos",
+    "stale": "Parados há mais de 7 dias",
+    "staleHint": "Remover libera disco; imagens e volumes ficam.",
+    "removeAll": "Remover todos",
+    "empty": "Nenhum container ainda",
+    "emptyHint": "Containers criados com docker ou compose aparecem aqui.",
+    "state": {
+      "running": "Rodando",
+      "exited": "Parado",
+      "paused": "Pausado",
+      "restarting": "Reiniciando",
+      "created": "Criado",
+      "dead": "Morto",
+      "removing": "Removendo"
+    },
+    "action": {
+      "start": "Iniciar",
+      "stop": "Parar",
+      "restart": "Reiniciar",
+      "remove": "Remover",
+      "logs": "Logs",
+      "limit": "Limite de memória…",
+      "actions": "Ações"
+    },
+    "confirmRemove": {
+      "title": "Remover {{name}}?",
+      "body": "O container é apagado. A imagem e os volumes nomeados ficam."
+    },
+    "confirmStale": {
+      "title": "Remover {{count}} containers parados?",
+      "body": "Os containers parados há mais de 7 dias são apagados. Imagens e volumes nomeados ficam."
+    },
+    "cancel": "Cancelar",
+    "limit": {
+      "title": "Limite de memória de {{name}}",
+      "label": "Limite (MiB)",
+      "save": "Aplicar",
+      "invalid": "Informe entre 6 MiB e 1 TiB."
+    },
+    "toast": {
+      "done": "{{name}}: feito",
+      "limitSet": "Limite de memória aplicado",
+      "staleRemoved": "{{removed}} removidos, {{failed}} com falha"
+    },
+    "logs": {
+      "title": "Logs — {{name}}",
+      "close": "Fechar logs",
+      "ended": "O log terminou.",
+      "waiting": "Aguardando saída…",
+      "follow": "Acompanhar"
+    },
+    "error": {
+      "ENGINE_NOT_FOUND": "Nenhum motor de containers encontrado",
+      "COLIMA_STOPPED": "O Colima está parado",
+      "DAEMON_NOT_RUNNING": "O motor Docker não está rodando",
+      "PERMISSION_DENIED": "Sem permissão para usar o socket do Docker",
+      "WSL_NOT_INSTALLED": "O WSL não está instalado",
+      "WSL_NOT_RUNNING": "O WSL não tem distribuição Linux",
+      "TIMEOUT": "O motor demorou demais para responder",
+      "MALFORMED_OUTPUT": "O motor respondeu num formato inesperado",
+      "CONTAINER_NOT_FOUND": "Container não encontrado (foi removido)",
+      "CONTAINER_RUNNING": "Pare o container antes de remover",
+      "BUSY": "Já há uma ação em andamento neste container",
+      "INVALID_INPUT": "Valor inválido",
+      "UNKNOWN": "Algo deu errado ao falar com o motor"
+    },
+    "guide": {
+      "darwin": "Instale o Colima (leve, sem Docker Desktop) pelo Homebrew e inicie:",
+      "linux": "Instale o Docker da sua distribuição e inicie o serviço:",
+      "win32": "Instale o WSL com Ubuntu e o Docker dentro dele:",
+      "colima": "Inicie o Colima:",
+      "daemon": "Inicie seu motor Docker (Docker Desktop, OrbStack ou o serviço):",
+      "permission": "Adicione seu usuário ao grupo docker e entre de novo:",
+      "wslDistro": "Instale uma distribuição Linux para o WSL:",
+      "copy": "Copiar"
     }
   }
 }

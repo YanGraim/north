@@ -1,6 +1,6 @@
 # Ideias (backlog)
 
-- **Última atualização:** 2026-12-03
+- **Última atualização:** 2026-12-11
 
 Primeiro passo de toda funcionalidade nova: a ideia é registrada aqui, amadurece e, quando aprovada, vira um recurso em [`recursos/`](./recursos/README.md). Defeitos em algo que já existe **não** entram aqui, e sim em [`correcoes.md`](./correcoes.md). O procedimento está na skill `ciclo-vida-recursos` (`.agents/skills/`).
 
@@ -48,6 +48,7 @@ Temas de longo prazo ainda sem forma de ideia continuam no [roadmap](./07-roadma
 | IDEIA-021 | Problemas conhecidos no manual | 🚀 Promovida | Média | ⚡ Low | 2026-11-04 | REC-021 |
 | IDEIA-024 | Melhorias no auto-update | 🚀 Promovida | Média | ⚡ Low | 2026-11-13 | REC-026 |
 | IDEIA-025 | Cofre de senhas da equipe | 💡 Nova | Alta | 🧠 High | 2026-12-03 | — |
+| IDEIA-026 | Painel de containers com motor leve | 🚀 Promovida | Média | 🧠 High | 2026-12-11 | REC-028 |
 
 ## Detalhamento
 
@@ -645,3 +646,12 @@ Sem `--global`, as duas opções valem só para aquele repositório. `HTTP/1.1` 
 
 **Questões em aberto:** Item novo no inventário ou evolução dos Accesses? Escopo da primeira versão (pastas, gerador, histórico, anexos, TOTP)? Importar de CSV/Bitwarden/KeePass? Precisa de extensão de navegador ou só o app?
 
+### IDEIA-026 — Painel de containers com motor leve
+
+- **Status:** 🚀 Promovida → [REC-028](./recursos/rec-028-painel-containers/especificacao.md)
+- **Prioridade:** Média
+- **Esforço do agente:** 🧠 High
+- **Registrada em:** 2026-12-11
+- **Área:** sessões / sistema
+
+**Descrição:** Painel de containers dentro do North (protótipo: tela 6 do artefato "North — nova interface"). O North orquestra um motor leve por sistema (Colima/Lima no macOS, Docker no WSL2 sem Docker Desktop no Windows, Docker nativo no Linux), com limite de memória, desligamento após inatividade, limpeza de containers parados e Docker remoto via SSH. Exige backend novo no main e ADR (nova superfície de sistema).

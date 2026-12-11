@@ -17,6 +17,7 @@ import { useInventoryDialogsStore } from '@renderer/stores/inventory-dialogs-sto
 import { openApiStudioTab } from '@renderer/stores/sessions-store'
 import { useUiStore } from '@renderer/stores/ui-store'
 import {
+  Box,
   FolderInput,
   History,
   LayoutDashboard,
@@ -97,6 +98,13 @@ export function Sidebar(): React.JSX.Element {
               to="/vpns"
               label={t('nav.vpns')}
               icon={ShieldCheck}
+              collapsed={collapsed}
+              plain={collapsed}
+            />
+            <NavItem
+              to="/containers"
+              label={t('nav.containers')}
+              icon={Box}
               collapsed={collapsed}
               plain={collapsed}
             />

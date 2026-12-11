@@ -282,7 +282,18 @@ export const IpcChannels = {
   VPN_HELPER_STATUS: 'vpn:helper-status',
   VPN_HELPER_INSTALL: 'vpn:helper-install',
   VPN_HELPER_UNINSTALL: 'vpn:helper-uninstall',
-  VPN_STATE_CHANGED: 'vpn:state-changed'
+  VPN_STATE_CHANGED: 'vpn:state-changed',
+
+  CONTAINERS_STATUS: 'containers:status',
+  CONTAINERS_LIST: 'containers:list',
+  CONTAINERS_STATS: 'containers:stats',
+  CONTAINERS_ACT: 'containers:act',
+  CONTAINERS_SET_MEMORY_LIMIT: 'containers:set-memory-limit',
+  CONTAINERS_REMOVE_STALE: 'containers:remove-stale',
+  CONTAINERS_LOGS_OPEN: 'containers:logs-open',
+  CONTAINERS_LOGS_CLOSE: 'containers:logs-close',
+  /** main → renderer: the dedicated MessagePort of a log stream (`ContainerLogMessage`s). */
+  CONTAINERS_LOGS_PORT: 'containers:logs-port'
 } as const
 
 export type IpcChannel = (typeof IpcChannels)[keyof typeof IpcChannels]
