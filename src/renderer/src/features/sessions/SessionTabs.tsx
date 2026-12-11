@@ -1,8 +1,4 @@
-import {
-  environmentBadgeLabel,
-  environmentStatusColor,
-  hasEnvironmentContext
-} from '@renderer/lib/environment-color'
+import { environmentStatusColor, hasEnvironmentContext } from '@renderer/lib/environment-color'
 import { workflowRunFolderLabel } from '@renderer/lib/resolve-connection-environment'
 import { cn } from '@renderer/lib/utils'
 import {
@@ -53,7 +49,7 @@ function protocolIconGlyph(tab: SessionTab): React.JSX.Element {
 function ProtocolIcon({ tab }: { tab: SessionTab }): React.JSX.Element {
   const showStateDot = tab.state && tab.state !== 'connected'
   return (
-    <span className="relative inline-flex shrink-0 text-accent">
+    <span className="relative inline-flex shrink-0">
       {protocolIconGlyph(tab)}
       {showStateDot ? (
         <span
@@ -141,50 +137,43 @@ function TabButton({
         }
       }}
       className={cn(
-        'group flex h-8 max-w-[17rem] shrink-0 items-center gap-1.5 border-r border-border px-2.5 text-[12px] transition-colors motion-safe:duration-150',
-        isWorkspace && 'min-w-[7.5rem] font-medium',
+        'group relative flex h-10 max-w-[15rem] shrink-0 items-center gap-2 border-r border-border px-3 text-[12px] transition-colors motion-safe:duration-150',
+        isWorkspace && 'min-w-[6.5rem] font-medium',
         active
-          ? accent
-            ? 'text-foreground ring-1 ring-inset'
-            : 'bg-background text-foreground'
-          : accent
-            ? 'hover:text-foreground'
-            : isWorkspace
-              ? 'bg-surface-elevated/40 text-foreground/80 hover:bg-surface-elevated/70 hover:text-foreground'
-              : 'bg-surface text-muted hover:bg-surface-elevated/50 hover:text-foreground'
+          ? 'z-[1] -mb-px bg-background text-foreground'
+          : 'bg-surface text-muted hover:bg-surface-elevated/50 hover:text-foreground'
       )}
       style={
-        accent
-          ? {
-              borderColor: `${accent}40`,
-              backgroundColor: active ? `${accent}26` : `${accent}14`,
-              ...(active ? { boxShadow: `inset 0 0 0 1px ${accent}59` } : {}),
-              color: active ? undefined : `${accent}cc`
-            }
+        accent || (isWorkspace && active)
+          ? { boxShadow: `inset 0 2px 0 ${accent ?? 'var(--color-accent)'}` }
           : undefined
       }
     >
       {isWorkspace ? (
         <LayoutGrid className="size-3.5 shrink-0 text-accent" />
       ) : (
-        <ProtocolIcon tab={tab} />
-      )}
-      {hasContext && tab.environmentName ? (
         <span
-          className="shrink-0 font-mono text-[10px] font-semibold uppercase tracking-wide"
-          style={{ color: accent ?? undefined }}
+          className="flex size-6 shrink-0 items-center justify-center rounded-md bg-surface-elevated"
+          style={accent ? { color: accent, backgroundColor: `${accent}1f` } : undefined}
         >
-          {environmentBadgeLabel(tab.environmentName)}
+          <ProtocolIcon tab={tab} />
         </span>
-      ) : null}
-      {clientLabel ? (
-        <span className="shrink-0 truncate text-[10px] text-muted" style={{ maxWidth: '3rem' }}>
-          {clientLabel}
+      )}
+      <span className="flex min-w-0 flex-1 flex-col leading-tight">
+        <span className="truncate font-medium">
+          {isWorkspace ? t('sessions.homeTab') : tab.title}
         </span>
-      ) : null}
-      <span className="min-w-0 flex-1 truncate font-medium">
-        {isWorkspace ? t('sessions.homeTab') : tab.title}
+        {!isWorkspace && (clientLabel || (hasContext && tab.environmentName)) ? (
+          <span className="truncate text-[10.5px] text-muted">
+            {[clientLabel, hasContext && tab.environmentName ? tab.environmentName : '']
+              .filter(Boolean)
+              .join(' · ')}
+          </span>
+        ) : null}
       </span>
+      {!isWorkspace && tab.state === 'connected' ? (
+        <span className="size-1.5 shrink-0 rounded-full bg-emerald-500" />
+      ) : null}
       {!isWorkspace && onClose ? (
         <button
           type="button"
@@ -195,7 +184,7 @@ function TabButton({
             onClose()
           }}
         >
-          <X className="size-3" />
+          <X className="size-3.5" />
         </button>
       ) : null}
     </div>
@@ -216,7 +205,7 @@ export function SessionTabs(): React.JSX.Element {
       role="tablist"
       aria-label="Abas de sessão"
       className={cn(
-        'flex h-8 shrink-0 items-stretch overflow-x-auto overflow-y-hidden border-b border-border bg-surface',
+        'flex h-10 shrink-0 items-stretch overflow-x-auto overflow-y-hidden border-b border-border bg-surface',
         '[-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
         dragging && 'cursor-grabbing'
       )}

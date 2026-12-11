@@ -17,7 +17,8 @@
     "settings": "Settings",
     "newClient": "New client",
     "newTag": "New tag",
-    "vpns": "VPNs"
+    "vpns": "VPNs",
+    "search": "Search clients and connections"
   },
   "settings": {
     "title": "Settings",
@@ -1057,5 +1058,23 @@
       "ranBy": "by {{name}}",
       "removedUser": "removed user"
     }
+  },
+  "rail": {
+    "label": "Main navigation",
+    "home": "Home",
+    "connections": "Connections",
+    "favorites": "Favorites",
+    "vpns": "VPN",
+    "agents": "Agents",
+    "history": "History",
+    "terminal": "Terminal",
+    "localTerminal": "Open local terminal",
+    "localTerminalError": "Could not open the local terminal.",
+    "settings": "Settings"
+  },
+  "clientPage": {
+    "allEnvironments": "All",
+    "environmentsLabel": "Client environments",
+    "items": "{{count}} items"
   }
 }
