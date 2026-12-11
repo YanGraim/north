@@ -15,7 +15,9 @@ import { WorkflowRunView } from '@renderer/features/workflows/WorkflowRunView'
 import { usePermissions } from '@renderer/hooks/use-permissions'
 import { releaseStaleBodyPointerEvents } from '@renderer/lib/release-body-pointer-events'
 import { matchesShortcut } from '@renderer/lib/shortcuts'
+import { normalizeSplit } from '@renderer/lib/split-view'
 import { toastError } from '@renderer/lib/toast'
+import { cn } from '@renderer/lib/utils'
 import { useCommandPaletteStore } from '@renderer/stores/command-palette-store'
 import { useInventoryDialogsStore } from '@renderer/stores/inventory-dialogs-store'
 import { useSessionsStore, WORKSPACE_TAB_ID } from '@renderer/stores/sessions-store'
@@ -38,6 +40,24 @@ export function AppShell(): React.JSX.Element {
   const vpnsMatch = useMatch('/w/:workspaceId/vpns')
   const isFullBleed = Boolean(dashboardMatch || historyMatch || manualMatch || vpnsMatch)
   const workspaceActive = activeTabId === WORKSPACE_TAB_ID
+  const rawSplitTabId = useSessionsStore((s) => s.splitTabId)
+  const toggleSplit = useSessionsStore((s) => s.toggleSplit)
+  const setActiveTab = useSessionsStore((s) => s.setActiveTab)
+  const splitTabId = normalizeSplit(tabs, activeTabId, rawSplitTabId)
+
+  /** Where a non-Panel tab sits: whole area, left or right half, or hidden. */
+  function paneStyle(tabId: string): React.CSSProperties {
+    if (splitTabId && tabId === activeTabId) {
+      return {
+        display: 'flex',
+        left: 0,
+        right: '50%',
+        borderRight: '1px solid var(--color-border)'
+      }
+    }
+    if (splitTabId && tabId === splitTabId) return { display: 'flex', left: '50%', right: 0 }
+    return { display: activeTabId === tabId ? 'flex' : 'none', left: 0, right: 0 }
+  }
 
   useEffect(() => {
     if (!workspaceActive) return
@@ -79,6 +99,12 @@ export function AppShell(): React.JSX.Element {
         return
       }
 
+      if (!typingOutsideTerminal && matchesShortcut(event, 'splitView')) {
+        event.preventDefault()
+        toggleSplit()
+        return
+      }
+
       if (!typingOutsideTerminal && matchesShortcut(event, 'duplicateTab')) {
         event.preventDefault()
         if (activeTabId !== WORKSPACE_TAB_ID) {
@@ -90,7 +116,16 @@ export function AppShell(): React.JSX.Element {
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [toggleSidebar, togglePalette, openDialog, canCreate, activeTabId, closeTab, duplicateTab])
+  }, [
+    toggleSidebar,
+    togglePalette,
+    openDialog,
+    canCreate,
+    activeTabId,
+    closeTab,
+    duplicateTab,
+    toggleSplit
+  ])
 
   return (
     <TooltipProvider>
@@ -123,10 +158,26 @@ export function AppShell(): React.JSX.Element {
                 .map((tab) => (
                   <div
                     key={tab.id}
-                    className="absolute inset-0 flex h-full min-h-0 min-w-0 flex-col"
-                    style={{ display: activeTabId === tab.id ? 'flex' : 'none' }}
+                    data-testid={
+                      splitTabId && (tab.id === activeTabId || tab.id === splitTabId)
+                        ? `split-pane-${tab.id === activeTabId ? 'left' : 'right'}`
+                        : undefined
+                    }
+                    className={cn(
+                      'absolute inset-y-0 flex h-full min-h-0 min-w-0 flex-col',
+                      splitTabId &&
+                        tab.id === activeTabId &&
+                        'shadow-[inset_0_2px_0_var(--color-accent)]'
+                    )}
+                    style={paneStyle(tab.id)}
+                    onPointerDown={() => {
+                      if (splitTabId === tab.id) setActiveTab(tab.id)
+                    }}
                   >
-                    <SessionView tab={tab} visible={activeTabId === tab.id} />
+                    <SessionView
+                      tab={tab}
+                      visible={activeTabId === tab.id || splitTabId === tab.id}
+                    />
                   </div>
                 ))}
 
@@ -135,8 +186,21 @@ export function AppShell(): React.JSX.Element {
                 .map((tab) => (
                   <div
                     key={tab.id}
-                    className="absolute inset-0 flex h-full min-h-0 min-w-0 flex-col"
-                    style={{ display: activeTabId === tab.id ? 'flex' : 'none' }}
+                    data-testid={
+                      splitTabId && (tab.id === activeTabId || tab.id === splitTabId)
+                        ? `split-pane-${tab.id === activeTabId ? 'left' : 'right'}`
+                        : undefined
+                    }
+                    className={cn(
+                      'absolute inset-y-0 flex h-full min-h-0 min-w-0 flex-col',
+                      splitTabId &&
+                        tab.id === activeTabId &&
+                        'shadow-[inset_0_2px_0_var(--color-accent)]'
+                    )}
+                    style={paneStyle(tab.id)}
+                    onPointerDown={() => {
+                      if (splitTabId === tab.id) setActiveTab(tab.id)
+                    }}
                   >
                     <WorkflowRunView tab={tab} />
                   </div>

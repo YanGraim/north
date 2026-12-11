@@ -1041,7 +1041,9 @@
     }
   },
   "sessions": {
-    "homeTab": "Painel"
+    "homeTab": "Painel",
+    "split": "Dividir: sessão ao lado",
+    "unsplit": "Desfazer divisão"
   },
   "colorPicker": {
     "choose": "Escolher cor",

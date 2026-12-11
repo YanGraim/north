@@ -8,6 +8,8 @@ Organize clients, environments, remote connections and accesses (database creden
 
 On the left there is a **fixed menu** with Home, Connections, Favorites, VPN, Agents, History, Terminal (opens the local terminal) and Settings. It stays visible inside sessions: clicking an item goes back to the **Panel** tab on the chosen screen. Next to it, the clients panel starts with a search box that opens the Command Palette (**⌘K** on macOS, **Ctrl+K** on Windows and Linux). When you open a client, the top shows one tab per environment with its item count; click one to filter, or **All** to see everything. Session tabs show the name, the client and the environment, with a stripe in the environment color (red for production).
 
+To see two sessions at once, use the columns button at the end of the tab bar or **⌘\\** (macOS) / **Ctrl+\\** (Windows and Linux): the active session goes on the left and the previous one on the right. Click the right side to switch focus. Going back to the Panel, pressing the shortcut again or closing one of them removes the split.
+
 ## What you get
 
 - Clear hierarchy: Client → Environment → Group → items
