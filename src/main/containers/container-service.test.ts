@@ -335,7 +335,11 @@ class FakeStream implements StreamHandle {
 }
 
 describe('ContainerService.openLogs', () => {
-  function setup(): { svc: ContainerService; stream: FakeStream; spawn: ReturnType<typeof vi.fn> } {
+  function setup(): {
+    svc: ContainerService
+    stream: FakeStream
+    spawn: ReturnType<typeof vi.fn<CommandSpawner>>
+  } {
     const stream = new FakeStream()
     const spawn = vi.fn<CommandSpawner>(() => stream)
     const svc = service(vi.fn<CommandRunner>(), { spawn })

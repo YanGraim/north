@@ -13,6 +13,7 @@ import { registerApiHandlers } from './api'
 import { registerClientHandlers } from './clients'
 import { registerConnectionHealthHandlers } from './connection-health'
 import { registerConnectionHandlers } from './connections'
+import { disposeContainers, registerContainerHandlers } from './containers'
 import { registerDatabaseHandlers } from './db'
 import { registerEnvironmentUpdateHandlers } from './environment-updates'
 import { registerEnvironmentHandlers } from './environments'
@@ -134,7 +135,11 @@ export function registerIpcHandlers(): void {
       if (!win.isDestroyed()) win.webContents.send(IpcChannels.WORKSPACES_EVENT, event)
     }
   })
-  app.on('will-quit', () => registry.dispose())
+  registerContainerHandlers()
+  app.on('will-quit', () => {
+    registry.dispose()
+    disposeContainers()
+  })
   registerDatabaseHandlers(inventory, secrets)
   registerApiHandlers(repositories, vault)
   registerFsHandlers()
