@@ -1106,7 +1106,6 @@
       "body": "Containers stopped for more than 7 days are deleted. Images and named volumes stay."
     },
     "cancel": "Cancel",
-    "unlimited": "no limit",
     "limit": {
       "title": "Memory limit for {{name}}",
       "label": "Limit (MiB)",

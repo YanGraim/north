@@ -1106,7 +1106,6 @@
       "body": "Se borran los contenedores detenidos hace más de 7 días. Imágenes y volúmenes con nombre se mantienen."
     },
     "cancel": "Cancelar",
-    "unlimited": "sin límite",
     "limit": {
       "title": "Límite de memoria de {{name}}",
       "label": "Límite (MiB)",

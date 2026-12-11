@@ -132,4 +132,32 @@ describe('Containers', () => {
       .find('[data-testid="container-memory"]')
       .should('contain.text', '256 MiB')
   })
+
+  for (const width of [960, 1280]) {
+    it(`keeps rows on one line and inside the card at ${width}px, with and without logs`, () => {
+      const checkRows = (): void => {
+        cy.get('[data-testid="container-row"]').each(($row) => {
+          const row = $row[0]
+          const memory = row.querySelector('[data-testid="container-memory"]') as HTMLElement
+          const actions = row.querySelector('[data-testid="container-actions"]') as HTMLElement
+          expect(memory.getBoundingClientRect().height, 'memory is one line').to.be.lessThan(24)
+          expect(memory.scrollWidth, 'memory not clipped').to.be.at.most(memory.clientWidth)
+          expect(row.scrollWidth, 'row does not overflow').to.be.at.most(row.clientWidth)
+          expect(actions.getBoundingClientRect().right).to.be.at.most(
+            row.getBoundingClientRect().right
+          )
+        })
+      }
+      cy.viewport(width, 800)
+      visit()
+      cy.get('[data-testid="container-row"][data-name="shop-web-1"]')
+        .find('[data-testid="container-memory"]')
+        .should('have.text', '64.0 MiB')
+      checkRows()
+      openMenu('shop-web-1')
+      cy.contains('[role="menuitem"]', 'Logs').click()
+      cy.get('[data-testid="container-logs"]').should('be.visible')
+      checkRows()
+    })
+  }
 })

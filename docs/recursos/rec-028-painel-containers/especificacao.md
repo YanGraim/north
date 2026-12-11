@@ -67,7 +67,7 @@ Referência visual: artefato "North — nova interface", quadro **6 · Container
 
 ## Interface / UX
 
-- Cabeçalho com nome do motor, versão e contagem (rodando / total); uma ação primária azul (**Atualizar**).
+- Cabeçalho com nome do motor, versão e contagem (rodando / total); **Atualizar** como ação secundária (ghost).
 - Cards `rounded-xl` por projeto Compose, linhas por container com ponto de estado, CPU e memória em `font-mono`, menu de ações.
 - Painel lateral de logs com rolagem automática (pausa ao rolar para cima) e botão fechar.
 - Estados vazios por código (sem motor, motor parado, sem permissão, WSL), com o comando para copiar.

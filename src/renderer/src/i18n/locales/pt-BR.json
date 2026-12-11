@@ -1106,7 +1106,6 @@
       "body": "Os containers parados há mais de 7 dias são apagados. Imagens e volumes nomeados ficam."
     },
     "cancel": "Cancelar",
-    "unlimited": "sem limite",
     "limit": {
       "title": "Limite de memória de {{name}}",
       "label": "Limite (MiB)",

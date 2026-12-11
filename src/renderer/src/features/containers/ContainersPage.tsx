@@ -100,6 +100,7 @@ function EngineProblem({
 }
 
 function StateDot({ state }: { state: ContainerSummary['state'] }): React.JSX.Element {
+  const { t } = useTranslation()
   const tone =
     state === 'running'
       ? 'bg-emerald-500'
@@ -108,7 +109,13 @@ function StateDot({ state }: { state: ContainerSummary['state'] }): React.JSX.El
         : state === 'dead'
           ? 'bg-red-500'
           : 'bg-muted'
-  return <span className={cn('size-2 shrink-0 rounded-full', tone)} aria-hidden />
+  return (
+    <span
+      className={cn('size-2 shrink-0 rounded-full', tone)}
+      role="img"
+      aria-label={t(`containers.state.${state}`)}
+    />
+  )
 }
 
 type RowProps = {
@@ -134,7 +141,6 @@ function ContainerRow({
 }: RowProps): React.JSX.Element {
   const { t } = useTranslation()
   const running = container.state === 'running'
-  const limit = container.memoryLimit || stats?.memoryLimit || 0
   return (
     <li
       className={cn(
@@ -159,14 +165,24 @@ function ContainerRow({
           {container.ports.length ? ` · ${container.ports.join(', ')}` : ''}
         </p>
       </div>
-      <span className="w-20 text-xs text-muted">{t(`containers.state.${container.state}`)}</span>
-      <span className="w-14 text-right font-mono text-xs" data-testid="container-cpu">
+      <span
+        className="hidden w-20 shrink-0 whitespace-nowrap text-xs text-muted @xl:block"
+        aria-hidden
+      >
+        {t(`containers.state.${container.state}`)}
+      </span>
+      <span
+        className="hidden w-14 shrink-0 whitespace-nowrap text-right font-mono text-xs @xl:block"
+        data-testid="container-cpu"
+      >
         {running && stats ? `${stats.cpuPercent.toFixed(1)}%` : '—'}
       </span>
-      <span className="w-36 text-right font-mono text-xs" data-testid="container-memory">
+      <span
+        className="w-40 shrink-0 whitespace-nowrap text-right font-mono text-xs"
+        data-testid="container-memory"
+      >
         {running && stats ? formatBytes(stats.memoryUsage) : '—'}
-        {' / '}
-        {container.memoryLimit ? formatBytes(limit) : t('containers.unlimited')}
+        {container.memoryLimit ? ` / ${formatBytes(container.memoryLimit)}` : ''}
       </span>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
@@ -324,7 +340,7 @@ export function ContainersPage(): React.JSX.Element {
   }
 
   const renderRows = (containers: ContainerSummary[]): React.JSX.Element => (
-    <ul className="divide-y divide-border">
+    <ul className="@container divide-y divide-border">
       {containers.map((c) => (
         <ContainerRow
           key={c.id}
@@ -361,6 +377,7 @@ export function ContainersPage(): React.JSX.Element {
           ) : null}
         </div>
         <Button
+          variant="ghost"
           onClick={refresh}
           disabled={engine.isFetching || list.isFetching}
           data-testid="containers-refresh"
