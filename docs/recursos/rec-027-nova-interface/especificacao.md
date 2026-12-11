@@ -14,7 +14,8 @@ Reorganiza a navegação do North sem mudar o fluxo de trabalho: escolher o clie
 | Fase | Escopo | Recurso |
 | --- | --- | --- |
 | 1 | Menu lateral fixo (rail), painel de clientes enxuto, abas de sessão com ambiente, cabeçalho do cliente com abas de ambiente | REC-027 (este) |
-| 2 | Telas internas: servidor, banco, API, VPN, histórico, agentes e ajustes no novo estilo | a registrar |
+| 2a | Painel do servidor (caminho, cabeçalho, blocos), barra de topo das sessões com faixa do ambiente, banco em painéis | REC-027 (este) |
+| 2b | API, VPN, histórico, agentes e ajustes no novo estilo | a registrar |
 | 3 | Painel de containers (motor leve por sistema) | IDEIA-026 (exige backend novo) |
 
 ## Requisitos funcionais
