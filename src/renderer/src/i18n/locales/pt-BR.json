@@ -17,7 +17,8 @@
     "settings": "Configurações",
     "newClient": "Novo cliente",
     "newTag": "Nova tag",
-    "vpns": "VPNs"
+    "vpns": "VPNs",
+    "search": "Buscar clientes e conexões"
   },
   "settings": {
     "title": "Configurações",
@@ -1057,5 +1058,23 @@
       "ranBy": "por {{name}}",
       "removedUser": "pessoa removida"
     }
+  },
+  "rail": {
+    "label": "Navegação principal",
+    "home": "Início",
+    "connections": "Conexões",
+    "favorites": "Favoritos",
+    "vpns": "VPN",
+    "agents": "Agentes",
+    "history": "Histórico",
+    "terminal": "Terminal",
+    "localTerminal": "Abrir terminal local",
+    "localTerminalError": "Não foi possível abrir o terminal local.",
+    "settings": "Ajustes"
+  },
+  "clientPage": {
+    "allEnvironments": "Todos",
+    "environmentsLabel": "Ambientes do cliente",
+    "items": "{{count}} itens"
   }
 }

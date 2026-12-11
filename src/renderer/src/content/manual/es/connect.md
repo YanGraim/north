@@ -64,7 +64,7 @@ En el menú contextual de un archivo de ese panel, **Añadir al monitoreo** incl
 
 ## Terminal local
 
-**Terminal local**, arriba en la barra lateral (Visión general) o por la Command Palette (**⌘/Ctrl+K**), abre el shell de tu propia máquina — sin host, sin credencial, sin Connection guardada. Corre en el proceso main, igual que las demás sesiones de terminal; cerrar la pestaña termina el proceso del shell.
+**Terminal local**, en el botón **Terminal** del menú fijo a la izquierda o por la Command Palette (**⌘/Ctrl+K**), abre el shell de tu propia máquina — sin host, sin credencial, sin Connection guardada. Corre en el proceso main, igual que las demás sesiones de terminal; cerrar la pestaña termina el proceso del shell.
 
 ## Monitoreo
 

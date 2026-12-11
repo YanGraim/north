@@ -12,6 +12,7 @@ import {
   DropdownMenuTrigger
 } from '@renderer/components/ui/dropdown-menu'
 import { ScrollArea } from '@renderer/components/ui/scroll-area'
+import { ClientHeader } from '@renderer/features/connections/ClientHeader'
 import {
   ConnectionList,
   type InventoryListItem
@@ -200,112 +201,118 @@ export function ConnectionListPage({ mode }: ConnectionListPageProps): React.JSX
     })
   }
 
-  const showEnvBanner = Boolean(environment?.name && hasEnvironmentContext(environment.name))
-
-  return (
-    <div className="flex h-full min-h-0 flex-col">
-      <div className="flex h-12 shrink-0 items-center justify-between gap-3 border-b border-border px-4">
-        <div className="min-w-0">
-          <div className="flex min-w-0 items-center gap-2">
-            <h1 className="truncate text-[13px] font-medium text-foreground">{title}</h1>
-            {environment?.name && hasEnvironmentContext(environment.name) ? (
-              <EnvironmentBadge
-                name={environment.name}
-                color={environment.color}
-                className="h-4 shrink-0 px-1 text-[9px]"
-              />
-            ) : null}
-          </div>
-          <p className="truncate text-[11px] text-muted">{subtitle}</p>
-        </div>
-        <div className="flex shrink-0 items-center gap-1">
-          {mode !== 'recents' ? (
-            <>
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    className="size-7"
-                    aria-label="Filtrar tipo"
-                    title="Filtrar"
-                  >
-                    <ListFilter className="size-3.5" />
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-40">
-                  <DropdownMenuLabel>Tipo</DropdownMenuLabel>
-                  <DropdownMenuRadioGroup
-                    value={kindFilter}
-                    onValueChange={(value) => setKindFilter(value as KindFilter)}
-                  >
-                    <DropdownMenuRadioItem value="all">Todos</DropdownMenuRadioItem>
-                    <DropdownMenuRadioItem value="connection">Servidor</DropdownMenuRadioItem>
-                    <DropdownMenuRadioItem value="database">Banco</DropdownMenuRadioItem>
-                    <DropdownMenuRadioItem value="login">Login Web</DropdownMenuRadioItem>
-                    <DropdownMenuRadioItem value="api">API</DropdownMenuRadioItem>
-                  </DropdownMenuRadioGroup>
-                </DropdownMenuContent>
-              </DropdownMenu>
-
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    className="size-7"
-                    aria-label="Ordenar lista"
-                    title="Ordenar"
-                  >
-                    <ArrowUpDown className="size-3.5" />
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-44">
-                  <DropdownMenuLabel>Ordenar</DropdownMenuLabel>
-                  <DropdownMenuRadioGroup
-                    value={listSort}
-                    onValueChange={(value) => setListSort(value as 'name' | 'lastAccess')}
-                  >
-                    <DropdownMenuRadioItem value="name">Nome</DropdownMenuRadioItem>
-                    <DropdownMenuRadioItem value="lastAccess">Último acesso</DropdownMenuRadioItem>
-                  </DropdownMenuRadioGroup>
-                </DropdownMenuContent>
-              </DropdownMenu>
-            </>
-          ) : null}
+  const toolbar = (
+    <>
+      {mode !== 'recents' ? (
+        <>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                className="size-7"
+                aria-label="Filtrar tipo"
+                title="Filtrar"
+              >
+                <ListFilter className="size-3.5" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-40">
+              <DropdownMenuLabel>Tipo</DropdownMenuLabel>
+              <DropdownMenuRadioGroup
+                value={kindFilter}
+                onValueChange={(value) => setKindFilter(value as KindFilter)}
+              >
+                <DropdownMenuRadioItem value="all">Todos</DropdownMenuRadioItem>
+                <DropdownMenuRadioItem value="connection">Servidor</DropdownMenuRadioItem>
+                <DropdownMenuRadioItem value="database">Banco</DropdownMenuRadioItem>
+                <DropdownMenuRadioItem value="login">Login Web</DropdownMenuRadioItem>
+                <DropdownMenuRadioItem value="api">API</DropdownMenuRadioItem>
+              </DropdownMenuRadioGroup>
+            </DropdownMenuContent>
+          </DropdownMenu>
 
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button
                 type="button"
-                variant="default"
-                size="sm"
-                className="h-7 gap-1 px-2.5 text-xs"
-                title={`Novo (${shortcutDisplayLabel('newConnection')})`}
+                variant="ghost"
+                size="icon"
+                className="size-7"
+                aria-label="Ordenar lista"
+                title="Ordenar"
               >
-                <Plus className="size-3.5" />
-                Novo
+                <ArrowUpDown className="size-3.5" />
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              <DropdownMenuItem onSelect={openCreateConnection}>Servidor</DropdownMenuItem>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem onSelect={() => openCreateAccess('database')}>
-                Banco
-              </DropdownMenuItem>
-              <DropdownMenuItem onSelect={() => openCreateAccess('api')}>API</DropdownMenuItem>
-              <DropdownMenuItem onSelect={() => openCreateAccess('login')}>
-                Acesso · Login Web
-              </DropdownMenuItem>
-              <DropdownMenuItem onSelect={() => openCreateAccess('other')}>
-                Acesso · outro
-              </DropdownMenuItem>
+            <DropdownMenuContent align="end" className="w-44">
+              <DropdownMenuLabel>Ordenar</DropdownMenuLabel>
+              <DropdownMenuRadioGroup
+                value={listSort}
+                onValueChange={(value) => setListSort(value as 'name' | 'lastAccess')}
+              >
+                <DropdownMenuRadioItem value="name">Nome</DropdownMenuRadioItem>
+                <DropdownMenuRadioItem value="lastAccess">Último acesso</DropdownMenuRadioItem>
+              </DropdownMenuRadioGroup>
             </DropdownMenuContent>
           </DropdownMenu>
+        </>
+      ) : null}
+
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button
+            type="button"
+            variant="default"
+            size="sm"
+            className="h-7 gap-1 px-2.5 text-xs"
+            title={`Novo (${shortcutDisplayLabel('newConnection')})`}
+          >
+            <Plus className="size-3.5" />
+            Novo
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end">
+          <DropdownMenuItem onSelect={openCreateConnection}>Servidor</DropdownMenuItem>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem onSelect={() => openCreateAccess('database')}>Banco</DropdownMenuItem>
+          <DropdownMenuItem onSelect={() => openCreateAccess('api')}>API</DropdownMenuItem>
+          <DropdownMenuItem onSelect={() => openCreateAccess('login')}>
+            Acesso · Login Web
+          </DropdownMenuItem>
+          <DropdownMenuItem onSelect={() => openCreateAccess('other')}>
+            Acesso · outro
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </>
+  )
+
+  const showEnvBanner = Boolean(environment?.name && hasEnvironmentContext(environment.name))
+
+  return (
+    <div className="flex h-full min-h-0 flex-col">
+      {mode === 'client' && clientId && client ? (
+        <ClientHeader clientId={clientId} clientName={client.name} actions={toolbar} />
+      ) : (
+        <div className="flex h-12 shrink-0 items-center justify-between gap-3 border-b border-border px-4">
+          <div className="min-w-0">
+            <div className="flex min-w-0 items-center gap-2">
+              <h1 className="truncate text-[13px] font-medium text-foreground">{title}</h1>
+              {environment?.name && hasEnvironmentContext(environment.name) ? (
+                <EnvironmentBadge
+                  name={environment.name}
+                  color={environment.color}
+                  className="h-4 shrink-0 px-1 text-[9px]"
+                />
+              ) : null}
+            </div>
+            <p className="truncate text-[11px] text-muted">{subtitle}</p>
+          </div>
+          <div className="flex shrink-0 items-center gap-1">{toolbar}</div>
         </div>
-      </div>
+      )}
       {showEnvBanner ? (
         <EnvironmentContextBanner environmentName={environment?.name} color={environment?.color} />
       ) : null}

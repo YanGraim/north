@@ -6,6 +6,7 @@ import { CommandPalette } from '@renderer/features/command-palette/CommandPalett
 import { WhatsNewDialog } from '@renderer/features/help/WhatsNewDialog'
 import { InventoryDialogs } from '@renderer/features/inventory/InventoryDialogs'
 import { LogFollowDock } from '@renderer/features/log-follow/LogFollowDock'
+import { NavRail } from '@renderer/features/navigation/NavRail'
 import { HostKeyDialog } from '@renderer/features/sessions/HostKeyDialog'
 import { SessionTabs } from '@renderer/features/sessions/SessionTabs'
 import { SessionView } from '@renderer/features/sessions/SessionView'
@@ -95,48 +96,53 @@ export function AppShell(): React.JSX.Element {
     <TooltipProvider>
       <div className="flex h-screen w-screen flex-col overflow-hidden bg-background text-foreground">
         <Titlebar />
-        <SessionTabs />
-        <div className="relative flex min-h-0 flex-1">
-          <div
-            className="flex min-h-0 min-w-0 flex-1"
-            style={{ display: workspaceActive ? 'flex' : 'none' }}
-          >
-            <WorkspaceLayout>
-              {isFullBleed ? (
-                <main className="flex h-full min-h-0 min-w-0 flex-col overflow-hidden bg-background">
-                  <Outlet />
-                </main>
-              ) : (
-                <ResizablePanels>
-                  <Outlet />
-                </ResizablePanels>
-              )}
-            </WorkspaceLayout>
+        <div className="flex min-h-0 flex-1">
+          <NavRail />
+          <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+            <SessionTabs />
+            <div className="relative flex min-h-0 flex-1">
+              <div
+                className="flex min-h-0 min-w-0 flex-1"
+                style={{ display: workspaceActive ? 'flex' : 'none' }}
+              >
+                <WorkspaceLayout>
+                  {isFullBleed ? (
+                    <main className="flex h-full min-h-0 min-w-0 flex-col overflow-hidden bg-background">
+                      <Outlet />
+                    </main>
+                  ) : (
+                    <ResizablePanels>
+                      <Outlet />
+                    </ResizablePanels>
+                  )}
+                </WorkspaceLayout>
+              </div>
+
+              {tabs
+                .filter((tab) => tab.kind === 'session')
+                .map((tab) => (
+                  <div
+                    key={tab.id}
+                    className="absolute inset-0 flex h-full min-h-0 min-w-0 flex-col"
+                    style={{ display: activeTabId === tab.id ? 'flex' : 'none' }}
+                  >
+                    <SessionView tab={tab} visible={activeTabId === tab.id} />
+                  </div>
+                ))}
+
+              {tabs
+                .filter((tab) => tab.kind === 'workflow-run')
+                .map((tab) => (
+                  <div
+                    key={tab.id}
+                    className="absolute inset-0 flex h-full min-h-0 min-w-0 flex-col"
+                    style={{ display: activeTabId === tab.id ? 'flex' : 'none' }}
+                  >
+                    <WorkflowRunView tab={tab} />
+                  </div>
+                ))}
+            </div>
           </div>
-
-          {tabs
-            .filter((tab) => tab.kind === 'session')
-            .map((tab) => (
-              <div
-                key={tab.id}
-                className="absolute inset-0 flex h-full min-h-0 min-w-0 flex-col"
-                style={{ display: activeTabId === tab.id ? 'flex' : 'none' }}
-              >
-                <SessionView tab={tab} visible={activeTabId === tab.id} />
-              </div>
-            ))}
-
-          {tabs
-            .filter((tab) => tab.kind === 'workflow-run')
-            .map((tab) => (
-              <div
-                key={tab.id}
-                className="absolute inset-0 flex h-full min-h-0 min-w-0 flex-col"
-                style={{ display: activeTabId === tab.id ? 'flex' : 'none' }}
-              >
-                <WorkflowRunView tab={tab} />
-              </div>
-            ))}
         </div>
         <LogFollowDock />
         <CommandPalette />

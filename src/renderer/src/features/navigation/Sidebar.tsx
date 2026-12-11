@@ -5,38 +5,29 @@ import { CollectionTransferDialog } from '@renderer/features/api/CollectionTrans
 import { AgentWorkspacesList } from '@renderer/features/navigation/AgentWorkspacesList'
 import { ApisTree } from '@renderer/features/navigation/ApisTree'
 import { ClientTree } from '@renderer/features/navigation/ClientTree'
-import { LocalTerminalNavItem } from '@renderer/features/navigation/LocalTerminalNavItem'
-import { NavItem } from '@renderer/features/navigation/NavItem'
 import { ProfileChip } from '@renderer/features/navigation/ProfileChip'
 import { SidebarSection } from '@renderer/features/navigation/SidebarSection'
 import { TagList } from '@renderer/features/navigation/TagList'
 import { useCreateApiCollection } from '@renderer/hooks/use-api'
 import { usePermissions } from '@renderer/hooks/use-permissions'
+import { shortcutDisplayLabel } from '@renderer/lib/shortcuts'
 import { cn } from '@renderer/lib/utils'
+import { useCommandPaletteStore } from '@renderer/stores/command-palette-store'
 import { useInventoryDialogsStore } from '@renderer/stores/inventory-dialogs-store'
 import { openApiStudioTab } from '@renderer/stores/sessions-store'
 import { useUiStore } from '@renderer/stores/ui-store'
-import {
-  FolderInput,
-  History,
-  LayoutDashboard,
-  Server,
-  Settings,
-  ShieldCheck,
-  Star
-} from 'lucide-react'
+import { FolderInput, Search } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 export function Sidebar(): React.JSX.Element {
   const { t } = useTranslation()
   const collapsed = useUiStore((s) => s.sidebarCollapsed)
-  const overviewExpanded = useUiStore((s) => s.sidebarOverviewExpanded)
   const clientsExpanded = useUiStore((s) => s.sidebarClientsExpanded)
   const apisExpanded = useUiStore((s) => s.sidebarApisExpanded)
   const agentsExpanded = useUiStore((s) => s.sidebarAgentsExpanded)
   const tagsExpanded = useUiStore((s) => s.sidebarTagsExpanded)
-  const setSidebarOverviewExpanded = useUiStore((s) => s.setSidebarOverviewExpanded)
+  const openPalette = useCommandPaletteStore((s) => s.toggle)
   const setSidebarClientsExpanded = useUiStore((s) => s.setSidebarClientsExpanded)
   const setSidebarApisExpanded = useUiStore((s) => s.setSidebarApisExpanded)
   const setSidebarAgentsExpanded = useUiStore((s) => s.setSidebarAgentsExpanded)
@@ -57,56 +48,20 @@ export function Sidebar(): React.JSX.Element {
             collapsed ? 'items-center px-1 py-2' : 'items-stretch p-2'
           )}
         >
-          <SidebarSection
-            title={t('nav.overview')}
-            collapsed={collapsed}
-            expandable
-            expanded={overviewExpanded}
-            onExpandedChange={setSidebarOverviewExpanded}
-          >
-            <NavItem
-              to="/dashboard"
-              label={t('nav.dashboard')}
-              icon={LayoutDashboard}
-              collapsed={collapsed}
-              plain={collapsed}
-            />
-            <NavItem
-              to="/connections"
-              label={t('nav.connections')}
-              icon={Server}
-              collapsed={collapsed}
-              plain={collapsed}
-              end
-            />
-            <NavItem
-              to="/favorites"
-              label={t('nav.favorites')}
-              icon={Star}
-              collapsed={collapsed}
-              plain={collapsed}
-            />
-            <NavItem
-              to="/history"
-              label={t('nav.history')}
-              icon={History}
-              collapsed={collapsed}
-              plain={collapsed}
-            />
-            <NavItem
-              to="/vpns"
-              label={t('nav.vpns')}
-              icon={ShieldCheck}
-              collapsed={collapsed}
-              plain={collapsed}
-            />
-            <LocalTerminalNavItem label={t('nav.localTerminal')} collapsed={collapsed} />
-          </SidebarSection>
-
-          <div
-            className={cn('h-px shrink-0 bg-border/60', collapsed ? 'w-6' : 'w-full')}
-            aria-hidden
-          />
+          {collapsed ? null : (
+            <button
+              type="button"
+              data-testid="sidebar-search"
+              onClick={openPalette}
+              className="flex h-8 w-full items-center gap-2 rounded-lg border border-border bg-background px-2.5 text-left text-[12px] text-muted transition-colors hover:border-grid-line hover:text-foreground"
+            >
+              <Search className="size-3.5 shrink-0" />
+              <span className="min-w-0 flex-1 truncate">{t('nav.search')}</span>
+              <kbd className="shrink-0 rounded border border-border px-1 font-mono text-[10px]">
+                {shortcutDisplayLabel('commandPalette')}
+              </kbd>
+            </button>
+          )}
 
           <SidebarSection
             title={t('nav.clients')}
@@ -192,13 +147,6 @@ export function Sidebar(): React.JSX.Element {
           collapsed ? 'flex flex-col items-center gap-2 py-2' : 'flex flex-col gap-1 p-2'
         )}
       >
-        <NavItem
-          to="/settings"
-          label={t('nav.settings')}
-          icon={Settings}
-          collapsed={collapsed}
-          plain={collapsed}
-        />
         <ProfileChip collapsed={collapsed} />
       </div>
 

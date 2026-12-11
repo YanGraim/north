@@ -64,7 +64,7 @@ No menu de contexto de um arquivo desse painel, **Adicionar ao monitoramento** i
 
 ## Terminal local
 
-**Terminal local**, no topo da sidebar (Visão geral) ou pela Command Palette (**⌘/Ctrl+K**), abre o shell da própria máquina — sem host, sem credencial, sem Connection cadastrada. Roda no processo main, igual às demais sessões de terminal; fechar a aba encerra o processo do shell.
+**Terminal local**, no botão **Terminal** do menu fixo à esquerda ou pela Command Palette (**⌘/Ctrl+K**), abre o shell da própria máquina — sem host, sem credencial, sem Connection cadastrada. Roda no processo main, igual às demais sessões de terminal; fechar a aba encerra o processo do shell.
 
 ## Monitoramento
 

@@ -4,6 +4,10 @@
 
 Organiza clientes, entornos, conexiones remotas y accesos (credenciales de base de datos o login de portal) en un solo lugar. Las sesiones remotas corren **dentro de la app**: terminal, escritorio y transferencia de archivos integrados.
 
+## Navegación
+
+A la izquierda hay un **menú fijo** con Inicio, Conexiones, Favoritos, VPN, Agentes, Historial, Terminal (abre la terminal local) y Ajustes. Sigue visible dentro de las sesiones: al hacer clic en un elemento vuelves a la pestaña **Panel** en la pantalla elegida. Al lado, el panel de clientes empieza con una búsqueda que abre la Command Palette (**⌘K** en macOS, **Ctrl+K** en Windows y Linux). Al abrir un cliente, arriba aparece una pestaña por ambiente con su cantidad de elementos; haz clic para filtrar o en **Todos** para ver todo. Las pestañas de sesión muestran el nombre, el cliente y el ambiente, con una franja del color del ambiente (roja en producción).
+
 ## Qué obtienes
 
 - Jerarquía clara: Cliente → Entorno → Grupo → ítems
