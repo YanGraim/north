@@ -1,10 +1,10 @@
-## Nueva navegación
+## Nueva interfaz
 
-- **Menú fijo a la izquierda:** Inicio, Conexiones, Favoritos, VPN, Agentes, Historial, Terminal y Ajustes siempre a mano, incluso dentro de una sesión
-- **Cliente por ambiente:** al abrir un cliente, una pestaña por ambiente (Producción, Homologación…) filtra la lista con un clic
-- **Pestañas de sesión más claras:** nombre, cliente y ambiente, con una franja del color del ambiente
-- **Servidor y base de datos más limpios:** el panel del servidor muestra la ruta cliente / ambiente / grupo y agrupa la información en bloques; las sesiones (terminal, base de datos y otras) tienen una barra superior con la franja del ambiente; en la base de datos, el árbol de tablas y el editor pasan a ser paneles separados
-- **Páginas con el mismo encabezado:** VPN, Historial, Agentes y Configuración tienen un título más grande con las acciones a la derecha; las secciones de Configuración pasan a ser bloques y el estudio de API usa paneles separados como la base de datos
-- **Dos sesiones lado a lado:** el botón de columnas al final de la barra de pestañas (o **⌘\\** en macOS, **Ctrl+\\** en Windows y Linux) muestra la sesión activa junto a la anterior; haz clic en el otro lado para cambiar el foco
+- **Panel de clientes:** workspace arriba, buscar en todo, **Atajos** con **⌘1** a **⌘9**, **En uso ahora** con los clientes que tienen sesiones abiertas y la VPN conectada al pie
+- **Página del cliente:** pestañas por ambiente, **Continuar** con los últimos elementos, una tabla separada en servidores, bases de datos, APIs y accesos, y al lado lo que requiere atención, las notas y la actividad
+- **Detalles a página completa:** servidores y accesos se abren en lugar de la lista; **Esc** vuelve
+- **Sesiones en tarjetas:** una, lado a lado, una sobre otra o cuadrícula de hasta cuatro, cada una con cliente, ambiente, carpeta, tamaño y tiempo conectado
+- **Escribir en todas:** repite lo que escribes en las sesiones en pantalla; se bloquea cuando una es de producción
+- **Nueva sección APIs** en la barra lateral para las colecciones; el terminal local ahora está en el **+** de la barra de pestañas
 
 Consulta el capítulo [Resumen](overview) en el manual.

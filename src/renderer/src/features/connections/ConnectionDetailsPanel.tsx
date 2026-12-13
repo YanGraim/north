@@ -150,16 +150,16 @@ export function ConnectionDetailsPanel(): React.JSX.Element {
     <>
       <ConnectionContextMenu connection={connection}>
         <div
-          className="flex h-full min-h-0 min-w-0 flex-col overflow-hidden"
+          className="@container flex h-full min-h-0 min-w-0 flex-col overflow-hidden bg-background"
           data-testid="connection-details-panel"
         >
           <header
-            className="shrink-0 border-b border-border px-4 pt-3 pb-3.5"
+            className="shrink-0 px-8 pt-5 pb-2"
             style={envColor ? { boxShadow: `inset 0 2px 0 ${envColor}` } : undefined}
           >
             <nav
               aria-label={t('connection.details.path')}
-              className="mb-2 flex min-w-0 items-center gap-1.5 text-[11.5px] text-muted"
+              className="mb-3 flex min-w-0 items-center gap-2 text-[12px] text-faint"
             >
               <span className="truncate">{org.client?.name ?? '—'}</span>
               {org.environment ? (
@@ -179,7 +179,7 @@ export function ConnectionDetailsPanel(): React.JSX.Element {
             </nav>
             <div className="flex items-center gap-2">
               <span
-                className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-surface-elevated text-muted ring-1 ring-border"
+                className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-border-strong bg-surface-elevated text-muted ring-1 ring-border"
                 style={
                   connection.color
                     ? { color: connection.color, backgroundColor: `${connection.color}18` }
@@ -192,7 +192,7 @@ export function ConnectionDetailsPanel(): React.JSX.Element {
                   protocol={connection.protocol}
                 />
               </span>
-              <h2 className="min-w-0 flex-1 truncate text-[16px] font-semibold tracking-tight text-foreground">
+              <h2 className="min-w-0 flex-1 truncate text-2xl font-semibold tracking-tight text-foreground">
                 {connection.name}
               </h2>
               <div className="flex shrink-0 items-center">
@@ -287,13 +287,13 @@ export function ConnectionDetailsPanel(): React.JSX.Element {
               {connection.os ? <span className="shrink-0">{connection.os}</span> : null}
             </p>
 
-            <div className="mt-3 flex items-center gap-2">
+            <div className="mt-4 flex max-w-xl items-center gap-2">
               <div className="flex min-w-0 flex-1">
                 <Button
                   type="button"
                   variant="default"
                   size="sm"
-                  className="h-8 min-w-0 flex-1 rounded-r-none"
+                  className="h-[34px] min-w-0 flex-1 rounded-[9px] rounded-r-none"
                   disabled={connecting || !sessionKindForProtocol(connection.protocol)}
                   onClick={() => void handleConnect()}
                   data-testid="connect-button"
@@ -341,7 +341,7 @@ export function ConnectionDetailsPanel(): React.JSX.Element {
                   type="button"
                   variant="secondary"
                   size="sm"
-                  className="h-8 min-w-0 flex-1"
+                  className="h-[34px] min-w-0 flex-1 rounded-[9px]"
                   onClick={() =>
                     openDialog({ type: 'connection', mode: 'edit', id: connection.id })
                   }
@@ -353,7 +353,7 @@ export function ConnectionDetailsPanel(): React.JSX.Element {
           </header>
 
           <ScrollArea className="min-h-0 min-w-0 flex-1 overflow-hidden">
-            <div className="min-w-0 space-y-3 overflow-x-hidden p-3">
+            <div className="min-w-0 columns-1 gap-4 px-8 pt-4 pb-6 @3xl:columns-2 @6xl:columns-3 [&>*]:mb-4 [&>*]:break-inside-avoid">
               <DetailSection title="Acesso">
                 <dl className="min-w-0 space-y-2.5">
                   <DetailField label="Host" value={`${connection.host}:${connection.port}`} mono />

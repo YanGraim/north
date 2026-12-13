@@ -90,6 +90,7 @@ type ApiStudioViewProps = {
   clientId?: string | null
   visible: boolean
   title?: string
+  clientName?: string | null
   host?: string | null
   environmentName?: string | null
   environmentColor?: string | null
@@ -101,6 +102,7 @@ export function ApiStudioView({
   clientId,
   visible,
   title,
+  clientName,
   host,
   environmentName,
   environmentColor
@@ -461,7 +463,7 @@ export function ApiStudioView({
     window.setTimeout(releaseStaleBodyPointerEvents, 0)
   }, [visible])
 
-  const folderLabel = title || t('api.studio.title')
+  const sessionTitle = title || t('api.studio.title')
   const canSend = Boolean(activeTab && !activeTab.sending)
   const foldersByCollection = treeQuery.data?.folders ?? {}
   const requestsByCollection = treeQuery.data?.requests ?? {}
@@ -525,7 +527,8 @@ export function ApiStudioView({
     >
       <SessionIdentityBar
         host={host}
-        folderLabel={folderLabel}
+        clientName={clientName}
+        title={sessionTitle}
         environmentName={environmentName}
         environmentColor={environmentColor}
       >

@@ -14,11 +14,9 @@ export function DetailSection({
   action
 }: DetailSectionProps): React.JSX.Element {
   return (
-    <section
-      className={cn('space-y-3 rounded-xl border border-border bg-surface p-3.5', className)}
-    >
+    <section className={cn('space-y-3 rounded-xl border border-border bg-surface p-4', className)}>
       <div className="flex items-center justify-between gap-2">
-        <h3 className="text-[12px] font-semibold text-muted">{title}</h3>
+        <h3 className="text-[13px] font-semibold text-muted">{title}</h3>
         {action}
       </div>
       <div className="space-y-2.5">{children}</div>

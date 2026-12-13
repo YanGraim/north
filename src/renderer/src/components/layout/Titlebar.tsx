@@ -1,6 +1,5 @@
 import { Button } from '@renderer/components/ui/button'
 import { VpnTitlebarIndicator } from '@renderer/features/vpns/VpnTitlebarIndicator'
-import { WorkspaceSwitcher } from '@renderer/features/workspaces/WorkspaceSwitcher'
 import { useAppVersion } from '@renderer/hooks/use-app-version'
 import { isApplePlatform } from '@renderer/lib/platform'
 import {
@@ -9,19 +8,22 @@ import {
   titlebarInnerClass
 } from '@renderer/lib/titlebar-layout'
 import { cn } from '@renderer/lib/utils'
+import { useSessionsStore, WORKSPACE_TAB_ID } from '@renderer/stores/sessions-store'
 import { useUiStore } from '@renderer/stores/ui-store'
-import northIcon from '@resources/icon.png'
 import { PanelLeft } from 'lucide-react'
 
 export function Titlebar(): React.JSX.Element {
   const { data: version, isLoading } = useAppVersion()
   const toggleSidebar = useUiStore((s) => s.toggleSidebar)
+  const sessionPanelOpen = useUiStore((s) => s.sessionPanelOpen)
+  const setSessionPanelOpen = useUiStore((s) => s.setSessionPanelOpen)
+  const onWorkspace = useSessionsStore((s) => s.activeTabId === WORKSPACE_TAB_ID)
   const isMac = isApplePlatform()
 
   return (
     <header
       className={cn(
-        'titlebar flex h-11 shrink-0 items-center border-b border-border bg-surface',
+        'titlebar flex h-11 shrink-0 items-center border-b border-border bg-deep',
         titlebarHeaderClass(isMac)
       )}
     >
@@ -35,20 +37,15 @@ export function Titlebar(): React.JSX.Element {
             variant="ghost"
             size="icon"
             className="size-7 no-drag"
-            onClick={toggleSidebar}
-            aria-label="Alternar barra lateral"
+            onClick={() => (onWorkspace ? toggleSidebar() : setSessionPanelOpen(!sessionPanelOpen))}
+            aria-label="Alternar painel de clientes"
           >
             <PanelLeft className="size-4" />
           </Button>
-          <img src={northIcon} alt="" className="size-5 shrink-0 rounded-sm no-drag" aria-hidden />
-          <span className="font-display text-sm font-semibold tracking-wide text-foreground">
-            North
-          </span>
         </div>
         <div className="flex items-center gap-3">
           <VpnTitlebarIndicator />
-          <WorkspaceSwitcher />
-          <span className="font-mono text-xs text-muted">
+          <span className="font-mono text-[11px] text-faint">
             {isLoading ? '…' : `v${version ?? '—'}`}
           </span>
         </div>

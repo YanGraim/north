@@ -5,7 +5,13 @@ import {
   resolveConnectionEnvironment,
   resolveOrgContext
 } from '@renderer/lib/resolve-connection-environment'
-import { normalizeSplit, pickSplitPartner } from '@renderer/lib/split-view'
+import {
+  adjacentPane,
+  applyLayout,
+  focusTab,
+  type SessionLayout,
+  visiblePanes
+} from '@renderer/lib/split-view'
 import type { SessionDescriptor, SessionKind, SessionState } from '@shared/protocols'
 import type { AgentWorkspace } from '@shared/types'
 import { create } from 'zustand'
@@ -31,6 +37,8 @@ export type SessionTab = {
   clientName?: string | null
   groupId?: string | null
   state?: SessionState
+  /** When the session came up, for the uptime in the status bar. */
+  connectedAt?: string | null
   errorMessage?: string | null
   /** True while a host-key / TLS prompt is open for this connecting tab. */
   awaitingHostKey?: boolean
@@ -63,13 +71,14 @@ export type OpenSessionOptions = {
 type SessionsState = {
   tabs: SessionTab[]
   activeTabId: string
-  /** Tab shown to the right of the active one; null when not split. */
-  splitTabId: string | null
+  layout: SessionLayout
+  /** Tabs sharing the screen in a multi-pane layout. */
+  paneIds: string[]
   setActiveTab: (id: string) => void
-  /** Shows `id` next to the active tab, or the nearest session when `id` is omitted. */
-  splitWith: (id?: string) => void
-  unsplit: () => void
+  setLayout: (layout: SessionLayout) => void
+  /** Shortcut: one session ⇄ side by side. */
   toggleSplit: () => void
+  focusAdjacentPane: (step: 1 | -1) => void
   reorderTabs: (fromIndex: number, toIndex: number) => void
   beginConnectingTab: (input: {
     id: string
@@ -110,6 +119,15 @@ type SessionsState = {
   attachWorkflowRunToTab: (tabId: string, runId: string) => void
 }
 
+/** Adds a tab and brings it to the front, inside the current layout. */
+function withNewTab(
+  state: Pick<SessionsState, 'tabs' | 'activeTabId' | 'layout' | 'paneIds'>,
+  tab: SessionTab
+): Pick<SessionsState, 'tabs' | 'activeTabId' | 'paneIds'> {
+  const tabs = [...state.tabs, tab]
+  return { tabs, ...focusTab({ ...state, tabs }, tab.id) }
+}
+
 function workspaceTab(): SessionTab {
   return { id: WORKSPACE_TAB_ID, kind: 'workspace', title: 'Painel' }
 }
@@ -147,29 +165,23 @@ export function sessionKindForEngine(engine: string | null | undefined): Session
 export const useSessionsStore = create<SessionsState>((set, get) => ({
   tabs: [workspaceTab()],
   activeTabId: WORKSPACE_TAB_ID,
-  splitTabId: null,
+  layout: 'single',
+  paneIds: [],
 
   setActiveTab: (id) => {
-    set((state) => {
-      // Clicking the right-hand tab swaps focus without breaking the pair.
-      if (state.splitTabId === id) return { activeTabId: id, splitTabId: state.activeTabId }
-      return { activeTabId: id, splitTabId: normalizeSplit(state.tabs, id, state.splitTabId) }
-    })
+    set((state) => focusTab(state, id))
     window.setTimeout(releaseStaleBodyPointerEvents, 0)
   },
 
-  splitWith: (id) => {
-    set((state) => {
-      const partner = id ?? pickSplitPartner(state.tabs, state.activeTabId)
-      return { splitTabId: normalizeSplit(state.tabs, state.activeTabId, partner) }
-    })
-  },
-
-  unsplit: () => set({ splitTabId: null }),
+  setLayout: (layout) => set((state) => applyLayout(state, layout)),
 
   toggleSplit: () => {
-    if (get().splitTabId) get().unsplit()
-    else get().splitWith()
+    set((state) => applyLayout(state, state.layout === 'single' ? 'columns' : 'single'))
+  },
+
+  focusAdjacentPane: (step) => {
+    const next = adjacentPane(visiblePanes(get()), get().activeTabId, step)
+    if (next) get().setActiveTab(next)
   },
 
   reorderTabs: (fromIndex, toIndex) => {
@@ -224,10 +236,7 @@ export const useSessionsStore = create<SessionsState>((set, get) => ({
       awaitingHostKey: false,
       port: null
     }
-    set((state) => ({
-      tabs: [...state.tabs, tab],
-      activeTabId: tab.id
-    }))
+    set((state) => withNewTab(state, tab))
   },
 
   attachSessionPort: ({ tempId, session, port }) => {
@@ -245,6 +254,7 @@ export const useSessionsStore = create<SessionsState>((set, get) => ({
               state: session.state,
               errorMessage: session.errorMessage ?? null,
               awaitingHostKey: false,
+              connectedAt: new Date().toISOString(),
               port
             }
           : tab
@@ -318,10 +328,7 @@ export const useSessionsStore = create<SessionsState>((set, get) => ({
       awaitingHostKey: false,
       port
     }
-    set((state) => ({
-      tabs: [...state.tabs, tab],
-      activeTabId: tab.id
-    }))
+    set((state) => withNewTab(state, tab))
   },
 
   updateSessionState: (session) => {
@@ -369,15 +376,12 @@ export const useSessionsStore = create<SessionsState>((set, get) => ({
 
     set((current) => {
       const tabs = current.tabs.filter((t) => t.id !== tabId)
-      const activeTabId =
-        current.activeTabId === tabId
-          ? (tabs[tabs.length - 1]?.id ?? WORKSPACE_TAB_ID)
-          : current.activeTabId
-      return {
-        tabs,
-        activeTabId,
-        splitTabId: normalizeSplit(tabs, activeTabId, current.splitTabId)
+      if (current.activeTabId !== tabId) {
+        return { tabs, paneIds: current.paneIds.filter((id) => id !== tabId) }
       }
+      const neighbor = visiblePanes(current).find((id) => id !== tabId)
+      const next = neighbor ?? tabs[tabs.length - 1]?.id ?? WORKSPACE_TAB_ID
+      return { tabs, ...focusTab({ ...current, tabs }, next) }
     })
   },
 
@@ -448,10 +452,7 @@ export const useSessionsStore = create<SessionsState>((set, get) => ({
       workflowRunId: input.runId,
       workflowName: input.workflowName
     }
-    set((state) => ({
-      tabs: [...state.tabs, tab],
-      activeTabId: tab.id
-    }))
+    set((state) => withNewTab(state, tab))
     void hydrateWorkflowRunOrg(tab.id, {
       groupId: input.groupId,
       connectionId: input.connectionId
@@ -740,8 +741,5 @@ export function openApiStudioTab(input: {
     environmentName: input.environmentName ?? null,
     environmentColor: input.environmentColor ?? null
   }
-  useSessionsStore.setState((state) => ({
-    tabs: [...state.tabs, tab],
-    activeTabId: id
-  }))
+  useSessionsStore.setState((state) => withNewTab(state, tab))
 }

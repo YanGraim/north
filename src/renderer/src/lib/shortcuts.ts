@@ -16,6 +16,8 @@ export type ShortcutId =
   | 'saveRequest'
   | 'focusUrl'
   | 'splitView'
+  | 'workspaces'
+  | 'newSession'
 
 export type ShortcutDefinition = {
   id: ShortcutId
@@ -101,6 +103,21 @@ export const SHORTCUTS: Record<ShortcutId, ShortcutDefinition> = {
     mod: true,
     label: '⌘\\',
     description: 'Dividir: sessão ativa ao lado da anterior'
+  },
+  workspaces: {
+    id: 'workspaces',
+    key: 'w',
+    mod: true,
+    shift: true,
+    label: '⌘⇧W',
+    description: 'Trocar de workspace'
+  },
+  newSession: {
+    id: 'newSession',
+    key: 't',
+    mod: true,
+    label: '⌘T',
+    description: 'Nova sessão'
   }
 }
 

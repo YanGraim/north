@@ -1,9 +1,18 @@
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger
+} from '@renderer/components/ui/dropdown-menu'
 import { environmentStatusColor, hasEnvironmentContext } from '@renderer/lib/environment-color'
 import { workflowRunFolderLabel } from '@renderer/lib/resolve-connection-environment'
 import { shortcutDisplayLabel } from '@renderer/lib/shortcuts'
-import { isSplittable, normalizeSplit, pickSplitPartner } from '@renderer/lib/split-view'
+import { visiblePanes } from '@renderer/lib/split-view'
+import { toastError } from '@renderer/lib/toast'
 import { cn } from '@renderer/lib/utils'
+import { useCommandPaletteStore } from '@renderer/stores/command-palette-store'
 import {
+  openLocalTerminalSession,
   type SessionTab,
   sessionKindForProtocol,
   useSessionsStore,
@@ -12,12 +21,12 @@ import {
 import type { SessionState } from '@shared/protocols'
 import {
   Bot,
-  Columns2,
   Database,
   FolderOpen,
   Globe,
-  LayoutGrid,
+  House,
   Monitor,
+  Plus,
   SquareTerminal,
   Workflow,
   X
@@ -124,7 +133,13 @@ function TabButton({
       role="tab"
       tabIndex={0}
       aria-selected={active}
-      title={clientLabel ? `${clientLabel} — ${tab.title}` : undefined}
+      title={
+        isWorkspace
+          ? t('sessions.homeTab')
+          : clientLabel
+            ? `${clientLabel} — ${tab.title}`
+            : tab.title
+      }
       data-testid={isWorkspace ? 'session-tab-workspace' : undefined}
       draggable={!isWorkspace}
       onDragStart={() => onDragStart(index)}
@@ -143,22 +158,19 @@ function TabButton({
         }
       }}
       className={cn(
-        'group relative flex h-10 max-w-[15rem] shrink-0 items-center gap-2 border-r border-border px-3 text-[12px] transition-colors motion-safe:duration-150',
-        isWorkspace && 'min-w-[6.5rem] font-medium',
+        'group relative flex h-full max-w-[15rem] shrink-0 items-center gap-2.5 border-r border-border px-3.5 text-[12px] transition-colors motion-safe:duration-150',
+        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
+        isWorkspace && 'w-[46px] justify-center px-0',
         active
-          ? 'z-[1] -mb-px bg-background text-foreground'
+          ? 'bg-background text-foreground'
           : split
             ? 'bg-background/60 text-foreground'
-            : 'bg-surface text-muted hover:bg-surface-elevated/50 hover:text-foreground'
+            : 'text-muted hover:bg-surface-elevated/40 hover:text-foreground'
       )}
-      style={
-        accent || (isWorkspace && active)
-          ? { boxShadow: `inset 0 2px 0 ${accent ?? 'var(--color-accent)'}` }
-          : undefined
-      }
+      style={accent ? { boxShadow: `inset 0 2px 0 ${accent ?? 'var(--color-accent)'}` } : undefined}
     >
       {isWorkspace ? (
-        <LayoutGrid className="size-3.5 shrink-0 text-accent" />
+        <House className="size-4 shrink-0" aria-label={t('sessions.homeTab')} />
       ) : (
         <span
           className="flex size-6 shrink-0 items-center justify-center rounded-md bg-surface-elevated"
@@ -167,10 +179,8 @@ function TabButton({
           <ProtocolIcon tab={tab} />
         </span>
       )}
-      <span className="flex min-w-0 flex-1 flex-col leading-tight">
-        <span className="truncate font-medium">
-          {isWorkspace ? t('sessions.homeTab') : tab.title}
-        </span>
+      <span className={cn('flex min-w-0 flex-1 flex-col leading-tight', isWorkspace && 'hidden')}>
+        <span className="truncate font-medium">{tab.title}</span>
         {!isWorkspace && (clientLabel || (hasContext && tab.environmentName)) ? (
           <span className="truncate text-[10.5px] text-muted">
             {[clientLabel, hasContext && tab.environmentName ? tab.environmentName : '']
@@ -199,78 +209,97 @@ function TabButton({
   )
 }
 
+function Hint({ keys, label }: { keys: string; label: string }): React.JSX.Element {
+  return (
+    <span className="whitespace-nowrap">
+      <kbd className="rounded border border-border px-1.5 py-px font-sans text-[10.5px]">
+        {keys}
+      </kbd>{' '}
+      {label}
+    </span>
+  )
+}
+
 export function SessionTabs(): React.JSX.Element {
   const tabs = useSessionsStore((s) => s.tabs)
   const activeTabId = useSessionsStore((s) => s.activeTabId)
+  const layout = useSessionsStore((s) => s.layout)
+  const paneIds = useSessionsStore((s) => s.paneIds)
   const setActiveTab = useSessionsStore((s) => s.setActiveTab)
   const closeTab = useSessionsStore((s) => s.closeTab)
   const reorderTabs = useSessionsStore((s) => s.reorderTabs)
-  const splitTabId = useSessionsStore((s) => s.splitTabId)
-  const toggleSplit = useSessionsStore((s) => s.toggleSplit)
+  const openPalette = useCommandPaletteStore((s) => s.setOpen)
   const { t } = useTranslation()
-  const activeSplittable = isSplittable(tabs.find((tab) => tab.id === activeTabId))
-  const canSplit = activeSplittable && pickSplitPartner(tabs, activeTabId) !== null
-  const splitOn = normalizeSplit(tabs, activeTabId, splitTabId) !== null
+  const panes = visiblePanes({ tabs, activeTabId, layout, paneIds })
   const dragFrom = useRef<number | null>(null)
   const [dragging, setDragging] = useState(false)
 
   return (
-    <div
-      role="tablist"
-      aria-label="Abas de sessão"
-      className={cn(
-        'flex h-10 shrink-0 items-stretch overflow-x-auto overflow-y-hidden border-b border-border bg-surface',
-        '[-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
-        dragging && 'cursor-grabbing'
-      )}
-    >
-      {tabs.map((tab, index) => (
-        <TabButton
-          key={tab.id}
-          tab={tab}
-          index={index}
-          active={tab.id === activeTabId}
-          split={splitOn && tab.id === splitTabId}
-          onActivate={() => setActiveTab(tab.id)}
-          onClose={
-            tab.id === WORKSPACE_TAB_ID
-              ? undefined
-              : () => {
-                  void closeTab(tab.id)
-                }
-          }
-          onDragStart={(from) => {
-            dragFrom.current = from
-            setDragging(true)
-          }}
-          onDrop={(to) => {
-            const from = dragFrom.current
-            dragFrom.current = null
-            setDragging(false)
-            if (from === null || from === to) return
-            reorderTabs(from, to)
-          }}
-        />
-      ))}
-      <div className="ml-auto flex shrink-0 items-center px-2">
-        <button
-          type="button"
-          data-testid="split-toggle"
-          aria-pressed={splitOn}
-          disabled={!splitOn && !canSplit}
-          title={`${t(splitOn ? 'sessions.unsplit' : 'sessions.split')} (${shortcutDisplayLabel('splitView')})`}
-          aria-label={t(splitOn ? 'sessions.unsplit' : 'sessions.split')}
-          onClick={toggleSplit}
-          className={cn(
-            'inline-flex size-7 items-center justify-center rounded-md transition-colors disabled:opacity-35',
-            splitOn
-              ? 'bg-surface-elevated text-foreground'
-              : 'text-muted hover:bg-surface-elevated/60 hover:text-foreground'
-          )}
-        >
-          <Columns2 className="size-4" />
-        </button>
+    <div className="@container flex h-[42px] shrink-0 items-stretch border-b border-border bg-deep">
+      <div
+        role="tablist"
+        aria-label={t('sessions.tabsLabel')}
+        className={cn(
+          'flex min-w-0 items-stretch overflow-x-auto overflow-y-hidden',
+          '[-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
+          dragging && 'cursor-grabbing'
+        )}
+      >
+        {tabs.map((tab, index) => (
+          <TabButton
+            key={tab.id}
+            tab={tab}
+            index={index}
+            active={tab.id === activeTabId}
+            split={panes.length > 1 && panes.includes(tab.id) && tab.id !== activeTabId}
+            onActivate={() => setActiveTab(tab.id)}
+            onClose={tab.id === WORKSPACE_TAB_ID ? undefined : () => void closeTab(tab.id)}
+            onDragStart={(from) => {
+              dragFrom.current = from
+              setDragging(true)
+            }}
+            onDrop={(to) => {
+              const from = dragFrom.current
+              dragFrom.current = null
+              setDragging(false)
+              if (from === null || from === to) return
+              reorderTabs(from, to)
+            }}
+          />
+        ))}
       </div>
+      <DropdownMenu>
+        <DropdownMenuTrigger
+          aria-label={t('sessions.new')}
+          title={`${t('sessions.new')} (${shortcutDisplayLabel('newSession')})`}
+          data-testid="session-new"
+          className="flex w-10 shrink-0 items-center justify-center text-muted transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          <Plus className="size-4" />
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="start">
+          <DropdownMenuItem onSelect={() => openPalette(true)}>
+            {t('sessions.openItem')}
+            <span className="ml-auto pl-4 text-[11px] text-faint">
+              {shortcutDisplayLabel('commandPalette')}
+            </span>
+          </DropdownMenuItem>
+          <DropdownMenuItem
+            data-testid="rail-local-terminal"
+            onSelect={() => {
+              void openLocalTerminalSession().catch((error) => {
+                toastError(error, t('rail.localTerminalError'))
+              })
+            }}
+          >
+            {t('rail.localTerminal')}
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+      <span className="ml-auto hidden shrink-0 items-center gap-3.5 pr-4 pl-3 text-[11.5px] text-faint @3xl:flex">
+        <Hint keys={shortcutDisplayLabel('newSession')} label={t('sessions.hint.new')} />
+        <Hint keys={shortcutDisplayLabel('splitView')} label={t('sessions.hint.split')} />
+      </span>
     </div>
   )
 }

@@ -1,117 +1,100 @@
-import { Tooltip, TooltipContent, TooltipTrigger } from '@renderer/components/ui/tooltip'
+import { useClients } from '@renderer/hooks/use-clients'
 import { useWorkspaceHref } from '@renderer/hooks/use-workspaces'
-import { toastError } from '@renderer/lib/toast'
 import { cn } from '@renderer/lib/utils'
-import {
-  openLocalTerminalSession,
-  useSessionsStore,
-  WORKSPACE_TAB_ID
-} from '@renderer/stores/sessions-store'
-import {
-  Bot,
-  History,
-  LayoutDashboard,
-  type LucideIcon,
-  Server,
-  Settings,
-  ShieldCheck,
-  SquareTerminal,
-  Star
-} from 'lucide-react'
+import { useSessionsStore, WORKSPACE_TAB_ID } from '@renderer/stores/sessions-store'
+import { useUiStore } from '@renderer/stores/ui-store'
+import northIcon from '@resources/icon.png'
+import { Bot, Braces, History, type LucideIcon, Settings, ShieldCheck, Users } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { NavLink, useLocation } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 
-type RailRoute = { to: string; labelKey: string; icon: LucideIcon; end?: boolean; also?: RegExp }
+type RailRoute = { to: string; labelKey: string; icon: LucideIcon; match: RegExp }
+
+const CLIENTS: RailRoute = {
+  to: '/connections',
+  labelKey: 'rail.clients',
+  icon: Users,
+  match: /\/(dashboard|connections|favorites|recents|clients|tags)(\/|$)/
+}
 
 const TOP: RailRoute[] = [
-  { to: '/dashboard', labelKey: 'rail.home', icon: LayoutDashboard },
-  {
-    to: '/connections',
-    labelKey: 'rail.connections',
-    icon: Server,
-    end: true,
-    also: /\/(clients|tags)\//
-  },
-  { to: '/favorites', labelKey: 'rail.favorites', icon: Star },
-  { to: '/vpns', labelKey: 'rail.vpns', icon: ShieldCheck },
-  { to: '/agents', labelKey: 'rail.agents', icon: Bot },
-  { to: '/history', labelKey: 'rail.history', icon: History }
+  CLIENTS,
+  { to: '/apis', labelKey: 'rail.apis', icon: Braces, match: /\/apis(\/|$)/ },
+  { to: '/vpns', labelKey: 'rail.vpns', icon: ShieldCheck, match: /\/vpns(\/|$)/ },
+  { to: '/agents', labelKey: 'rail.agents', icon: Bot, match: /\/agents(\/|$)/ },
+  { to: '/history', labelKey: 'rail.history', icon: History, match: /\/history(\/|$)/ }
 ]
 
-const ITEM =
-  'flex w-14 flex-col items-center gap-1 rounded-lg py-2 text-[10px] leading-none transition-colors motion-safe:duration-150'
+const SETTINGS: RailRoute = {
+  to: '/settings',
+  labelKey: 'rail.settings',
+  icon: Settings,
+  match: /\/settings(\/|$)/
+}
 
 function RailLink({ route }: { route: RailRoute }): React.JSX.Element {
   const { t } = useTranslation()
   const href = useWorkspaceHref()
   const setActiveTab = useSessionsStore((s) => s.setActiveTab)
-  const activeTabId = useSessionsStore((s) => s.activeTabId)
-  const onWorkspace = activeTabId === WORKSPACE_TAB_ID
+  const onWorkspace = useSessionsStore((s) => s.activeTabId === WORKSPACE_TAB_ID)
+  const lastClientId = useUiStore((s) => s.lastClientId)
+  const { data: clients = [] } = useClients()
   const { pathname } = useLocation()
-  // Client and tag pages are filtered views of the inventory, so Connections stays lit.
-  const inSection = Boolean(route.also?.test(pathname))
+  const active = onWorkspace && route.match.test(pathname)
   const Icon = route.icon
   const label = t(route.labelKey)
+  // Clientes goes back to the client opened last, else the first one.
+  const clientId =
+    route === CLIENTS
+      ? (clients.find((client) => client.id === lastClientId) ?? clients[0])?.id
+      : undefined
+  const to = clientId ? `/clients/${clientId}` : route.to
   return (
-    <NavLink
-      to={href(route.to)}
-      end={route.end}
+    <Link
+      to={href(to)}
       aria-label={label}
+      aria-current={active ? 'page' : undefined}
       data-testid={`rail-${route.to.slice(1)}`}
       onClick={() => setActiveTab(WORKSPACE_TAB_ID)}
-      className={({ isActive }) =>
-        cn(
-          ITEM,
-          (isActive || inSection) && onWorkspace
-            ? 'bg-surface-elevated text-foreground shadow-[inset_2px_0_0_var(--color-accent)]'
-            : 'text-muted hover:bg-surface-elevated/50 hover:text-foreground'
-        )
-      }
+      className={cn(
+        'flex w-[60px] flex-col items-center gap-1 rounded-lg py-2 text-[10px] leading-none transition-colors',
+        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+        active
+          ? 'bg-surface-elevated text-foreground shadow-[inset_2px_0_0_var(--color-accent)]'
+          : 'text-muted hover:bg-surface-elevated/50 hover:text-foreground'
+      )}
     >
-      <Icon className="size-[18px] shrink-0" />
+      <Icon className="size-[19px] shrink-0" />
       <span className="max-w-full truncate px-0.5">{label}</span>
-    </NavLink>
+    </Link>
   )
 }
 
-/**
- * Fixed app-level navigation. Stays visible during sessions so switching
- * between sections never requires going back to the Panel tab first.
- */
+/** App sections, always visible (design board "Barra lateral"). */
 export function NavRail(): React.JSX.Element {
   const { t } = useTranslation()
-  const localLabel = t('rail.localTerminal')
-
+  const href = useWorkspaceHref()
+  const setActiveTab = useSessionsStore((s) => s.setActiveTab)
   return (
     <nav
       aria-label={t('rail.label')}
-      className="flex h-full w-16 shrink-0 flex-col items-center gap-1 overflow-y-auto border-r border-border bg-surface py-2 [scrollbar-width:none]"
+      className="flex h-full w-[72px] shrink-0 flex-col items-center gap-1 overflow-y-auto border-r border-border bg-deep py-3 [scrollbar-width:none]"
     >
+      <Link
+        to={href('/dashboard')}
+        aria-label={t('rail.home')}
+        title={t('rail.home')}
+        data-testid="rail-dashboard"
+        onClick={() => setActiveTab(WORKSPACE_TAB_ID)}
+        className="mb-3 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        <img src={northIcon} alt="" className="size-8 rounded-lg" />
+      </Link>
       {TOP.map((route) => (
         <RailLink key={route.to} route={route} />
       ))}
-      <div className="my-1 h-px w-8 shrink-0 bg-border" aria-hidden />
-      <Tooltip>
-        <TooltipTrigger asChild>
-          <button
-            type="button"
-            aria-label={localLabel}
-            data-testid="rail-local-terminal"
-            onClick={() => {
-              void openLocalTerminalSession().catch((error) => {
-                toastError(error, t('rail.localTerminalError'))
-              })
-            }}
-            className={cn(ITEM, 'text-muted hover:bg-surface-elevated/50 hover:text-foreground')}
-          >
-            <SquareTerminal className="size-[18px] shrink-0" />
-            <span className="max-w-full truncate px-0.5">{t('rail.terminal')}</span>
-          </button>
-        </TooltipTrigger>
-        <TooltipContent side="right">{localLabel}</TooltipContent>
-      </Tooltip>
       <div className="flex-1" />
-      <RailLink route={{ to: '/settings', labelKey: 'rail.settings', icon: Settings }} />
+      <RailLink route={SETTINGS} />
     </nav>
   )
 }

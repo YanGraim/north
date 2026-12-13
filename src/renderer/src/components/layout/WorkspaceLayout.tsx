@@ -3,65 +3,54 @@ import {
   ResizablePanel,
   ResizablePanelGroup
 } from '@renderer/components/ui/resizable'
-import { Sidebar } from '@renderer/features/navigation/Sidebar'
-import { useUiStore } from '@renderer/stores/ui-store'
+import { ClientsPanel } from '@renderer/features/navigation/ClientsPanel'
 import { useEffect } from 'react'
 import { useDefaultLayout, usePanelRef } from 'react-resizable-panels'
 
-type WorkspaceLayoutProps = {
+/** Clients panel (252px, resizable) to the left of tabs and content; folds away to nothing. */
+export function WorkspaceLayout({
+  showPanel,
+  children
+}: {
+  showPanel: boolean
   children: React.ReactNode
-}
-
-export function WorkspaceLayout({ children }: WorkspaceLayoutProps): React.JSX.Element {
-  const collapsed = useUiStore((s) => s.sidebarCollapsed)
-  const setSidebarCollapsed = useUiStore((s) => s.setSidebarCollapsed)
-  const sidebarPanelRef = usePanelRef()
+}): React.JSX.Element {
+  const panelRef = usePanelRef()
   const { defaultLayout, onLayoutChanged } = useDefaultLayout({
-    id: 'north-sidebar-main-v1',
+    id: 'north-clients-panel-v2',
     storage: localStorage
   })
 
   useEffect(() => {
-    const panel = sidebarPanelRef.current
+    const panel = panelRef.current
     if (!panel) return
-    if (collapsed) {
-      if (!panel.isCollapsed()) panel.collapse()
-    } else if (panel.isCollapsed()) {
-      panel.expand()
-    }
-  }, [collapsed, sidebarPanelRef])
+    if (showPanel && panel.isCollapsed()) panel.expand()
+    if (!showPanel && !panel.isCollapsed()) panel.collapse()
+  }, [showPanel, panelRef])
 
   return (
     <ResizablePanelGroup
-      id="north-sidebar-main-v1"
+      id="north-clients-panel-v2"
       orientation="horizontal"
       className="min-h-0 min-w-0 flex-1"
       defaultLayout={defaultLayout}
       onLayoutChanged={onLayoutChanged}
     >
       <ResizablePanel
-        id="sidebar"
-        panelRef={sidebarPanelRef}
-        minSize={180}
-        defaultSize={224}
-        maxSize={420}
+        id="clients"
+        panelRef={panelRef}
+        minSize={220}
+        defaultSize={252}
+        maxSize={380}
         collapsible
-        collapsedSize={48}
-        onResize={() => {
-          const panel = sidebarPanelRef.current
-          if (!panel) return
-          const isCollapsed = panel.isCollapsed()
-          if (isCollapsed !== useUiStore.getState().sidebarCollapsed) {
-            setSidebarCollapsed(isCollapsed)
-          }
-        }}
-        className="min-h-0 min-w-0 overflow-hidden bg-surface"
+        collapsedSize={0}
+        className="min-h-0 min-w-0 overflow-hidden"
       >
-        <Sidebar />
+        {showPanel ? <ClientsPanel /> : null}
       </ResizablePanel>
-      <ResizableHandle />
+      <ResizableHandle className={showPanel ? undefined : 'hidden'} />
       <ResizablePanel id="main" minSize="40%" className="min-h-0 min-w-0 overflow-hidden">
-        <div className="flex h-full min-h-0 min-w-0 flex-col overflow-hidden">{children}</div>
+        <div className="flex h-full min-h-0 min-w-0">{children}</div>
       </ResizablePanel>
     </ResizablePanelGroup>
   )

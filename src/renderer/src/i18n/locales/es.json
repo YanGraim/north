@@ -953,7 +953,7 @@
   "workspaces": {
     "title": "Workspace",
     "personal": "Mi workspace",
-    "addOrganization": "Agregar organización",
+    "addOrganization": "Unirse a una organización",
     "soon": "pronto",
     "unavailable": "Las organizaciones estarán disponibles con North Server. Volviendo a Mi workspace.",
     "organizations": "Organizaciones",
@@ -1038,12 +1038,45 @@
       "submit_one": "Copiar {{count}} cliente",
       "submit_other": "Copiar {{count}} clientes",
       "progress": "Copiando {{done}} de {{total}}…"
-    }
+    },
+    "list": "Workspaces",
+    "onComputer": "en este equipo",
+    "current": "actual",
+    "clientCount_one": "{{count}} cliente",
+    "clientCount_other": "{{count}} clientes",
+    "copyClients": "Copiar clientes entre workspaces"
   },
   "sessions": {
     "homeTab": "Panel",
     "split": "Dividir: sesión al lado",
-    "unsplit": "Deshacer división"
+    "unsplit": "Deshacer división",
+    "tabsLabel": "Pestañas de sesión",
+    "new": "Nueva sesión",
+    "openItem": "Abrir elemento…",
+    "find": "Buscar en el terminal",
+    "localShell": "Local",
+    "connectedFor": "Conectado hace",
+    "duplicateError": "No se pudo duplicar la sesión.",
+    "layout": {
+      "label": "Disposición",
+      "single": "Una sesión",
+      "columns": "Lado a lado",
+      "rows": "Una sobre otra",
+      "grid": "Cuadrícula"
+    },
+    "broadcast": {
+      "label": "Escribir en todas",
+      "on": "Escribiendo en {{count}} sesiones",
+      "production": "Desactivado por seguridad: una de las sesiones es de producción.",
+      "unknown": "Desactivado: una de las sesiones no tiene entorno.",
+      "few": "Abre dos sesiones lado a lado."
+    },
+    "hint": {
+      "new": "nueva",
+      "split": "dividir",
+      "pane": "cambiar panel",
+      "clients": "clientes"
+    }
   },
   "colorPicker": {
     "choose": "Elegir color",
@@ -1073,15 +1106,115 @@
     "terminal": "Terminal",
     "localTerminal": "Abrir terminal local",
     "localTerminalError": "No se pudo abrir la terminal local.",
-    "settings": "Ajustes"
+    "settings": "Ajustes",
+    "clients": "Clientes",
+    "apis": "APIs"
   },
   "clientPage": {
     "allEnvironments": "Todos",
     "environmentsLabel": "Ambientes del cliente",
-    "items": "{{count}} elementos"
+    "items": "{{count}} elementos",
+    "continue": "Continuar",
+    "filter": "Filtrar en {{name}}",
+    "itemsIn_one": "{{count}} elemento en {{place}}",
+    "itemsIn_other": "{{count}} elementos en {{place}}",
+    "allGroups": "Todos los grupos",
+    "editGroup": "Editar grupo",
+    "newEnvironment": "Nuevo entorno",
+    "newGroup": "Nuevo grupo",
+    "empty": "Todavía no hay nada aquí.",
+    "noMatch": "Nada coincide con este filtro.",
+    "status": "Estado del cliente",
+    "attention": "Requiere atención",
+    "down": "{{name}} caído",
+    "seeDetails": "ver detalles",
+    "somethingDown": "Algo está caído",
+    "notes": "Notas",
+    "noNotes": "Sin notas.",
+    "activityTitle": "Actividad",
+    "activity": {
+      "opened": "Conectó a {{name}}",
+      "failed": "Falló la conexión a {{name}}",
+      "added": "{{name}} añadido"
+    },
+    "vpnOn": "{{name}} conectada",
+    "vpnOff": "{{name}} desconectada",
+    "vpnError": "{{name}} con error",
+    "lastConnection": "última conexión {{when}}",
+    "pin": "Fijar arriba de la lista",
+    "unpin": "Quitar de arriba"
   },
   "historyPage": {
     "title": "Historial",
     "subtitle": "Accesos recientes agrupados por día"
+  },
+  "apisPage": {
+    "subtitle": "Colecciones de peticiones, generales o de un cliente."
+  },
+  "clientsPanel": {
+    "search": "Buscar en todo",
+    "shortcuts": "Atajos",
+    "noShortcuts": "Marca un elemento con estrella para verlo aquí.",
+    "inUse": "En uso ahora",
+    "all": "Todos los clientes",
+    "createFirst": "Crear el primer cliente",
+    "sessions_one": "{{count}} sesión",
+    "sessions_other": "{{count}} sesiones",
+    "down_one": "{{count}} caído",
+    "down_other": "{{count}} caídos"
+  },
+  "inventory": {
+    "add": "añadir",
+    "addItem": "Añadir",
+    "count_one": "{{count}} elemento",
+    "count_other": "{{count}} elementos",
+    "createFirst": "Crear la primera conexión",
+    "welcome": "Bienvenido a North",
+    "welcomeBody": "Añade tu primer cliente, servidor o acceso. Cliente, entorno y grupo se pueden crear en el mismo formulario.",
+    "filterAll": "Filtrar por nombre o dirección",
+    "connect": "Conectar",
+    "open": "Abrir",
+    "openError": "No se pudo abrir. Revisa los datos y la contraseña guardada.",
+    "favorite": "Marcar como favorito",
+    "unfavorite": "Quitar de favoritos",
+    "isFavorite": "Favorito",
+    "deleteAccess": "¿Eliminar “{{name}}”?",
+    "deleteBody": "Se eliminarán el elemento y su contraseña guardada.",
+    "grid": "Cuadrícula",
+    "list": "Lista",
+    "groups": {
+      "servers": "Servidores",
+      "databases": "Bases de datos",
+      "apis": "APIs y portales",
+      "others": "Accesos y archivos"
+    },
+    "status": {
+      "up": "En línea",
+      "down": "Caído",
+      "unknown": "Sin monitoreo"
+    },
+    "sort": {
+      "label": "Ordenar por",
+      "lastAccess": "Último acceso",
+      "name": "Nombre"
+    },
+    "hint": {
+      "move": "navegar",
+      "connect": "conectar",
+      "filter": "filtrar"
+    },
+    "create": {
+      "connection": "Servidor",
+      "database": "Base de datos",
+      "api": "API",
+      "login": "Login web",
+      "other": "Otro acceso"
+    },
+    "empty": {
+      "all": "No hay elementos todavía.",
+      "favorites": "Marca elementos con estrella para verlos aquí.",
+      "recents": "Los elementos usados recientemente aparecen aquí.",
+      "tag": "No hay elementos con esta etiqueta."
+    }
   }
 }

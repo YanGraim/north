@@ -953,7 +953,7 @@
   "workspaces": {
     "title": "Workspace",
     "personal": "My workspace",
-    "addOrganization": "Add organization",
+    "addOrganization": "Join an organization",
     "soon": "soon",
     "unavailable": "Organizations become available with North Server. Back to My workspace.",
     "organizations": "Organizations",
@@ -1038,12 +1038,45 @@
       "submit_one": "Copy {{count}} client",
       "submit_other": "Copy {{count}} clients",
       "progress": "Copying {{done}} of {{total}}…"
-    }
+    },
+    "list": "Workspaces",
+    "onComputer": "on this computer",
+    "current": "current",
+    "clientCount_one": "{{count}} client",
+    "clientCount_other": "{{count}} clients",
+    "copyClients": "Copy clients between workspaces"
   },
   "sessions": {
     "homeTab": "Panel",
     "split": "Split: session side by side",
-    "unsplit": "Unsplit"
+    "unsplit": "Unsplit",
+    "tabsLabel": "Session tabs",
+    "new": "New session",
+    "openItem": "Open item…",
+    "find": "Search in terminal",
+    "localShell": "Local",
+    "connectedFor": "Connected for",
+    "duplicateError": "Could not duplicate the session.",
+    "layout": {
+      "label": "Layout",
+      "single": "One session",
+      "columns": "Side by side",
+      "rows": "Stacked",
+      "grid": "Grid"
+    },
+    "broadcast": {
+      "label": "Type in all",
+      "on": "Typing in {{count}} sessions",
+      "production": "Off for safety: one of the sessions is production.",
+      "unknown": "Off: one of the sessions has no environment.",
+      "few": "Open two sessions side by side."
+    },
+    "hint": {
+      "new": "new",
+      "split": "split",
+      "pane": "switch pane",
+      "clients": "clients"
+    }
   },
   "colorPicker": {
     "choose": "Choose color",
@@ -1073,15 +1106,115 @@
     "terminal": "Terminal",
     "localTerminal": "Open local terminal",
     "localTerminalError": "Could not open the local terminal.",
-    "settings": "Settings"
+    "settings": "Settings",
+    "clients": "Clients",
+    "apis": "APIs"
   },
   "clientPage": {
     "allEnvironments": "All",
     "environmentsLabel": "Client environments",
-    "items": "{{count}} items"
+    "items": "{{count}} items",
+    "continue": "Continue",
+    "filter": "Filter in {{name}}",
+    "itemsIn_one": "{{count}} item in {{place}}",
+    "itemsIn_other": "{{count}} items in {{place}}",
+    "allGroups": "All groups",
+    "editGroup": "Edit group",
+    "newEnvironment": "New environment",
+    "newGroup": "New group",
+    "empty": "Nothing here yet.",
+    "noMatch": "Nothing matches this filter.",
+    "status": "Client status",
+    "attention": "Needs attention",
+    "down": "{{name}} is down",
+    "seeDetails": "see details",
+    "somethingDown": "Something is down",
+    "notes": "Notes",
+    "noNotes": "No notes.",
+    "activityTitle": "Activity",
+    "activity": {
+      "opened": "Connected to {{name}}",
+      "failed": "Could not connect to {{name}}",
+      "added": "{{name}} added"
+    },
+    "vpnOn": "{{name}} connected",
+    "vpnOff": "{{name}} disconnected",
+    "vpnError": "{{name}} has an error",
+    "lastConnection": "last connection {{when}}",
+    "pin": "Pin to the top of the list",
+    "unpin": "Unpin from the top"
   },
   "historyPage": {
     "title": "History",
     "subtitle": "Recent access grouped by day"
+  },
+  "apisPage": {
+    "subtitle": "Request collections, shared or per client."
+  },
+  "clientsPanel": {
+    "search": "Search everything",
+    "shortcuts": "Shortcuts",
+    "noShortcuts": "Star an item to see it here.",
+    "inUse": "In use now",
+    "all": "All clients",
+    "createFirst": "Create the first client",
+    "sessions_one": "{{count}} session",
+    "sessions_other": "{{count}} sessions",
+    "down_one": "{{count}} down",
+    "down_other": "{{count}} down"
+  },
+  "inventory": {
+    "add": "add",
+    "addItem": "Add",
+    "count_one": "{{count}} item",
+    "count_other": "{{count}} items",
+    "createFirst": "Create the first connection",
+    "welcome": "Welcome to North",
+    "welcomeBody": "Add your first client, server or access. Client, environment and group can be created right in the form.",
+    "filterAll": "Filter by name or address",
+    "connect": "Connect",
+    "open": "Open",
+    "openError": "Could not open it. Check the details and the saved password.",
+    "favorite": "Add to favorites",
+    "unfavorite": "Remove from favorites",
+    "isFavorite": "Favorite",
+    "deleteAccess": "Delete “{{name}}”?",
+    "deleteBody": "The item and its saved password will be removed.",
+    "grid": "Grid",
+    "list": "List",
+    "groups": {
+      "servers": "Servers",
+      "databases": "Databases",
+      "apis": "APIs and portals",
+      "others": "Access and files"
+    },
+    "status": {
+      "up": "Up",
+      "down": "Down",
+      "unknown": "Not monitored"
+    },
+    "sort": {
+      "label": "Sort by",
+      "lastAccess": "Last access",
+      "name": "Name"
+    },
+    "hint": {
+      "move": "move",
+      "connect": "connect",
+      "filter": "filter"
+    },
+    "create": {
+      "connection": "Server",
+      "database": "Database",
+      "api": "API",
+      "login": "Web login",
+      "other": "Other access"
+    },
+    "empty": {
+      "all": "No items yet.",
+      "favorites": "Star items to see them here.",
+      "recents": "Recently used items show up here.",
+      "tag": "No items with this tag."
+    }
   }
 }

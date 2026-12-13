@@ -85,6 +85,7 @@ type DatabaseStudioViewProps = {
   protocol?: string
   visible: boolean
   title?: string
+  clientName?: string | null
   username?: string | null
   host?: string | null
   environmentName?: string | null
@@ -96,6 +97,7 @@ export function DatabaseStudioView({
   protocol,
   visible,
   title,
+  clientName,
   username,
   host,
   environmentName,
@@ -677,7 +679,7 @@ export function DatabaseStudioView({
     (activeTab.kind === 'table' || activeTab.sql.trim().length > 0) &&
     runningTabId == null
 
-  const folderLabel = environmentName?.trim() || title || t('database.studio.title')
+  const sessionTitle = title || t('database.studio.title')
   const tableHasMore = activeTab?.kind === 'table' ? activeTab.hasMore : false
   const tableCapReached = activeTab?.kind === 'table' ? activeTab.browseCapReached : false
   const queryHasMore = activeTab?.kind === 'query' ? activeTab.hasMore : false
@@ -766,7 +768,8 @@ export function DatabaseStudioView({
       <SessionIdentityBar
         username={username}
         host={host}
-        folderLabel={folderLabel}
+        clientName={clientName}
+        title={sessionTitle}
         environmentName={environmentName}
         environmentColor={environmentColor}
       >

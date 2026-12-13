@@ -1,10 +1,10 @@
-## New navigation
+## New interface
 
-- **Fixed menu on the left:** Home, Connections, Favorites, VPN, Agents, History, Terminal and Settings are always at hand, even inside a session
-- **Clients by environment:** when you open a client, one tab per environment (Production, Staging…) filters the list in one click
-- **Clearer session tabs:** name, client and environment, with a stripe in the environment color
-- **Cleaner server and database screens:** the server panel shows the client / environment / group path and groups details in blocks; sessions (terminal, database and others) get a top bar with the environment stripe; in the database, the table tree and the editor become separate panels
-- **Pages with the same header:** VPN, History, Agents and Settings get a larger title with actions on the right; Settings sections become blocks, and the API studio uses separate panels like the database
-- **Two sessions side by side:** the columns button at the end of the tab bar (or **⌘\\** on macOS, **Ctrl+\\** on Windows and Linux) shows the active session next to the previous one; click the other side to switch focus
+- **Clients panel:** workspace at the top, search everything, **Shortcuts** with **⌘1** to **⌘9**, **In use now** with the clients that have open sessions, and the connected VPN at the bottom
+- **Client page:** environment tabs, **Continue** with the latest items, a table split into servers, databases, APIs and access, and on the side what needs attention, notes and activity
+- **Full-page details:** servers and access open in place of the list; **Esc** goes back
+- **Sessions as cards:** one, side by side, stacked or a grid of up to four, each with client, environment, folder, size and time connected
+- **Type in all:** repeats what you type in the sessions on screen; blocked when one of them is production
+- **New APIs section** in the side bar for collections; the local terminal now lives in the tab bar's **+**
 
 See the [Overview](overview) chapter in the manual.

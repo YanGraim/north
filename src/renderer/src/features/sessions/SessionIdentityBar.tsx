@@ -1,65 +1,76 @@
-import { EnvironmentBadge } from '@renderer/components/EnvironmentBadge'
 import { environmentStatusColor, hasEnvironmentContext } from '@renderer/lib/environment-color'
 import { cn } from '@renderer/lib/utils'
-import { Folder, User } from 'lucide-react'
 
 type SessionIdentityBarProps = {
+  clientName?: string | null
+  /** Connection or collection name; the client comes before it. */
+  title: string
   username?: string | null
   host?: string | null
-  /** Chip with folder icon — connection/session title or environment name. */
-  folderLabel: string
   environmentName?: string | null
   environmentColor?: string | null
   className?: string
-  /** Sits immediately after the environment badge, before the right-hand group. */
+  /** Sits immediately after the environment, before the right-hand group. */
   afterEnvironment?: React.ReactNode
   children?: React.ReactNode
 }
 
+/** Where am I: client / name, address and environment, on top of every session. */
 export function SessionIdentityBar({
+  clientName,
+  title,
   username,
   host,
-  folderLabel,
   environmentName,
   environmentColor,
   className,
   afterEnvironment,
   children
 }: SessionIdentityBarProps): React.JSX.Element {
-  const identity =
-    username && host ? `${username}@${host}` : host ? host : username ? username : null
+  const identity = username && host ? `${username}@${host}` : host || username || null
   const hasContext = Boolean(environmentName && hasEnvironmentContext(environmentName))
   const accent = hasContext ? environmentStatusColor(environmentName ?? '', environmentColor) : null
 
   return (
     <div
       className={cn(
-        'flex h-10 shrink-0 items-center gap-2.5 border-b border-border bg-surface px-3',
+        '@container flex h-10 shrink-0 items-center gap-2.5 border-b border-border bg-deep px-3.5 text-[13px]',
         className
       )}
-      style={accent ? { boxShadow: `inset 0 2px 0 ${accent}` } : undefined}
       data-testid="session-identity-bar"
     >
-      <span className="inline-flex min-w-0 items-center gap-1.5 text-[12.5px] font-semibold text-foreground">
-        <Folder className="size-3.5 shrink-0 text-muted" aria-hidden />
-        <span className="truncate">{folderLabel}</span>
-      </span>
+      <span
+        aria-hidden
+        className="h-[18px] w-[3px] shrink-0 rounded-sm bg-border-strong group-data-[carded=true]/pane:hidden"
+        style={accent ? { backgroundColor: accent } : undefined}
+      />
+      {clientName ? (
+        <>
+          <span className="max-w-40 shrink truncate text-muted">{clientName}</span>
+          <span className="text-faint" aria-hidden>
+            /
+          </span>
+        </>
+      ) : null}
+      <strong className="min-w-0 truncate font-semibold text-foreground">{title}</strong>
       {identity ? (
-        <span className="inline-flex min-w-0 items-center gap-1.5 font-mono text-[11.5px] text-muted">
-          <User className="size-3 shrink-0" aria-hidden />
-          <span className="truncate">{identity}</span>
+        <span className="hidden min-w-0 truncate font-mono text-[12px] text-faint @lg:inline">
+          {identity}
         </span>
       ) : null}
-      {hasContext && environmentName ? (
-        <EnvironmentBadge
-          name={environmentName}
-          color={environmentColor}
-          showFullName
-          className="shrink-0"
-        />
+      {environmentName ? (
+        <span
+          className="inline-flex shrink-0 items-center gap-1.5 text-[12px] font-semibold text-muted"
+          style={accent ? { color: accent } : undefined}
+        >
+          <span className="size-1.5 rounded-full bg-current" aria-hidden />
+          {environmentName}
+        </span>
       ) : null}
       {afterEnvironment}
-      {children ? <div className="ml-auto flex shrink-0 items-center gap-1">{children}</div> : null}
+      {children ? (
+        <div className="ml-auto flex shrink-0 items-center gap-1.5">{children}</div>
+      ) : null}
     </div>
   )
 }

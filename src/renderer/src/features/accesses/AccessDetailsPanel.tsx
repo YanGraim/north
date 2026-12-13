@@ -214,13 +214,13 @@ export function AccessDetailsPanel(): React.JSX.Element {
   return (
     <>
       <div
-        className="flex h-full min-h-0 min-w-0 flex-col overflow-hidden"
+        className="@container flex h-full min-h-0 min-w-0 flex-col overflow-hidden bg-background"
         data-testid="access-details-panel"
       >
-        <header className="shrink-0 border-b border-border px-4 py-3">
+        <header className="shrink-0 px-8 pt-5 pb-2">
           <div className="flex items-center gap-2">
             <span
-              className="flex size-8 shrink-0 items-center justify-center rounded-md bg-surface text-muted ring-1 ring-border/60"
+              className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-border-strong bg-surface-elevated text-muted"
               style={
                 access.color
                   ? { color: access.color, backgroundColor: `${access.color}18` }
@@ -234,7 +234,7 @@ export function AccessDetailsPanel(): React.JSX.Element {
                 engine={access.engine}
               />
             </span>
-            <h2 className="min-w-0 flex-1 truncate text-sm font-medium text-foreground">
+            <h2 className="min-w-0 flex-1 truncate text-2xl font-semibold tracking-tight text-foreground">
               {access.name}
             </h2>
             <div className="flex shrink-0 items-center">
@@ -308,14 +308,14 @@ export function AccessDetailsPanel(): React.JSX.Element {
             {access.engine ? <Badge variant="outline">{engineLabel(access.engine)}</Badge> : null}
           </div>
 
-          <div className="mt-3 flex items-center gap-2">
+          <div className="mt-4 flex max-w-xl items-center gap-2">
             {access.type === 'database' ||
             (access.type === 'api' && access.apiEnvironmentEnabled) ? (
               <Button
                 type="button"
                 variant="default"
                 size="sm"
-                className="h-8 min-w-0 flex-1"
+                className="h-[34px] min-w-0 flex-1 rounded-[9px]"
                 disabled={connecting || (access.type === 'database' && !supportsSqlStudio(access))}
                 title={
                   access.type === 'api' || supportsSqlStudio(access)
@@ -332,7 +332,7 @@ export function AccessDetailsPanel(): React.JSX.Element {
               type="button"
               variant="secondary"
               size="sm"
-              className="h-8 min-w-0 flex-1"
+              className="h-[34px] min-w-0 flex-1 rounded-[9px]"
               onClick={() => openDialog({ type: 'access', mode: 'edit', id: access.id })}
             >
               Editar
@@ -342,7 +342,7 @@ export function AccessDetailsPanel(): React.JSX.Element {
                 type="button"
                 variant="outline"
                 size="sm"
-                className="h-8 min-w-0 flex-1"
+                className="h-[34px] min-w-0 flex-1 rounded-[9px]"
                 disabled={openingUrl}
                 onClick={async () => {
                   // the portal may only answer inside the client's VPN
@@ -367,7 +367,7 @@ export function AccessDetailsPanel(): React.JSX.Element {
         </header>
 
         <ScrollArea className="min-h-0 min-w-0 flex-1 overflow-hidden">
-          <div className="min-w-0 space-y-3 overflow-x-hidden p-3">
+          <div className="min-w-0 columns-1 gap-4 px-8 pt-4 pb-6 @3xl:columns-2 @6xl:columns-3 [&>*]:mb-4 [&>*]:break-inside-avoid">
             <DetailSection title="Credenciais">
               <dl className="min-w-0 space-y-2.5">
                 {access.url && access.type !== 'api' ? (

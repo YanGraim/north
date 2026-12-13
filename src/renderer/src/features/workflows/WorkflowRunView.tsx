@@ -398,7 +398,7 @@ export function WorkflowRunView({ tab }: WorkflowRunViewProps): React.JSX.Elemen
 
       {folderLabel ? (
         <SessionIdentityBar
-          folderLabel={folderLabel}
+          title={folderLabel}
           environmentName={environmentName}
           environmentColor={environmentColor}
         />

@@ -1,7 +1,7 @@
 import type { ITheme } from '@xterm/xterm'
 
 const DARK_THEME: ITheme = {
-  background: '#0a0e17',
+  background: '#070a11',
   foreground: '#e8edf7',
   cursor: '#3d8bfd',
   cursorAccent: '#0a0e17',
@@ -25,7 +25,7 @@ const DARK_THEME: ITheme = {
 }
 
 const LIGHT_THEME: ITheme = {
-  background: '#f1f5f9',
+  background: '#f8fafc',
   foreground: '#0f172a',
   cursor: '#1a56c4',
   cursorAccent: '#ffffff',

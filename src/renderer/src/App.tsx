@@ -1,4 +1,6 @@
 import { AgentsBoard } from '@renderer/features/agents/AgentsBoard'
+import { ApisPage } from '@renderer/features/apis/ApisPage'
+import { ClientPage } from '@renderer/features/connections/ClientPage'
 import { ConnectionListPage } from '@renderer/features/connections/ConnectionListPage'
 import { DashboardPage } from '@renderer/features/dashboard/DashboardPage'
 import { ManualPage } from '@renderer/features/help/ManualPage'
@@ -23,8 +25,9 @@ function App(): React.JSX.Element {
         <Route path="connections" element={<ConnectionListPage mode="all" />} />
         <Route path="favorites" element={<ConnectionListPage mode="favorites" />} />
         <Route path="recents" element={<ConnectionListPage mode="recents" />} />
-        <Route path="clients/:clientId" element={<ConnectionListPage mode="client" />} />
+        <Route path="clients/:clientId" element={<ClientPage />} />
         <Route path="tags/:tagId" element={<ConnectionListPage mode="tag" />} />
+        <Route path="apis" element={<ApisPage />} />
         <Route path="history" element={<HistoryPage />} />
         <Route path="vpns" element={<VpnsPage />} />
         <Route path="agents" element={<AgentsBoard />} />
