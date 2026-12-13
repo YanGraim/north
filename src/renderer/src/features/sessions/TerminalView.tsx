@@ -35,6 +35,7 @@ import {
 } from '@renderer/lib/terminal/follow-output'
 import { applyTerminalLigatures } from '@renderer/lib/terminal/ligatures'
 import { terminalRightClickSelectsWord } from '@renderer/lib/terminal/middle-button'
+import { attachPromptMarks } from '@renderer/lib/terminal/prompt-marks'
 import { toastError, toastSuccess, toastWarning } from '@renderer/lib/toast'
 import { cn } from '@renderer/lib/utils'
 import { getXtermTheme } from '@renderer/lib/xterm-theme'
@@ -332,6 +333,7 @@ export function TerminalView({
     fit.fit()
     termRef.current = term
     fitRef.current = fit
+    const promptMarks = attachPromptMarks(term)
     const oscHandler = term.parser.registerOscHandler(7, (data) => {
       setCwd((current) => nextOsc7Cwd(current, data))
       setCwdEpoch((epoch) => epoch + 1)
@@ -446,6 +448,7 @@ export function TerminalView({
       interactionRef.current = null
       unsubStdout()
       oscHandler.dispose()
+      promptMarks.dispose()
       ligaturesRef.current = null
       term.dispose()
       termRef.current = null

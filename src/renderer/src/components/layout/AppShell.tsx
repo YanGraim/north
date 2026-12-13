@@ -22,7 +22,7 @@ import { environmentStatusColor, hasEnvironmentContext } from '@renderer/lib/env
 import { isApplePlatform } from '@renderer/lib/platform'
 import { releaseStaleBodyPointerEvents } from '@renderer/lib/release-body-pointer-events'
 import { matchesShortcut } from '@renderer/lib/shortcuts'
-import { paneRect, visiblePanes } from '@renderer/lib/split-view'
+import { isSplittable, paneRect, visiblePanes } from '@renderer/lib/split-view'
 import { toastError } from '@renderer/lib/toast'
 import { cn } from '@renderer/lib/utils'
 import { useCommandPaletteStore } from '@renderer/stores/command-palette-store'
@@ -102,8 +102,11 @@ export function AppShell(): React.JSX.Element {
   const workspaceActive = activeTabId === WORKSPACE_TAB_ID
   const inClientArea = CLIENT_AREA.test(pathname)
   const showPanel = workspaceActive ? inClientArea && !collapsed : sessionPanelOpen
+  const splittableCount = tabs.filter(isSplittable).length
   const panes = visiblePanes({ tabs, activeTabId, layout, paneIds })
-  const carded = panes.length > 1
+  // Sessions always sit in a rounded card; the focus border only matters with two or more.
+  const carded = panes.length > 0
+  const split = panes.length > 1
 
   useEffect(() => {
     if (!workspaceActive) return
@@ -213,9 +216,9 @@ export function AppShell(): React.JSX.Element {
   const pane = (tab: SessionTab, content: React.ReactNode): React.JSX.Element => (
     <div
       key={tab.id}
-      data-testid={panes.includes(tab.id) && carded ? `pane-${panes.indexOf(tab.id)}` : undefined}
+      data-testid={panes.includes(tab.id) && split ? `pane-${panes.indexOf(tab.id)}` : undefined}
       data-carded={carded}
-      data-focused={carded && tab.id === activeTabId}
+      data-focused={split && tab.id === activeTabId}
       className={cn(
         'group/pane absolute flex min-h-0 min-w-0 flex-col overflow-hidden',
         carded && 'rounded-xl border border-border bg-terminal data-[focused=true]:border-[#2c3a55]'
@@ -238,7 +241,7 @@ export function AppShell(): React.JSX.Element {
           <WorkspaceLayout showPanel={showPanel}>
             <div className="flex min-h-0 min-w-0 flex-1 flex-col">
               <SessionTabs />
-              {workspaceActive ? null : <SessionToolbar />}
+              {workspaceActive || splittableCount < 2 ? null : <SessionToolbar />}
               <div className="relative flex min-h-0 flex-1">
                 <div
                   className="relative flex min-h-0 min-w-0 flex-1"

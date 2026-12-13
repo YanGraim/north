@@ -103,7 +103,6 @@ export function SessionToolbar(): React.JSX.Element {
         </span>
       ) : null}
       <span className="ml-auto hidden shrink-0 gap-3.5 text-[11.5px] text-faint @4xl:flex">
-        <Hint keys={shortcutDisplayLabel('splitView')} label={t('sessions.hint.split')} />
         <Hint keys={`${mod}←→`} label={t('sessions.hint.pane')} />
         <Hint keys={shortcutDisplayLabel('toggleSidebar')} label={t('sessions.hint.clients')} />
       </span>
