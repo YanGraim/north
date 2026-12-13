@@ -345,171 +345,177 @@ export function ConnectionDetailsPanel(): React.JSX.Element {
           </header>
 
           <ScrollArea className="min-h-0 min-w-0 flex-1 overflow-hidden">
-            <div className="min-w-0 columns-1 gap-4 px-8 pt-4 pb-6 @3xl:columns-2 @6xl:columns-3 [&>*]:mb-4 [&>*]:break-inside-avoid">
-              <DetailSection title="Acesso">
-                <dl className="min-w-0 space-y-2.5">
-                  <DetailField label="Host" value={`${connection.host}:${connection.port}`} mono />
-                  <DetailField label="Usuário" value={connection.username ?? '—'} mono />
-                  <DetailField
-                    label="Autenticação"
-                    value={authMethodLabel(connection.authMethod)}
-                  />
-                  <DetailField
-                    label="Senha"
-                    value={connection.credentialRef ? 'Definida (vault)' : '—'}
-                  />
-                  {connection.protocol === 'ssh' && connection.logFiles.length > 0 ? (
-                    <div className="min-w-0 space-y-1.5">
-                      <dt className="text-xs text-muted">{t('connection.details.logFiles')}</dt>
-                      <dd className="space-y-1">
-                        {connection.logFiles.map((file) => (
-                          <div key={file.id} className="flex items-center gap-2">
-                            <span
-                              className="min-w-0 flex-1 truncate font-mono text-sm"
-                              title={file.path}
-                            >
-                              {file.label?.trim() || file.path}
-                            </span>
-                            <Button
-                              type="button"
-                              variant="secondary"
-                              size="xs"
-                              className="shrink-0"
-                              onClick={() => {
-                                void window.north.logFollows
-                                  .start({ connectionId: connection.id, logFileId: file.id })
-                                  .then((result) => {
-                                    if (!result.ok) {
-                                      toastError(t(`connection.logFollow.errors.${result.code}`))
-                                    }
-                                  })
-                              }}
-                            >
-                              {t('connection.details.follow')}
-                            </Button>
-                          </div>
-                        ))}
-                      </dd>
-                    </div>
-                  ) : null}
-                  {connection.protocol === 'ssh' && connection.startupDirectory ? (
+            <div className="flex min-w-0 flex-col gap-4 px-8 pt-4 pb-6">
+              <div className="grid gap-4 @3xl:grid-cols-2 @6xl:grid-cols-4">
+                <DetailSection title="Acesso">
+                  <dl className="min-w-0 space-y-2.5">
                     <DetailField
-                      label={t('connection.details.startupDirectory')}
-                      value={connection.startupDirectory}
+                      label="Host"
+                      value={`${connection.host}:${connection.port}`}
                       mono
                     />
-                  ) : null}
-                  {connection.defaultCommand ? (
-                    <DetailField label="Comando padrão" value={connection.defaultCommand} mono />
-                  ) : null}
-                </dl>
-              </DetailSection>
+                    <DetailField label="Usuário" value={connection.username ?? '—'} mono />
+                    <DetailField
+                      label="Autenticação"
+                      value={authMethodLabel(connection.authMethod)}
+                    />
+                    <DetailField
+                      label="Senha"
+                      value={connection.credentialRef ? 'Definida (vault)' : '—'}
+                    />
+                    {connection.protocol === 'ssh' && connection.logFiles.length > 0 ? (
+                      <div className="min-w-0 space-y-1.5">
+                        <dt className="text-xs text-muted">{t('connection.details.logFiles')}</dt>
+                        <dd className="space-y-1">
+                          {connection.logFiles.map((file) => (
+                            <div key={file.id} className="flex items-center gap-2">
+                              <span
+                                className="min-w-0 flex-1 truncate font-mono text-sm"
+                                title={file.path}
+                              >
+                                {file.label?.trim() || file.path}
+                              </span>
+                              <Button
+                                type="button"
+                                variant="secondary"
+                                size="xs"
+                                className="shrink-0"
+                                onClick={() => {
+                                  void window.north.logFollows
+                                    .start({ connectionId: connection.id, logFileId: file.id })
+                                    .then((result) => {
+                                      if (!result.ok) {
+                                        toastError(t(`connection.logFollow.errors.${result.code}`))
+                                      }
+                                    })
+                                }}
+                              >
+                                {t('connection.details.follow')}
+                              </Button>
+                            </div>
+                          ))}
+                        </dd>
+                      </div>
+                    ) : null}
+                    {connection.protocol === 'ssh' && connection.startupDirectory ? (
+                      <DetailField
+                        label={t('connection.details.startupDirectory')}
+                        value={connection.startupDirectory}
+                        mono
+                      />
+                    ) : null}
+                    {connection.defaultCommand ? (
+                      <DetailField label="Comando padrão" value={connection.defaultCommand} mono />
+                    ) : null}
+                  </dl>
+                </DetailSection>
 
-              <DetailSection title="Organização">
-                <dl className="min-w-0 space-y-3">
-                  <DetailField label="Cliente" value={org.client?.name ?? '—'} />
-                  <DetailField
-                    label="Ambiente"
-                    value={
-                      org.environment ? (
-                        <EnvironmentBadge
-                          name={org.environment.name}
-                          color={org.environment.color}
-                          showFullName
-                        />
-                      ) : (
-                        '—'
-                      )
-                    }
-                  />
-                  <DetailField label="Grupo" value={org.group?.name ?? '—'} />
-                  <DetailField label="Responsável" value={connection.owner ?? '—'} />
-                  <div className="min-w-0">
-                    <dt className="text-xs text-muted">Tags</dt>
-                    <dd className="mt-1.5 min-w-0">
-                      {tags.length > 0 ? (
-                        <TagBadges tags={tags} />
-                      ) : (
-                        <span className="text-sm text-muted">—</span>
-                      )}
-                    </dd>
-                  </div>
-                </dl>
-              </DetailSection>
+                <DetailSection title="Organização">
+                  <dl className="min-w-0 space-y-3">
+                    <DetailField label="Cliente" value={org.client?.name ?? '—'} />
+                    <DetailField
+                      label="Ambiente"
+                      value={
+                        org.environment ? (
+                          <EnvironmentBadge
+                            name={org.environment.name}
+                            color={org.environment.color}
+                            showFullName
+                          />
+                        ) : (
+                          '—'
+                        )
+                      }
+                    />
+                    <DetailField label="Grupo" value={org.group?.name ?? '—'} />
+                    <DetailField label="Responsável" value={connection.owner ?? '—'} />
+                    <div className="min-w-0">
+                      <dt className="text-xs text-muted">Tags</dt>
+                      <dd className="mt-1.5 min-w-0">
+                        {tags.length > 0 ? (
+                          <TagBadges tags={tags} />
+                        ) : (
+                          <span className="text-sm text-muted">—</span>
+                        )}
+                      </dd>
+                    </div>
+                  </dl>
+                </DetailSection>
 
-              <DetailSection title="Operação">
-                <dl className="min-w-0 space-y-3">
-                  <DetailField
-                    label="VPN"
-                    value={connection.vpnRequired ? 'Obrigatória' : 'Não necessária'}
-                  />
-                  <div className="min-w-0">
-                    <dt className="text-xs text-muted">Links úteis</dt>
-                    <dd className="mt-1.5 min-w-0 space-y-1">
-                      {connection.links.length === 0 ? (
-                        <span className="text-sm text-muted">—</span>
-                      ) : (
-                        connection.links.map((link) => (
-                          <a
-                            key={`${link.label}-${link.url}`}
-                            href={link.url}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="flex min-w-0 items-center gap-1.5 text-sm text-accent hover:underline"
-                          >
-                            <ExternalLink className="size-3.5 shrink-0" />
-                            <span className="truncate">{link.label}</span>
-                          </a>
-                        ))
-                      )}
-                    </dd>
-                  </div>
-                  <div className="min-w-0">
-                    <dt className="text-xs text-muted">Checklist</dt>
-                    <dd className="mt-1.5 min-w-0 space-y-1.5">
-                      {connection.checklist.length === 0 ? (
-                        <span className="text-sm text-muted">—</span>
-                      ) : (
-                        connection.checklist.map((item) => (
-                          <div
-                            key={item.id}
-                            className="flex min-w-0 items-start gap-2 text-sm text-foreground"
-                          >
-                            {item.done ? (
-                              <CheckSquare className="mt-0.5 size-3.5 shrink-0 text-accent" />
-                            ) : (
-                              <Square className="mt-0.5 size-3.5 shrink-0 text-muted" />
-                            )}
-                            <span
-                              className={
-                                item.done
-                                  ? 'min-w-0 break-words text-muted line-through'
-                                  : 'min-w-0 break-words'
-                              }
+                <DetailSection title="Operação">
+                  <dl className="min-w-0 space-y-3">
+                    <DetailField
+                      label="VPN"
+                      value={connection.vpnRequired ? 'Obrigatória' : 'Não necessária'}
+                    />
+                    <div className="min-w-0">
+                      <dt className="text-xs text-muted">Links úteis</dt>
+                      <dd className="mt-1.5 min-w-0 space-y-1">
+                        {connection.links.length === 0 ? (
+                          <span className="text-sm text-muted">—</span>
+                        ) : (
+                          connection.links.map((link) => (
+                            <a
+                              key={`${link.label}-${link.url}`}
+                              href={link.url}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="flex min-w-0 items-center gap-1.5 text-sm text-accent hover:underline"
                             >
-                              {item.text}
-                            </span>
-                          </div>
-                        ))
-                      )}
-                    </dd>
-                  </div>
-                </dl>
-              </DetailSection>
+                              <ExternalLink className="size-3.5 shrink-0" />
+                              <span className="truncate">{link.label}</span>
+                            </a>
+                          ))
+                        )}
+                      </dd>
+                    </div>
+                    <div className="min-w-0">
+                      <dt className="text-xs text-muted">Checklist</dt>
+                      <dd className="mt-1.5 min-w-0 space-y-1.5">
+                        {connection.checklist.length === 0 ? (
+                          <span className="text-sm text-muted">—</span>
+                        ) : (
+                          connection.checklist.map((item) => (
+                            <div
+                              key={item.id}
+                              className="flex min-w-0 items-start gap-2 text-sm text-foreground"
+                            >
+                              {item.done ? (
+                                <CheckSquare className="mt-0.5 size-3.5 shrink-0 text-accent" />
+                              ) : (
+                                <Square className="mt-0.5 size-3.5 shrink-0 text-muted" />
+                              )}
+                              <span
+                                className={
+                                  item.done
+                                    ? 'min-w-0 break-words text-muted line-through'
+                                    : 'min-w-0 break-words'
+                                }
+                              >
+                                {item.text}
+                              </span>
+                            </div>
+                          ))
+                        )}
+                      </dd>
+                    </div>
+                  </dl>
+                </DetailSection>
 
-              <DetailSection title="Metadados">
-                <dl className="min-w-0 space-y-3">
-                  <DetailField label="Criado" value={formatRelativeDate(connection.createdAt)} />
-                  <DetailField
-                    label="Último acesso"
-                    value={formatRelativeDate(connection.lastConnectedAt)}
-                  />
-                  <DetailField label="Acessos" value={String(connection.accessCount)} />
-                  {connection.description ? (
-                    <DetailField label="Descrição" value={connection.description} />
-                  ) : null}
-                </dl>
-              </DetailSection>
+                <DetailSection title="Metadados">
+                  <dl className="min-w-0 space-y-3">
+                    <DetailField label="Criado" value={formatRelativeDate(connection.createdAt)} />
+                    <DetailField
+                      label="Último acesso"
+                      value={formatRelativeDate(connection.lastConnectedAt)}
+                    />
+                    <DetailField label="Acessos" value={String(connection.accessCount)} />
+                    {connection.description ? (
+                      <DetailField label="Descrição" value={connection.description} />
+                    ) : null}
+                  </dl>
+                </DetailSection>
+              </div>
 
               <WorkflowSection
                 groupId={connection.groupId}

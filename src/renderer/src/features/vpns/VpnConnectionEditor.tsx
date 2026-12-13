@@ -189,7 +189,7 @@ export function VpnConnectionEditor({ profile }: { profile: VpnProfile }): React
           onChange={(e) => set({ username: e.target.value })}
         />
       </Row>
-      <div className="flex justify-end gap-2 border-t border-border pt-4 sm:col-span-2">
+      <div className="-mx-5 -mb-5 mt-1 flex justify-end gap-2 border-t border-border px-5 py-3 sm:col-span-2">
         {dirty ? (
           <Button
             type="button"

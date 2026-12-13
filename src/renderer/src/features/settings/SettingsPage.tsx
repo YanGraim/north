@@ -279,7 +279,7 @@ export function SettingsPage(): React.JSX.Element {
       <PageHeader title={t('settings.title')} subtitle={t('settings.subtitle')} />
 
       <ScrollArea className="min-h-0 flex-1">
-        <div className="mx-auto flex max-w-2xl flex-col gap-4 p-6 pb-10">
+        <div className="flex flex-col gap-5 px-8 py-6 pb-10">
           <SettingsSection
             id="profile"
             title={t('settings.profile.title')}

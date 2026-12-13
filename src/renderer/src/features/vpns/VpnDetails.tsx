@@ -86,7 +86,7 @@ export function VpnDetails({ profile }: { profile: VpnProfile }): React.JSX.Elem
         </div>
       </div>
       <ScrollArea className="min-h-0 flex-1">
-        <div className="max-w-3xl px-8 py-6" role="tabpanel">
+        <div className="px-8 py-6" role="tabpanel">
           {tab === 'overview' ? <Overview profile={profile} state={state} /> : null}
           {tab === 'config' ? <Config profile={profile} /> : null}
           {tab === 'logs' ? <Logs profile={profile} /> : null}
@@ -299,86 +299,93 @@ function Config({ profile }: { profile: VpnProfile }): React.JSX.Element {
   }
 
   return (
-    <div className="space-y-5">
-      <FormCard title={t('vpn.edit.connection')} description={t('vpn.edit.connectionHint')}>
-        {/* keyed by updatedAt so the draft resets to the saved config after each save */}
-        <VpnConnectionEditor key={profile.updatedAt} profile={profile} />
-      </FormCard>
+    <div className="flex flex-col gap-5">
+      <div className="contents">
+        <FormCard title={t('vpn.edit.connection')} description={t('vpn.edit.connectionHint')}>
+          {/* keyed by updatedAt so the draft resets to the saved config after each save */}
+          <VpnConnectionEditor key={profile.updatedAt} profile={profile} />
+        </FormCard>
+        <FormCard title={t('vpn.config.credentials')}>
+          <VpnCredentialsForm key={profile.updatedAt} profile={profile} />
+        </FormCard>
+      </div>
 
-      <form onSubmit={save}>
+      <div className="space-y-5">
+        <form onSubmit={save}>
+          <FormCard
+            title={t('vpn.edit.general')}
+            footer={
+              <Button type="submit" disabled={update.isPending}>
+                {t('vpn.config.save')}
+              </Button>
+            }
+          >
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="space-y-1.5">
+                <Label htmlFor="vpn-cfg-name">{t('vpn.config.name')}</Label>
+                <Input id="vpn-cfg-name" value={name} onChange={(e) => setName(e.target.value)} />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="vpn-cfg-client">{t('vpn.config.client')}</Label>
+                <Select value={clientId} onValueChange={setClientId}>
+                  <SelectTrigger id="vpn-cfg-client">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value={NO_CLIENT}>{t('vpn.noClient')}</SelectItem>
+                    {clients.map((c) => (
+                      <SelectItem key={c.id} value={c.id}>
+                        {c.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+            <div className="flex items-center gap-4 rounded-lg border border-border bg-background px-4 py-3">
+              <div className="min-w-0 flex-1">
+                <Label htmlFor="vpn-cfg-auto">{t('vpn.config.autoDisconnect')}</Label>
+              </div>
+              {autoDisconnect ? (
+                <Input
+                  id="vpn-cfg-idle"
+                  type="number"
+                  min={1}
+                  aria-label={t('vpn.config.idleTimeout')}
+                  title={t('vpn.config.idleTimeout')}
+                  className="w-20"
+                  value={idleMinutes}
+                  onChange={(e) => setIdleMinutes(e.target.value)}
+                />
+              ) : null}
+              <Switch
+                id="vpn-cfg-auto"
+                checked={autoDisconnect}
+                onCheckedChange={setAutoDisconnect}
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="vpn-cfg-notes">{t('vpn.config.notes')}</Label>
+              <Textarea
+                id="vpn-cfg-notes"
+                value={notes}
+                onChange={(e) => setNotes(e.target.value)}
+              />
+            </div>
+          </FormCard>
+        </form>
+
         <FormCard
-          title={t('vpn.edit.general')}
+          tone="danger"
+          title={t('vpn.actions.delete')}
+          description={t('vpn.config.deleteHint')}
           footer={
-            <Button type="submit" disabled={update.isPending}>
-              {t('vpn.config.save')}
+            <Button variant="destructive" onClick={() => setConfirm(true)} data-testid="vpn-delete">
+              {t('vpn.actions.delete')}
             </Button>
           }
-        >
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-1.5">
-              <Label htmlFor="vpn-cfg-name">{t('vpn.config.name')}</Label>
-              <Input id="vpn-cfg-name" value={name} onChange={(e) => setName(e.target.value)} />
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="vpn-cfg-client">{t('vpn.config.client')}</Label>
-              <Select value={clientId} onValueChange={setClientId}>
-                <SelectTrigger id="vpn-cfg-client">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value={NO_CLIENT}>{t('vpn.noClient')}</SelectItem>
-                  {clients.map((c) => (
-                    <SelectItem key={c.id} value={c.id}>
-                      {c.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-          </div>
-          <div className="flex items-center gap-4 rounded-lg border border-border bg-background px-4 py-3">
-            <div className="min-w-0 flex-1">
-              <Label htmlFor="vpn-cfg-auto">{t('vpn.config.autoDisconnect')}</Label>
-            </div>
-            {autoDisconnect ? (
-              <Input
-                id="vpn-cfg-idle"
-                type="number"
-                min={1}
-                aria-label={t('vpn.config.idleTimeout')}
-                title={t('vpn.config.idleTimeout')}
-                className="w-20"
-                value={idleMinutes}
-                onChange={(e) => setIdleMinutes(e.target.value)}
-              />
-            ) : null}
-            <Switch
-              id="vpn-cfg-auto"
-              checked={autoDisconnect}
-              onCheckedChange={setAutoDisconnect}
-            />
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="vpn-cfg-notes">{t('vpn.config.notes')}</Label>
-            <Textarea id="vpn-cfg-notes" value={notes} onChange={(e) => setNotes(e.target.value)} />
-          </div>
-        </FormCard>
-      </form>
-
-      <FormCard title={t('vpn.config.credentials')}>
-        <VpnCredentialsForm key={profile.updatedAt} profile={profile} />
-      </FormCard>
-
-      <FormCard
-        tone="danger"
-        title={t('vpn.actions.delete')}
-        description={t('vpn.config.deleteHint')}
-        footer={
-          <Button variant="destructive" onClick={() => setConfirm(true)} data-testid="vpn-delete">
-            {t('vpn.actions.delete')}
-          </Button>
-        }
-      />
+        />
+      </div>
       <ConfirmDeleteDialog
         open={confirm}
         onOpenChange={setConfirm}
@@ -403,17 +410,15 @@ function Logs({ profile }: { profile: VpnProfile }): React.JSX.Element {
     [`North VPN — ${profile.name} (${profile.kind})`, ...lines].join('\n')
 
   return (
-    <div className="space-y-2">
+    <div className="space-y-3">
       <div className="flex gap-2">
         <Input
           value={filter}
           onChange={(e) => setFilter(e.target.value)}
           placeholder={t('vpn.logs.search')}
           aria-label={t('vpn.logs.search')}
-          className="h-8"
         />
         <Button
-          size="sm"
           variant="outline"
           onClick={() => void copyToClipboard(diagnostics(), t('vpn.actions.copyDiagnostics'))}
           data-testid="vpn-copy-diagnostics"
@@ -422,10 +427,12 @@ function Logs({ profile }: { profile: VpnProfile }): React.JSX.Element {
         </Button>
       </div>
       {visible.length === 0 ? (
-        <p className="text-xs text-muted">{t('vpn.logs.empty')}</p>
+        <div className="flex min-h-64 items-center justify-center rounded-xl border border-dashed border-border text-sm text-muted">
+          {t('vpn.logs.empty')}
+        </div>
       ) : (
         <pre
-          className="max-h-[60vh] overflow-auto rounded-md border border-border bg-surface p-3 font-mono text-[11px] leading-relaxed text-foreground"
+          className="max-h-[calc(100vh-16rem)] min-h-64 overflow-auto rounded-xl border border-border bg-surface p-4 font-mono text-xs leading-relaxed text-foreground"
           data-testid="vpn-logs"
         >
           {visible.join('\n')}
@@ -439,22 +446,68 @@ function History({ profile }: { profile: VpnProfile }): React.JSX.Element {
   const { t } = useTranslation()
   const { data: entries = [] } = useVpnHistory(profile.id)
   if (entries.length === 0) return <p className="text-xs text-muted">{t('vpn.history.empty')}</p>
+  const ok = entries.filter((e) => e.result === 'connected').length
+  const lastFail = entries.find((e) => e.result === 'error')
+  const tone = (result: string): string =>
+    result === 'connected'
+      ? 'bg-emerald-500/10 text-emerald-400'
+      : result === 'cancelled' || result === 'pending'
+        ? 'bg-surface-elevated text-muted'
+        : 'bg-red-500/10 text-red-400'
   return (
-    <ul
-      className="divide-y divide-border rounded-md border border-border"
-      data-testid="vpn-history"
-    >
-      {entries.map((e) => (
-        <li key={e.id} className="flex items-center justify-between gap-3 px-3 py-2 text-sm">
-          <span className="font-mono text-xs text-muted">
-            {formatRelativeDate(e.startedAt)} · {t(`vpn.history.${e.trigger}`)}
-          </span>
-          <span className="text-xs text-foreground">
-            {t(`vpn.history.result.${e.result}`)}
-            {e.errorCode ? ` · ${t(`vpn.errors.${e.errorCode}`)}` : ''}
-          </span>
-        </li>
-      ))}
-    </ul>
+    <div className="space-y-5">
+      <div className="grid gap-4 sm:grid-cols-3">
+        <div className="rounded-xl border border-border bg-surface p-4">
+          <p className="text-xs text-muted">{t('vpn.history.attempts')}</p>
+          <p className="mt-1 text-[22px] font-semibold tabular-nums">{entries.length}</p>
+        </div>
+        <div className="rounded-xl border border-border bg-surface p-4">
+          <p className="text-xs text-muted">{t('vpn.history.successRate')}</p>
+          <p className="mt-1 text-[22px] font-semibold tabular-nums">
+            {Math.round((ok / entries.length) * 100)}%
+          </p>
+        </div>
+        <div className="rounded-xl border border-border bg-surface p-4">
+          <p className="text-xs text-muted">{t('vpn.history.lastFailure')}</p>
+          <p className="mt-1 truncate text-sm font-medium">
+            {lastFail
+              ? `${formatRelativeDate(lastFail.startedAt)}${lastFail.errorCode ? ` · ${t(`vpn.errors.${lastFail.errorCode}`)}` : ''}`
+              : '—'}
+          </p>
+        </div>
+      </div>
+      <div
+        className="overflow-hidden rounded-xl border border-border bg-surface"
+        data-testid="vpn-history"
+      >
+        <div className="grid grid-cols-[10rem_7rem_7rem_minmax(0,1fr)] gap-4 border-b border-border px-4 py-2.5 text-xs text-muted">
+          <span>{t('vpn.history.when')}</span>
+          <span>{t('vpn.history.trigger')}</span>
+          <span>{t('vpn.history.resultTitle')}</span>
+          <span>{t('vpn.history.reason')}</span>
+        </div>
+        <ul className="divide-y divide-border">
+          {entries.map((e) => (
+            <li
+              key={e.id}
+              className="grid grid-cols-[10rem_7rem_7rem_minmax(0,1fr)] items-center gap-4 px-4 py-2.5 text-[13px] hover:bg-surface-elevated/50"
+            >
+              <span className="font-mono text-xs text-muted">
+                {formatRelativeDate(e.startedAt)}
+              </span>
+              <span className="text-muted">{t(`vpn.history.${e.trigger}`)}</span>
+              <span>
+                <span className={cn('rounded-md px-2 py-0.5 text-xs font-medium', tone(e.result))}>
+                  {t(`vpn.history.result.${e.result}`)}
+                </span>
+              </span>
+              <span className="truncate text-foreground">
+                {e.errorCode ? t(`vpn.errors.${e.errorCode}`) : '—'}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
   )
 }

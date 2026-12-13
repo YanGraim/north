@@ -359,143 +359,146 @@ export function AccessDetailsPanel(): React.JSX.Element {
         </header>
 
         <ScrollArea className="min-h-0 min-w-0 flex-1 overflow-hidden">
-          <div className="min-w-0 columns-1 gap-4 px-8 pt-4 pb-6 @3xl:columns-2 @6xl:columns-3 [&>*]:mb-4 [&>*]:break-inside-avoid">
-            <DetailSection title="Credenciais">
-              <dl className="min-w-0 space-y-2.5">
-                {access.url && access.type !== 'api' ? (
-                  <DetailField label="URL" value={access.url} mono />
-                ) : null}
-                {access.type === 'database' ? (
-                  <>
-                    <DetailField label="Engine" value={engineLabel(access.engine)} />
-                    <DetailField
-                      label="Host"
-                      value={
-                        access.host ? `${access.host}${access.port ? `:${access.port}` : ''}` : '—'
-                      }
-                      mono
-                    />
-                    <DetailField label="Database" value={access.database ?? '—'} mono />
-                    <DetailField label="SSL" value={access.ssl ? 'Sim' : 'Não'} />
-                  </>
-                ) : null}
-                {access.type === 'api' ? (
-                  <>
-                    <DetailField label="Base URL" value={access.url ?? '—'} mono />
-                    {access.apiEnvironmentEnabled ? (
-                      <>
-                        <DetailField label="Auth" value={access.apiConfig?.auth.type ?? 'none'} />
-                        <DetailField
-                          label="Collections / requests"
-                          value={`${collections.length} / ${requestCount}`}
-                        />
-                      </>
-                    ) : (
+          <div className="flex min-w-0 flex-col gap-4 px-8 pt-4 pb-6">
+            <div className="grid gap-4 @3xl:grid-cols-3">
+              <DetailSection title="Credenciais">
+                <dl className="min-w-0 space-y-2.5">
+                  {access.url && access.type !== 'api' ? (
+                    <DetailField label="URL" value={access.url} mono />
+                  ) : null}
+                  {access.type === 'database' ? (
+                    <>
+                      <DetailField label="Engine" value={engineLabel(access.engine)} />
                       <DetailField
-                        label="Variável / ambiente"
-                        value="Desativado — marque a opção na edição para conectar"
+                        label="Host"
+                        value={
+                          access.host
+                            ? `${access.host}${access.port ? `:${access.port}` : ''}`
+                            : '—'
+                        }
+                        mono
                       />
-                    )}
-                  </>
-                ) : null}
-                {access.type !== 'api' ? (
-                  <>
-                    <DetailField label="Usuário" value={access.username ?? '—'} mono />
-                    <div className="min-w-0">
-                      <dt className="text-xs text-muted">Senha</dt>
-                      <dd className="mt-1 flex min-w-0 items-center gap-2">
-                        <span className="truncate font-mono text-sm text-foreground">
-                          {maskedPassword}
-                        </span>
-                        {hasSecret ? (
-                          <>
-                            <Button
-                              type="button"
-                              variant="ghost"
-                              size="icon-xs"
-                              aria-label={shownSecret ? 'Ocultar senha' : 'Revelar senha'}
-                              disabled={revealSecret.isPending}
-                              onClick={() => void handleReveal()}
-                            >
-                              {shownSecret ? (
-                                <EyeOff className="size-3.5" />
-                              ) : (
-                                <Eye className="size-3.5" />
-                              )}
-                            </Button>
-                            <Button
-                              type="button"
-                              variant="ghost"
-                              size="icon-xs"
-                              aria-label="Copiar senha"
-                              disabled={revealSecret.isPending}
-                              onClick={() => void handleCopyPassword()}
-                            >
-                              <Copy className="size-3.5" />
-                            </Button>
-                          </>
-                        ) : null}
-                      </dd>
+                      <DetailField label="Database" value={access.database ?? '—'} mono />
+                      <DetailField label="SSL" value={access.ssl ? 'Sim' : 'Não'} />
+                    </>
+                  ) : null}
+                  {access.type === 'api' ? (
+                    <>
+                      <DetailField label="Base URL" value={access.url ?? '—'} mono />
+                      {access.apiEnvironmentEnabled ? (
+                        <>
+                          <DetailField label="Auth" value={access.apiConfig?.auth.type ?? 'none'} />
+                          <DetailField
+                            label="Collections / requests"
+                            value={`${collections.length} / ${requestCount}`}
+                          />
+                        </>
+                      ) : (
+                        <DetailField
+                          label="Variável / ambiente"
+                          value="Desativado — marque a opção na edição para conectar"
+                        />
+                      )}
+                    </>
+                  ) : null}
+                  {access.type !== 'api' ? (
+                    <>
+                      <DetailField label="Usuário" value={access.username ?? '—'} mono />
+                      <div className="min-w-0">
+                        <dt className="text-xs text-muted">Senha</dt>
+                        <dd className="mt-1 flex min-w-0 items-center gap-2">
+                          <span className="truncate font-mono text-sm text-foreground">
+                            {maskedPassword}
+                          </span>
+                          {hasSecret ? (
+                            <>
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                size="icon-xs"
+                                aria-label={shownSecret ? 'Ocultar senha' : 'Revelar senha'}
+                                disabled={revealSecret.isPending}
+                                onClick={() => void handleReveal()}
+                              >
+                                {shownSecret ? (
+                                  <EyeOff className="size-3.5" />
+                                ) : (
+                                  <Eye className="size-3.5" />
+                                )}
+                              </Button>
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                size="icon-xs"
+                                aria-label="Copiar senha"
+                                disabled={revealSecret.isPending}
+                                onClick={() => void handleCopyPassword()}
+                              >
+                                <Copy className="size-3.5" />
+                              </Button>
+                            </>
+                          ) : null}
+                        </dd>
+                      </div>
+                    </>
+                  ) : null}
+                  {access.type === 'database' ? (
+                    <div className="pt-1">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        disabled={!access.host}
+                        onClick={() => void handleCopyConnectionString()}
+                      >
+                        <Copy className="size-3.5" />
+                        Copiar connection string
+                      </Button>
                     </div>
-                  </>
-                ) : null}
-                {access.type === 'database' ? (
-                  <div className="pt-1">
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      disabled={!access.host}
-                      onClick={() => void handleCopyConnectionString()}
-                    >
-                      <Copy className="size-3.5" />
-                      Copiar connection string
-                    </Button>
+                  ) : null}
+                </dl>
+              </DetailSection>
+
+              <DetailSection title="Organização">
+                <dl className="min-w-0 space-y-3">
+                  <DetailField label="Cliente" value={org.client?.name ?? '—'} />
+                  <DetailField
+                    label="Ambiente"
+                    value={
+                      org.environment ? (
+                        <EnvironmentBadge
+                          name={org.environment.name}
+                          color={org.environment.color}
+                          showFullName
+                        />
+                      ) : (
+                        '—'
+                      )
+                    }
+                  />
+                  <DetailField label="Grupo" value={org.group?.name ?? '—'} />
+                  <div className="min-w-0">
+                    <dt className="text-xs text-muted">Tags</dt>
+                    <dd className="mt-1.5 min-w-0">
+                      {tags.length > 0 ? (
+                        <TagBadges tags={tags} />
+                      ) : (
+                        <span className="text-sm text-muted">—</span>
+                      )}
+                    </dd>
                   </div>
-                ) : null}
-              </dl>
-            </DetailSection>
+                </dl>
+              </DetailSection>
 
-            <DetailSection title="Organização">
-              <dl className="min-w-0 space-y-3">
-                <DetailField label="Cliente" value={org.client?.name ?? '—'} />
-                <DetailField
-                  label="Ambiente"
-                  value={
-                    org.environment ? (
-                      <EnvironmentBadge
-                        name={org.environment.name}
-                        color={org.environment.color}
-                        showFullName
-                      />
-                    ) : (
-                      '—'
-                    )
-                  }
-                />
-                <DetailField label="Grupo" value={org.group?.name ?? '—'} />
-                <div className="min-w-0">
-                  <dt className="text-xs text-muted">Tags</dt>
-                  <dd className="mt-1.5 min-w-0">
-                    {tags.length > 0 ? (
-                      <TagBadges tags={tags} />
-                    ) : (
-                      <span className="text-sm text-muted">—</span>
-                    )}
-                  </dd>
-                </div>
-              </dl>
-            </DetailSection>
-
-            <DetailSection title="Metadados">
-              <dl className="min-w-0 space-y-3">
-                <DetailField label="Criado" value={formatRelativeDate(access.createdAt)} />
-                {access.description ? (
-                  <DetailField label="Descrição" value={access.description} />
-                ) : null}
-              </dl>
-            </DetailSection>
-
+              <DetailSection title="Metadados">
+                <dl className="min-w-0 space-y-3">
+                  <DetailField label="Criado" value={formatRelativeDate(access.createdAt)} />
+                  {access.description ? (
+                    <DetailField label="Descrição" value={access.description} />
+                  ) : null}
+                </dl>
+              </DetailSection>
+            </div>
             <DetailSection title="Notas">
               <MarkdownNotes
                 notes={access.notes}

@@ -807,7 +807,14 @@
         "connected": "ok",
         "error": "failed",
         "cancelled": "cancelled"
-      }
+      },
+      "attempts": "Attempts",
+      "successRate": "Success rate",
+      "lastFailure": "Last failure",
+      "when": "When",
+      "trigger": "Trigger",
+      "resultTitle": "Result",
+      "reason": "Reason"
     },
     "secrets": {
       "title": "Credentials for {{name}}",
@@ -889,7 +896,10 @@
       "none": "VPN",
       "many": "{{count}} VPNs",
       "aria": "VPN status",
-      "empty": "No VPNs yet"
+      "empty": "No VPNs yet",
+      "activeOf_one": "{{count}} of {{total}} connected",
+      "activeOf_other": "{{count}} of {{total}} connected",
+      "noneActive": "None connected · {{total}} saved"
     },
     "toast": {
       "saved": "VPN saved",

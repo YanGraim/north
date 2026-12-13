@@ -34,7 +34,7 @@ export function ApisPage(): React.JSX.Element {
         }
       />
       <div className="min-h-0 flex-1 overflow-y-auto px-6 py-4">
-        <div className="max-w-2xl">
+        <div>
           <ApisTree
             collapsed={false}
             onCreate={() => setNaming(true)}

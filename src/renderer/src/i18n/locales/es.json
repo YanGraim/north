@@ -807,7 +807,14 @@
         "connected": "ok",
         "error": "falló",
         "cancelled": "cancelada"
-      }
+      },
+      "attempts": "Intentos",
+      "successRate": "Tasa de éxito",
+      "lastFailure": "Último fallo",
+      "when": "Cuándo",
+      "trigger": "Origen",
+      "resultTitle": "Resultado",
+      "reason": "Motivo"
     },
     "secrets": {
       "title": "Credenciales de {{name}}",
@@ -889,7 +896,10 @@
       "none": "VPN",
       "many": "{{count}} VPNs",
       "aria": "Estado de las VPNs",
-      "empty": "Aún no hay VPNs"
+      "empty": "Aún no hay VPNs",
+      "activeOf_one": "{{count}} de {{total}} conectada",
+      "activeOf_other": "{{count}} de {{total}} conectadas",
+      "noneActive": "Ninguna conectada · {{total}} guardadas"
     },
     "toast": {
       "saved": "VPN guardada",

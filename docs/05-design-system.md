@@ -124,7 +124,11 @@ Sempre `Button` de `components/ui/button.tsx`, escolhendo o `size`; **não** sob
 
 `components/FormCard.tsx` é o bloco padrão de qualquer tela de edição: título, descrição curta, campos e rodapé com as ações à direita. Tom `danger` para exclusão (zona de perigo no fim da tela).
 
-- Largura do conteúdo: `max-w-3xl`, com `px-8 py-6`.
+- Telas de detalhe: cartões de informação numa **grade com altura igual por linha** (`grid`), e seções de ferramenta (workflows, monitoramento, secrets, notas) empilhadas na largura toda. Proibido `columns-*` (mosaico).
+- Cartões **empilhados**, todos com a largura da área (`px-8 py-6`), sem limite fixo de largura e **nunca em mosaico** de duas colunas com alturas diferentes.
+- O espaço horizontal é aproveitado **dentro** do cartão: campos em 2 ou mais colunas.
+- Ações que ficam dentro de um formulário filho usam a mesma faixa de rodapé do `FormCard` (borda em cima, alinhadas à direita).
+- Listas, logs e históricos ocupam a largura toda; texto corrido (manual) mantém largura de leitura.
 - Campos curtos dividem a linha (gateway + porta, nome + cliente); campos longos ocupam a largura toda.
 - Títulos de seção em caixa normal (`text-sm font-semibold`), não em CAIXA ALTA.
 
