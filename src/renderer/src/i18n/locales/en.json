@@ -1115,7 +1115,11 @@
     "toast": {
       "done": "{{name}}: done",
       "limitSet": "Memory limit applied",
-      "staleRemoved": "{{removed}} removed, {{failed}} failed"
+      "staleRemoved": "{{removed}} removed, {{failed}} failed",
+      "start": "{{name}} started",
+      "stop": "{{name}} stopped",
+      "restart": "{{name}} restarted",
+      "remove": "{{name}} removed"
     },
     "logs": {
       "title": "Logs — {{name}}",
@@ -1148,6 +1152,32 @@
       "permission": "Add your user to the docker group and sign in again:",
       "wslDistro": "Install a Linux distribution for WSL:",
       "copy": "Copy"
+    },
+    "summaryOf": "{{running}} of {{total}} running",
+    "engineActive": "active",
+    "groupRunning": "{{running}}/{{total}} running",
+    "filterPlaceholder": "Filter containers",
+    "filter": {
+      "all": "All",
+      "running": "Running",
+      "stopped": "Stopped"
+    },
+    "detail": {
+      "tab": {
+        "usage": "Usage",
+        "logs": "Logs"
+      },
+      "memory": "Memory",
+      "cpu": "CPU",
+      "window": "last 2 min",
+      "chart": "Chart of the last 2 minutes",
+      "limit": "limit {{value}}",
+      "noLimit": "no limit",
+      "peak": "peak {{value}}",
+      "limitTitle": "Memory limit",
+      "limitHint": "Above the limit, the container is restarted and the memory goes back to the system.",
+      "change": "Change",
+      "stopped": "This container is stopped. Start it to see live usage and logs."
     }
   }
 }

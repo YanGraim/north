@@ -1115,7 +1115,11 @@
     "toast": {
       "done": "{{name}}: listo",
       "limitSet": "Límite de memoria aplicado",
-      "staleRemoved": "{{removed}} eliminados, {{failed}} con error"
+      "staleRemoved": "{{removed}} eliminados, {{failed}} con error",
+      "start": "{{name}} iniciado",
+      "stop": "{{name}} detenido",
+      "restart": "{{name}} reiniciado",
+      "remove": "{{name}} eliminado"
     },
     "logs": {
       "title": "Logs — {{name}}",
@@ -1148,6 +1152,32 @@
       "permission": "Agrega tu usuario al grupo docker y vuelve a iniciar sesión:",
       "wslDistro": "Instala una distribución Linux para WSL:",
       "copy": "Copiar"
+    },
+    "summaryOf": "{{running}} de {{total}} en ejecución",
+    "engineActive": "activo",
+    "groupRunning": "{{running}}/{{total}} en ejecución",
+    "filterPlaceholder": "Filtrar contenedores",
+    "filter": {
+      "all": "Todos",
+      "running": "En ejecución",
+      "stopped": "Detenidos"
+    },
+    "detail": {
+      "tab": {
+        "usage": "Consumo",
+        "logs": "Logs"
+      },
+      "memory": "Memoria",
+      "cpu": "CPU",
+      "window": "últimos 2 min",
+      "chart": "Gráfico de los últimos 2 minutos",
+      "limit": "límite {{value}}",
+      "noLimit": "sin límite",
+      "peak": "pico {{value}}",
+      "limitTitle": "Límite de memoria",
+      "limitHint": "Si supera el límite, el contenedor se reinicia y la memoria vuelve al sistema.",
+      "change": "Cambiar",
+      "stopped": "Este contenedor está detenido. Inícialo para ver el consumo y los logs en vivo."
     }
   }
 }

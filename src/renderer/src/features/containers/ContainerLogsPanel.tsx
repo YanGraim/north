@@ -58,7 +58,7 @@ export function ContainerLogsPanel({
 
   return (
     <aside
-      className="flex min-h-0 w-[44%] min-w-80 flex-col border-l border-border bg-surface"
+      className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-border bg-surface"
       data-testid="container-logs"
       aria-label={t('containers.logs.title', { name: container.name })}
     >

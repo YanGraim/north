@@ -1115,7 +1115,11 @@
     "toast": {
       "done": "{{name}}: feito",
       "limitSet": "Limite de memória aplicado",
-      "staleRemoved": "{{removed}} removidos, {{failed}} com falha"
+      "staleRemoved": "{{removed}} removidos, {{failed}} com falha",
+      "start": "{{name}} iniciado",
+      "stop": "{{name}} parado",
+      "restart": "{{name}} reiniciado",
+      "remove": "{{name}} removido"
     },
     "logs": {
       "title": "Logs — {{name}}",
@@ -1148,6 +1152,32 @@
       "permission": "Adicione seu usuário ao grupo docker e entre de novo:",
       "wslDistro": "Instale uma distribuição Linux para o WSL:",
       "copy": "Copiar"
+    },
+    "summaryOf": "{{running}} de {{total}} rodando",
+    "engineActive": "ativo",
+    "groupRunning": "{{running}}/{{total}} rodando",
+    "filterPlaceholder": "Filtrar containers",
+    "filter": {
+      "all": "Todos",
+      "running": "Rodando",
+      "stopped": "Parados"
+    },
+    "detail": {
+      "tab": {
+        "usage": "Consumo",
+        "logs": "Logs"
+      },
+      "memory": "Memória",
+      "cpu": "CPU",
+      "window": "últimos 2 min",
+      "chart": "Gráfico dos últimos 2 minutos",
+      "limit": "limite {{value}}",
+      "noLimit": "sem limite",
+      "peak": "pico {{value}}",
+      "limitTitle": "Limite de memória",
+      "limitHint": "Passou do limite, o container é reiniciado e a memória volta para o sistema.",
+      "change": "Alterar",
+      "stopped": "Este container está parado. Inicie para ver o consumo e os logs ao vivo."
     }
   }
 }
