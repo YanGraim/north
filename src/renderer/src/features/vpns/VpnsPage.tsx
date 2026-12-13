@@ -4,6 +4,7 @@ import { Button } from '@renderer/components/ui/button'
 import { ScrollArea } from '@renderer/components/ui/scroll-area'
 import { useClients } from '@renderer/hooks/use-clients'
 import {
+  useDisconnectVpn,
   useImportOvpn,
   useVpnHelperAction,
   useVpnHelperStatus,
@@ -14,11 +15,12 @@ import { toastError, toastSuccess } from '@renderer/lib/toast'
 import { cn } from '@renderer/lib/utils'
 import { vpnErrorFromUnknown } from '@renderer/lib/vpn-ui'
 import { useVpnDialogsStore } from '@renderer/stores/vpn-dialogs-store'
-import type { VpnProfile } from '@shared/types'
-import { Plus, ShieldCheck } from 'lucide-react'
+import type { VpnProfile, VpnState } from '@shared/types'
+import { Loader2, Plus, ShieldCheck } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router-dom'
+import { useVpnConnect } from './use-vpn-connect'
 import { VpnDetails } from './VpnDetails'
 import { toneOf, VpnDot } from './VpnStatus'
 import { readOvpnFile } from './VpnWizardDialog'
@@ -105,39 +107,23 @@ export function VpnsPage(): React.JSX.Element {
         />
       ) : (
         <div className="flex min-h-0 flex-1">
-          <ScrollArea className="w-72 shrink-0 border-r border-border">
-            <nav className="space-y-4 p-2" aria-label={t('vpn.title')}>
+          <ScrollArea className="w-[22rem] shrink-0 border-r border-border">
+            <nav className="space-y-5 p-3" aria-label={t('vpn.title')}>
               {groups.map((group) => (
                 <div key={group.key}>
                   <h2 className="px-2 pb-1 text-[11px] font-medium uppercase tracking-wider text-muted">
                     {group.label}
                   </h2>
-                  <ul>
-                    {group.items.map((p) => {
-                      const state = states.find((s) => s.profileId === p.id)
-                      return (
-                        <li key={p.id}>
-                          <button
-                            type="button"
-                            onClick={() => select(p.id)}
-                            data-testid="vpn-list-item"
-                            aria-current={p.id === selectedId ? 'true' : undefined}
-                            className={cn(
-                              'flex h-9 w-full items-center gap-2 rounded-md px-2 text-left text-[13px] transition-colors',
-                              p.id === selectedId
-                                ? 'bg-surface-elevated/80 text-foreground'
-                                : 'text-muted hover:bg-surface-elevated/40 hover:text-foreground'
-                            )}
-                          >
-                            <VpnDot tone={toneOf(state?.status)} />
-                            <span className="min-w-0 flex-1 truncate">{p.name}</span>
-                            <span className="text-[11px] text-muted">
-                              {t(`vpn.kind.${p.kind}`)}
-                            </span>
-                          </button>
-                        </li>
-                      )
-                    })}
+                  <ul className="space-y-1">
+                    {group.items.map((p) => (
+                      <VpnRow
+                        key={p.id}
+                        profile={p}
+                        state={states.find((s) => s.profileId === p.id)}
+                        selected={p.id === selectedId}
+                        onSelect={() => select(p.id)}
+                      />
+                    ))}
                   </ul>
                 </div>
               ))}
@@ -201,5 +187,83 @@ function VpnHelperCard(): React.JSX.Element | null {
         {actionLabel}
       </Button>
     </div>
+  )
+}
+
+/** Where the tunnel goes: the gateway, or the first OpenVPN remote. */
+function vpnAddress(profile: VpnProfile): string | null {
+  const config = profile.config as { gateway?: string; remoteSummary?: { host: string }[] }
+  return config.gateway ?? config.remoteSummary?.[0]?.host ?? null
+}
+
+/** One VPN: status at a glance and a one-click Connect / Disconnect. */
+function VpnRow({
+  profile,
+  state,
+  selected,
+  onSelect
+}: {
+  profile: VpnProfile
+  state: VpnState | undefined
+  selected: boolean
+  onSelect: () => void
+}): React.JSX.Element {
+  const { t } = useTranslation()
+  const { connect } = useVpnConnect()
+  const disconnect = useDisconnectVpn()
+  const status = state?.status ?? 'disconnected'
+  const tone = toneOf(status)
+  const busy = tone === 'connecting'
+  const on = status === 'connected'
+  const detail =
+    on && state?.localIp ? state.localIp : (vpnAddress(profile) ?? t(`vpn.kind.${profile.kind}`))
+  return (
+    <li
+      className={cn(
+        'group flex items-center gap-2 rounded-lg border px-2.5 py-2 transition-colors',
+        selected
+          ? 'border-border-strong bg-surface-elevated'
+          : 'border-transparent hover:bg-surface-elevated/50',
+        on && !selected && 'bg-emerald-500/5'
+      )}
+    >
+      <button
+        type="button"
+        onClick={onSelect}
+        data-testid="vpn-list-item"
+        aria-current={selected ? 'true' : undefined}
+        className="flex min-w-0 flex-1 items-center gap-2.5 text-left focus-visible:outline-none"
+      >
+        <VpnDot tone={tone} className="size-2.5" />
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-[13px] font-medium text-foreground">
+            {profile.name}
+          </span>
+          <span
+            className={cn(
+              'block truncate text-[11px]',
+              tone === 'connected' && 'text-emerald-400',
+              tone === 'connecting' && 'text-amber-400',
+              tone === 'error' && 'text-destructive',
+              tone === 'idle' && 'text-muted'
+            )}
+          >
+            {t(`vpn.status.${status}`, { attempt: state?.reconnectAttempt ?? 1 })}
+            <span className="font-mono text-muted"> · {detail}</span>
+          </span>
+        </span>
+      </button>
+      <Button
+        size="sm"
+        variant={on ? 'outline' : 'secondary'}
+        className="h-7 shrink-0 px-2.5 text-xs"
+        disabled={busy}
+        data-testid="vpn-row-toggle"
+        onClick={() => (on ? disconnect.mutate(profile.id) : void connect(profile.id))}
+      >
+        {busy ? <Loader2 className="size-3.5 animate-spin" aria-hidden /> : null}
+        {on ? t('vpn.actions.disconnect') : t('vpn.actions.connect')}
+      </Button>
+    </li>
   )
 }

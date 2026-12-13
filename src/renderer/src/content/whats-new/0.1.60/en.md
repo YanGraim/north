@@ -9,4 +9,6 @@
 
 - **Highlighted prompt in the terminal:** every line like `root@server:~#` gets a colored band, so you can find where each command starts amid long output
 
+- **One-click VPN:** each VPN in the list shows its state and has Connect/Disconnect on its own row
+
 See the [Overview](overview) chapter in the manual.

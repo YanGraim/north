@@ -9,4 +9,6 @@
 
 - **Prompt destacado no terminal:** cada linha como `root@servidor:~#` ganha uma faixa colorida, para achar onde começa cada comando no meio de muita saída
 
+- **VPN em um clique:** cada VPN da lista mostra o estado e tem Conectar/Desligar na própria linha
+
 Veja o capítulo [Visão geral](overview) no manual.

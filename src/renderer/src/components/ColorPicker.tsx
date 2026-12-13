@@ -173,7 +173,7 @@ export function ColorPicker({ value, onChange, disabled }: ColorPickerProps): Re
   })
 
   return (
-    <div className="flex items-center gap-1.5">
+    <div className="flex min-w-0 items-center gap-1.5">
       <Popover
         modal={false}
         open={disabled ? false : open}
@@ -192,7 +192,7 @@ export function ColorPicker({ value, onChange, disabled }: ColorPickerProps): Re
             variant="outline"
             size="sm"
             disabled={disabled}
-            className="h-9 min-w-[10rem] justify-start gap-3 px-3"
+            className="h-9 min-w-0 flex-1 justify-start gap-3 overflow-hidden px-3"
             aria-label={t('colorPicker.choose')}
           >
             <span
