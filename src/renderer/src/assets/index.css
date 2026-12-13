@@ -229,9 +229,9 @@ html.light {
   }
 }
 
-/* Prompt line in the terminal: where each command starts (lib/terminal/prompt-marks.ts). */
+/* Each command block starts at its prompt, with a divider above it, like Warp (lib/terminal/prompt-marks.ts). */
 .north-prompt-line {
   pointer-events: none;
-  background: color-mix(in srgb, var(--color-accent) 7%, transparent);
-  box-shadow: inset 2px 0 0 color-mix(in srgb, var(--color-accent) 70%, transparent);
+  border-top: 1px solid var(--color-border);
+  margin-top: -1px;
 }

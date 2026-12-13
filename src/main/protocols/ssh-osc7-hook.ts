@@ -27,7 +27,8 @@ export function loginShell(value: string): LoginShell | null {
  * One line, appended to the existing hook. It emits OSC 7 and does not list files.
  * Bash keeps a string `PROMPT_COMMAND` or appends to the array form.
  */
-export const BASH_OSC7_HOOK = [
+/** The leading space also keeps it out of history where HISTCONTROL/HIST_IGNORE_SPACE allow. */
+export const BASH_OSC7_HOOK = ` ${[
   '__north_osc7(){ local LC_ALL=C i c o= p="$PWD";',
   // biome-ignore lint/suspicious/noTemplateCurlyInString: bash source, not a JS template
   'for ((i=0;i<${#p};i++)); do c="${p:i:1}";',
@@ -41,13 +42,16 @@ export const BASH_OSC7_HOOK = [
   'PROMPT_COMMAND+=(__north_osc7);',
   // biome-ignore lint/suspicious/noTemplateCurlyInString: bash source, not a JS template
   'else PROMPT_COMMAND="${PROMPT_COMMAND:+$PROMPT_COMMAND; }__north_osc7";',
-  'fi;; esac; __north_osc7'
-].join(' ')
+  'fi;; esac; __north_osc7;',
+  // Drop this line from history (only if it is there), so ↑ never brings it back.
+  'case "$(history 1)" in *__north_osc7*)',
+  'history -d "$(history 1 | { read -r n _; echo "$n"; })";; esac'
+].join(' ')}`
 
 /**
  * One line. `precmd_functions` is appended to, so an existing `precmd` stays.
  */
-export const ZSH_OSC7_HOOK = [
+export const ZSH_OSC7_HOOK = ` ${[
   '__north_osc7(){ emulate -L zsh; local LC_ALL=C i c o= p="$PWD";',
   // biome-ignore lint/suspicious/noTemplateCurlyInString: zsh source, not a JS template
   'for ((i=1;i<=$#p;i++)); do c="${p[i]}";',
@@ -58,7 +62,7 @@ export const ZSH_OSC7_HOOK = [
   // biome-ignore lint/suspicious/noTemplateCurlyInString: zsh source, not a JS template
   '[[ -n ${precmd_functions[(r)__north_osc7]} ]] || precmd_functions+=(__north_osc7);',
   '__north_osc7'
-].join(' ')
+].join(' ')}`
 
 export function osc7HookLine(shell: LoginShell): string {
   return shell === 'bash' ? BASH_OSC7_HOOK : ZSH_OSC7_HOOK
