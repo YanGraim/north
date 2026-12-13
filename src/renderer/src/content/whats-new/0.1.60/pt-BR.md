@@ -7,4 +7,6 @@
 - **Digitar em todas:** repete o que você digita nas sessões na tela; fica bloqueado quando uma delas é de produção
 - **Nova seção APIs** na barra lateral para as coleções; o terminal local agora fica no **+** da barra de abas
 
+- **Prompt destacado no terminal:** cada linha como `root@servidor:~#` ganha uma faixa colorida, para achar onde começa cada comando no meio de muita saída
+
 Veja o capítulo [Visão geral](overview) no manual.

@@ -7,4 +7,6 @@
 - **Type in all:** repeats what you type in the sessions on screen; blocked when one of them is production
 - **New APIs section** in the side bar for collections; the local terminal now lives in the tab bar's **+**
 
+- **Highlighted prompt in the terminal:** every line like `root@server:~#` gets a colored band, so you can find where each command starts amid long output
+
 See the [Overview](overview) chapter in the manual.

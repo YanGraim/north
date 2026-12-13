@@ -14,6 +14,8 @@ A **página do cliente** tem uma aba por ambiente (com a quantidade de itens e u
 
 Na barra de abas, a casa volta ao painel, o **+** abre um item ou um terminal local e cada sessão mostra nome, cliente e ambiente com uma faixa na cor do ambiente. Acima das sessões, escolha a disposição: uma sessão, lado a lado, uma em cima da outra ou grade de até quatro (**⌘\\** / **Ctrl+\\** alterna entre uma e duas; **⌘⌥←/→** / **Ctrl+Alt+←/→** troca o foco). **Digitar em todas** repete o que você digita em todas as sessões na tela; ela fica bloqueada se alguma for de produção ou não tiver ambiente, e desliga sozinha quando as sessões na tela mudam. A senha colada pelo menu nunca vai para as outras sessões.
 
+No terminal, cada linha de prompt (como `root@servidor:~#`) ganha uma faixa azul, para você achar onde começa cada comando no meio da saída. Os botões de disposição e **Digitar em todas** só aparecem quando há duas ou mais sessões abertas.
+
 ## O que você ganha
 
 - Hierarquia clara: Cliente → Ambiente → Grupo → itens

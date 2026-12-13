@@ -14,6 +14,8 @@ The **client page** has one tab per environment (with the item count and a red d
 
 In the tab bar, the house goes back to the panel, **+** opens an item or a local terminal, and each session shows its name, client and environment with a stripe in the environment color. Above the sessions, pick the layout: one session, side by side, stacked or a grid of up to four (**⌘\\** / **Ctrl+\\** switches between one and two; **⌘⌥←/→** / **Ctrl+Alt+←/→** moves the focus). **Type in all** repeats what you type in every session on screen; it is blocked if any of them is production or has no environment, and turns itself off when the sessions on screen change. A password pasted from the menu never goes to the other sessions.
 
+In the terminal, every prompt line (like `root@server:~#`) gets a blue band, so you can find where each command starts amid the output. The layout buttons and **Type in all** only show when two or more sessions are open.
+
 ## What you get
 
 - Clear hierarchy: Client → Environment → Group → items

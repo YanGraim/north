@@ -7,4 +7,6 @@
 - **Escribir en todas:** repite lo que escribes en las sesiones en pantalla; se bloquea cuando una es de producción
 - **Nueva sección APIs** en la barra lateral para las colecciones; el terminal local ahora está en el **+** de la barra de pestañas
 
+- **Prompt resaltado en el terminal:** cada línea como `root@servidor:~#` tiene una franja de color, para encontrar dónde empieza cada comando entre mucha salida
+
 Consulta el capítulo [Resumen](overview) en el manual.

@@ -14,6 +14,8 @@ La **página del cliente** tiene una pestaña por ambiente (con la cantidad de e
 
 En la barra de pestañas, la casa vuelve al panel, el **+** abre un elemento o un terminal local y cada sesión muestra nombre, cliente y ambiente con una franja del color del ambiente. Encima de las sesiones, elige la disposición: una sesión, lado a lado, una sobre otra o cuadrícula de hasta cuatro (**⌘\\** / **Ctrl+\\** alterna entre una y dos; **⌘⌥←/→** / **Ctrl+Alt+←/→** cambia el foco). **Escribir en todas** repite lo que escribes en todas las sesiones en pantalla; se bloquea si alguna es de producción o no tiene ambiente, y se apaga sola cuando cambian las sesiones en pantalla. La contraseña pegada desde el menú nunca va a las otras sesiones.
 
+En el terminal, cada línea de prompt (como `root@servidor:~#`) tiene una franja azul, para encontrar dónde empieza cada comando entre la salida. Los botones de disposición y **Escribir en todas** solo aparecen con dos o más sesiones abiertas.
+
 ## Qué obtienes
 
 - Jerarquía clara: Cliente → Entorno → Grupo → ítems
