@@ -88,21 +88,42 @@ export function createEchoSuppressor(line: string): EchoSuppressor {
 
   let active = true
   let seen = 0
+  /** Bytes of the echo matched so far. */
+  let matched = 0
+  /** Raw bytes held while matching, wrap noise included, replayed on a mismatch. */
   let held: number[] = []
+  /** 0: none, 1: just saw ESC, 2: inside a CSI sequence. */
+  let escState = 0
+  /** A space that may be the line editor's wrap (`" \r"`), not part of the echo. */
+  let wrapSpace = false
 
-  /** Longest tail of `bytes` that is still a prefix of the echo. */
-  const keepFrom = (bytes: number[]): number => {
-    for (let k = 0; k < bytes.length; k++) {
-      let ok = true
-      for (let m = k; m < bytes.length; m++) {
-        if (bytes[m] !== expected[m - k]) {
-          ok = false
-          break
-        }
-      }
-      if (ok) return k
+  /**
+   * Once the echo has started, the line editor wraps it at the terminal width
+   * with `\r`, `\n`, `" \r"` or cursor sequences. Those are held and skipped.
+   */
+  const isWrapNoise = (byte: number): boolean => {
+    if (escState === 1) {
+      escState = byte === 0x5b ? 2 : 0
+      return true
     }
-    return bytes.length
+    if (escState === 2) {
+      if (byte >= 0x40 && byte <= 0x7e) escState = 0
+      return true
+    }
+    if (wrapSpace) {
+      wrapSpace = false
+      return byte === 0x0d
+    }
+    if (byte === 0x1b) {
+      escState = 1
+      return true
+    }
+    if (byte === 0x0d || byte === 0x0a) return true
+    if (byte === 0x20 && expected[matched] !== 0x20) {
+      wrapSpace = true
+      return true
+    }
+    return false
   }
 
   return {
@@ -111,23 +132,34 @@ export function createEchoSuppressor(line: string): EchoSuppressor {
       const out: number[] = []
       for (let i = 0; i < chunk.length; i++) {
         const byte = chunk[i] ?? 0
-        if (byte === expected[held.length]) {
+        if (byte === expected[matched] && escState === 0 && !wrapSpace) {
           held.push(byte)
-          if (held.length === expected.length) {
+          matched++
+          if (matched === expected.length) {
             active = false
             held = []
             return concat(out, chunk.subarray(i + 1))
           }
           continue
         }
+        if (matched > 0 && isWrapNoise(byte)) {
+          held.push(byte)
+          continue
+        }
+        // Mismatch: replay what was held, then see if this byte starts the echo.
+        escState = 0
+        wrapSpace = false
+        // Keep the longest tail that still starts the echo (`a___north` for `__north`).
         const candidate = [...held, byte]
-        const k = keepFrom(candidate)
+        let k = 0
+        while (k < candidate.length && !candidate.slice(k).every((b, n) => b === expected[n])) k++
         for (let n = 0; n < k; n++) out.push(candidate[n] ?? 0)
-        held = candidate.slice(k)
         seen += k
+        held = candidate.slice(k)
+        matched = held.length
         if (seen > ECHO_SEARCH_LIMIT) {
           active = false
-          const rest = [...held]
+          const rest = held
           held = []
           return concat([...out, ...rest], chunk.subarray(i + 1))
         }

@@ -232,8 +232,6 @@ html.light {
 /* Prompt line in the terminal: where each command starts (lib/terminal/prompt-marks.ts). */
 .north-prompt-line {
   pointer-events: none;
-  background: color-mix(in srgb, var(--color-accent) 13%, transparent);
-  box-shadow:
-    inset 0 1px 0 color-mix(in srgb, var(--color-accent) 45%, transparent),
-    inset 3px 0 0 var(--color-accent);
+  background: color-mix(in srgb, var(--color-accent) 7%, transparent);
+  box-shadow: inset 2px 0 0 color-mix(in srgb, var(--color-accent) 70%, transparent);
 }
