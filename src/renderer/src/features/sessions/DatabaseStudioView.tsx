@@ -815,8 +815,8 @@ export function DatabaseStudioView({
         <Button
           type="button"
           variant="ghost"
-          size="sm"
-          className="h-7 gap-1 px-2 text-xs"
+          size="xs"
+          className="gap-1"
           disabled={loadingTree}
           onClick={() => void refreshTree()}
         >
@@ -1251,8 +1251,8 @@ function TxActionButton({
     <Button
       type="button"
       variant="outline"
-      size="sm"
-      className="h-7 gap-1 px-2 text-xs"
+      size="xs"
+      className="gap-1"
       disabled={disabled}
       onClick={onClick}
       aria-label={label}

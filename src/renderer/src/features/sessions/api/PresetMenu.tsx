@@ -47,12 +47,7 @@ export function PresetMenu({ presets, kind, onApply, onSave }: PresetMenuProps):
     <div className="flex items-center gap-1 pb-1">
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            className="h-6 gap-1 px-2 text-xs text-muted"
-          >
+          <Button type="button" variant="ghost" size="xs" className="gap-1 text-muted">
             {t('api.studio.applyPreset')}
             <ChevronDown className="size-3" />
           </Button>
@@ -72,8 +67,8 @@ export function PresetMenu({ presets, kind, onApply, onSave }: PresetMenuProps):
       <Button
         type="button"
         variant="ghost"
-        size="sm"
-        className="h-6 gap-1 px-2 text-xs text-muted"
+        size="xs"
+        className="gap-1 text-muted"
         onClick={() => setDialogOpen(true)}
       >
         <Save className="size-3" />

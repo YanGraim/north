@@ -81,22 +81,10 @@ function Column({
               }}
               className="h-6 text-xs"
             />
-            <Button
-              type="button"
-              size="icon"
-              variant="ghost"
-              className="size-6"
-              onClick={saveRename}
-            >
+            <Button type="button" size="icon-xs" variant="ghost" onClick={saveRename}>
               <Check className="size-3" />
             </Button>
-            <Button
-              type="button"
-              size="icon"
-              variant="ghost"
-              className="size-6"
-              onClick={() => setRenaming(false)}
-            >
+            <Button type="button" size="icon-xs" variant="ghost" onClick={() => setRenaming(false)}>
               <X className="size-3" />
             </Button>
           </div>
@@ -124,9 +112,9 @@ function Column({
             {column ? (
               <Button
                 type="button"
-                size="icon"
+                size="icon-xs"
                 variant="ghost"
-                className="size-6 shrink-0 opacity-0 transition-opacity group-hover:opacity-100"
+                className="shrink-0 opacity-0 transition-opacity group-hover:opacity-100"
                 onClick={() => setConfirmDelete(true)}
               >
                 <Trash2 className="size-3" />
@@ -180,7 +168,7 @@ function AddColumnButton(): React.JSX.Element {
       <Button
         type="button"
         variant="outline"
-        className="h-9 min-w-[150px] shrink-0 self-start"
+        className="min-w-[150px] shrink-0 self-start"
         onClick={() => setAdding(true)}
       >
         <Plus className="size-4" />

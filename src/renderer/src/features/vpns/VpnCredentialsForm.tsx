@@ -92,7 +92,7 @@ export function VpnCredentialsForm({
           </div>
         )
       })}
-      <div className="flex justify-end pt-1">
+      <div className="flex justify-end border-t border-border pt-4">
         <Button type="submit" disabled={saving} data-testid="vpn-credentials-save">
           {submitLabel ?? t('vpn.actions.saveSecrets')}
         </Button>

@@ -91,8 +91,8 @@ export function ApiStudioTabBar({
       <Button
         type="button"
         variant="ghost"
-        size="icon"
-        className="size-8 shrink-0 rounded-none"
+        size="icon-sm"
+        className="shrink-0 rounded-none"
         aria-label={t('api.studio.newRequest')}
         onClick={onNew}
       >
@@ -103,8 +103,8 @@ export function ApiStudioTabBar({
           <Button
             type="button"
             variant="outline"
-            size="sm"
-            className="h-6 gap-1 px-2 text-xs"
+            size="xs"
+            className="gap-1"
             data-testid="api-cancel"
             onClick={onCancel}
           >
@@ -114,8 +114,8 @@ export function ApiStudioTabBar({
         ) : (
           <Button
             type="button"
-            size="sm"
-            className="h-6 gap-1 px-2 text-xs"
+            size="xs"
+            className="gap-1"
             data-testid="api-send"
             disabled={!canSend}
             title={`${t('api.studio.send')} (${shortcutDisplayLabel('sendRequest')})`}

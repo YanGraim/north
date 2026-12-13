@@ -3,7 +3,7 @@ import type * as React from 'react'
 import { cn } from '@/lib/utils'
 
 const buttonVariants = cva(
-  'inline-flex h-9 shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0',
+  'inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0',
   {
     variants: {
       variant: {
@@ -14,10 +14,15 @@ const buttonVariants = cva(
         destructive: 'bg-red-600/90 text-white hover:bg-red-600'
       },
       size: {
-        default: 'px-4',
+        /** Page and dialog actions. */
+        default: 'h-9 px-4 text-[13px]',
+        /** Toolbars, cards, section actions. */
         sm: 'h-8 px-3 text-xs',
-        lg: 'h-10 px-6',
-        icon: 'size-9 px-0'
+        /** Dense rows: tables, lists, tab bars. */
+        xs: 'h-7 px-2.5 text-xs [&_svg]:size-3.5',
+        icon: 'size-9 px-0',
+        'icon-sm': 'size-8 px-0',
+        'icon-xs': 'size-7 px-0 [&_svg]:size-3.5'
       }
     },
     defaultVariants: {

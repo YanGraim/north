@@ -190,9 +190,9 @@ export function ColorPicker({ value, onChange, disabled }: ColorPickerProps): Re
           <Button
             type="button"
             variant="outline"
-            size="sm"
+            size="default"
             disabled={disabled}
-            className="h-9 min-w-0 flex-1 justify-start gap-3 overflow-hidden px-3"
+            className="min-w-0 flex-1 justify-start gap-3 overflow-hidden"
             aria-label={t('colorPicker.choose')}
           >
             <span
@@ -281,8 +281,8 @@ export function ColorPicker({ value, onChange, disabled }: ColorPickerProps): Re
             <Button
               type="button"
               variant="ghost"
-              size="sm"
-              className="h-7 w-full text-xs text-muted"
+              size="xs"
+              className="w-full text-muted"
               onClick={() => closeWith(null, false)}
             >
               {t('colorPicker.clear')}

@@ -709,8 +709,7 @@ export function AccessFormDialog(): React.JSX.Element | null {
                             <Button
                               type="button"
                               variant="secondary"
-                              size="sm"
-                              className="h-7"
+                              size="xs"
                               disabled={!vaultAvailable}
                               onClick={() => setPasswordMode('replace')}
                             >
@@ -719,8 +718,8 @@ export function AccessFormDialog(): React.JSX.Element | null {
                             <Button
                               type="button"
                               variant="ghost"
-                              size="sm"
-                              className="h-7 text-red-400"
+                              size="xs"
+                              className="text-red-400"
                               onClick={() => {
                                 setRemovingSecret(true)
                                 setPasswordMode('set')

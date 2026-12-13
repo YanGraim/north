@@ -94,10 +94,52 @@ Atalhos (registro em `lib/shortcuts.ts`):
 
 A interface usa `appFontFamily` (padrão Inter) e o terminal usa `monoFontFamily` (padrão IBM Plex Mono), ambos na store `north-ui`. `useCodeFontEffect` publica a interface em `--font-sans` e `--font-display`, e a mono em `--font-mono` e `--code-font-family`. O tamanho (`monoFontSize`) escala a raiz e o terminal. Os arquivos vêm de pacotes locais, sem CDN. Inter, Roboto, Open Sans, Outfit e Montserrat entram em 400, 500 e 600. Ubuntu entra em 400, 500 e 700, porque o pacote não publica 600. JetBrains Mono e Fira Code, quando usadas na interface, também têm 600. Segoe UI e SF Pro não são embutidas. IBM Plex Sans saiu do bundle. No seletor mono, Ubuntu Mono, Hack e Space Mono entram só no peso 400; as demais empacotadas, em 400 e 500. A Hack vem de `hack-font`, porque `@fontsource/hack` não está no registro. Cascadia Mono vale com ligaduras desligadas e Cascadia Code com ligadas. O interruptor (`monoLigatures`, padrão desligado) aplica `--code-ligatures` em `.font-mono`, `.xterm` e `.cm-editor`, e `@xterm/addon-ligatures` no terminal e no quadro de log. A grade de resultados SQL não segue esse seletor.
 
+## Padrões de interação (obrigatórios)
+
+> Regra do produto: **o que muda num lugar muda no sistema inteiro.** Ajuste visual vai no primitivo de `components/ui` ou num componente compartilhado, nunca só na tela onde o problema apareceu.
+
+### Botões — escala única
+
+Sempre `Button` de `components/ui/button.tsx`, escolhendo o `size`; **não** sobrescrever altura, padding ou fonte por `className`.
+
+| `size` | Medida | Onde usar |
+| --- | --- | --- |
+| `default` | 36 px, `px-4`, 13 px | Ações de página e de modal (Salvar, Conectar, Criar) |
+| `sm` | 32 px, `px-3`, 12 px | Barras de ferramentas, cartões, ações de seção |
+| `xs` | 28 px, `px-2.5`, 12 px | Linhas densas: tabelas, listas, barras de abas |
+| `icon` / `icon-sm` / `icon-xs` | 36 / 32 / 28 px quadrados | Botões só com ícone (sempre com `aria-label`) |
+
+- Ação principal: `variant="default"` (azul), uma por área. Secundária: `outline`. Terciária: `ghost`. Destrutiva: `destructive`.
+- Num par de botões (cabeçalho, rodapé de modal) os dois usam o mesmo `size`.
+- Ações de um formulário ficam no **rodapé à direita**.
+
+### Hover, cursor e foco
+
+- Todo elemento clicável mostra **cursor de mão** (regra global em `assets/index.css`: `button`, `a[href]`, `select`, `role=button|menuitem|option|tab|switch`). Desabilitado mostra `not-allowed`.
+- Todo elemento clicável tem **hover visível**: fundo `surface-elevated` (ou `border` sobre fundos já elevados) ou texto `muted → foreground`.
+- Itens de menu (dropdown, contexto, select) destacam com `surface-elevated` — nunca a mesma cor do fundo do menu.
+- Foco por teclado: `focus-visible:ring-2 ring-ring`.
+
+### Formulários e telas de configuração — `FormCard`
+
+`components/FormCard.tsx` é o bloco padrão de qualquer tela de edição: título, descrição curta, campos e rodapé com as ações à direita. Tom `danger` para exclusão (zona de perigo no fim da tela).
+
+- Largura do conteúdo: `max-w-3xl`, com `px-8 py-6`.
+- Campos curtos dividem a linha (gateway + porta, nome + cliente); campos longos ocupam a largura toda.
+- Títulos de seção em caixa normal (`text-sm font-semibold`), não em CAIXA ALTA.
+
+### Modais
+
+Um só visual, definido em `components/ui/dialog.tsx` e `alert-dialog.tsx`: cantos `rounded-xl`, `p-6`, título 16 px semibold, descrição 14 px, fundo escurecido com leve desfoque, ações no rodapé à direita.
+
+### Interruptores (`Switch`)
+
+Trilha sempre visível (`border-strong` desligado, `accent` ligado). Ligado = azul com bolinha branca.
+
 ## Componentes base
 
-Primitivos em `components/ui` (shadcn/new-york): `button`, `scroll-area`, `tooltip`, `separator`, `badge`, `skeleton`, `collapsible`, `resizable`, `command` (cmdk).  
-`EmptyState` reutilizável para vazio/erro; `Skeleton` para carregamento.  
+Primitivos em `components/ui` (shadcn/new-york): `button` (escala acima), `dialog`, `switch`, `dropdown-menu`, `scroll-area`, `tooltip`, `separator`, `badge`, `skeleton`, `collapsible`, `resizable`, `command` (cmdk).  
+`FormCard` para formulários de configuração. `EmptyState` reutilizável para vazio/erro; `Skeleton` para carregamento.  
 Command Palette em `features/command-palette` (busca fuzzy via fuse.js + índice `search:index`).
 
 ## Referências visuais

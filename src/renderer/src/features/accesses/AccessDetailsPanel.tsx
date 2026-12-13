@@ -241,8 +241,7 @@ export function AccessDetailsPanel(): React.JSX.Element {
               <Button
                 type="button"
                 variant="ghost"
-                size="icon"
-                className="size-7"
+                size="icon-xs"
                 aria-label={access.isFavorite ? 'Remover dos favoritos' : 'Adicionar aos favoritos'}
                 disabled={toggleFavorite.isPending}
                 onClick={() => toggleFavorite.mutate(access.id)}
@@ -255,13 +254,7 @@ export function AccessDetailsPanel(): React.JSX.Element {
               </Button>
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    className="size-7"
-                    aria-label="Mais ações"
-                  >
+                  <Button type="button" variant="ghost" size="icon-xs" aria-label="Mais ações">
                     <MoreHorizontal className="size-3.5" />
                   </Button>
                 </DropdownMenuTrigger>
@@ -292,8 +285,7 @@ export function AccessDetailsPanel(): React.JSX.Element {
               <Button
                 type="button"
                 variant="ghost"
-                size="icon"
-                className="size-7"
+                size="icon-xs"
                 aria-label="Fechar detalhes"
                 title="Fechar"
                 onClick={() => setAccessId(null)}
@@ -315,7 +307,7 @@ export function AccessDetailsPanel(): React.JSX.Element {
                 type="button"
                 variant="default"
                 size="sm"
-                className="h-[34px] min-w-0 flex-1 rounded-[9px]"
+                className="min-w-0 flex-1 rounded-[9px]"
                 disabled={connecting || (access.type === 'database' && !supportsSqlStudio(access))}
                 title={
                   access.type === 'api' || supportsSqlStudio(access)
@@ -332,7 +324,7 @@ export function AccessDetailsPanel(): React.JSX.Element {
               type="button"
               variant="secondary"
               size="sm"
-              className="h-[34px] min-w-0 flex-1 rounded-[9px]"
+              className="min-w-0 flex-1 rounded-[9px]"
               onClick={() => openDialog({ type: 'access', mode: 'edit', id: access.id })}
             >
               Editar
@@ -420,8 +412,7 @@ export function AccessDetailsPanel(): React.JSX.Element {
                             <Button
                               type="button"
                               variant="ghost"
-                              size="icon"
-                              className="size-7"
+                              size="icon-xs"
                               aria-label={shownSecret ? 'Ocultar senha' : 'Revelar senha'}
                               disabled={revealSecret.isPending}
                               onClick={() => void handleReveal()}
@@ -435,8 +426,7 @@ export function AccessDetailsPanel(): React.JSX.Element {
                             <Button
                               type="button"
                               variant="ghost"
-                              size="icon"
-                              className="size-7"
+                              size="icon-xs"
                               aria-label="Copiar senha"
                               disabled={revealSecret.isPending}
                               onClick={() => void handleCopyPassword()}

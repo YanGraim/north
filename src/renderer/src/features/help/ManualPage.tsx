@@ -48,8 +48,8 @@ export function ManualPage(): React.JSX.Element {
         <Button
           type="button"
           variant="ghost"
-          size="sm"
-          className="h-7 gap-1.5 px-2 text-xs text-muted"
+          size="xs"
+          className="gap-1.5 text-muted"
           onClick={() => navigate('/settings')}
         >
           <ArrowLeft className="size-3.5" />
@@ -109,7 +109,7 @@ export function ManualPage(): React.JSX.Element {
                 type="button"
                 variant="outline"
                 size="sm"
-                className="h-8 gap-1.5"
+                className="gap-1.5"
                 onClick={() => goTo(prev.id)}
               >
                 <ChevronLeft className="size-3.5" />
@@ -123,7 +123,7 @@ export function ManualPage(): React.JSX.Element {
                 type="button"
                 variant="outline"
                 size="sm"
-                className="h-8 gap-1.5"
+                className="gap-1.5"
                 onClick={() => goTo(next.id)}
               >
                 <span className="max-w-40 truncate">{t(next.titleKey)}</span>
@@ -134,7 +134,7 @@ export function ManualPage(): React.JSX.Element {
                 type="button"
                 variant="outline"
                 size="sm"
-                className="h-8 gap-1.5"
+                className="gap-1.5"
                 onClick={() => navigate('/settings')}
               >
                 {t('help.done')}

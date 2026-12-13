@@ -199,8 +199,7 @@ export function ConnectionDetailsPanel(): React.JSX.Element {
                 <Button
                   type="button"
                   variant="ghost"
-                  size="icon"
-                  className="size-7"
+                  size="icon-xs"
                   aria-label={
                     connection.isFavorite ? 'Remover dos favoritos' : 'Adicionar aos favoritos'
                   }
@@ -217,13 +216,7 @@ export function ConnectionDetailsPanel(): React.JSX.Element {
                 </Button>
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon"
-                      className="size-7"
-                      aria-label="Mais ações"
-                    >
+                    <Button type="button" variant="ghost" size="icon-xs" aria-label="Mais ações">
                       <MoreHorizontal className="size-3.5" />
                     </Button>
                   </DropdownMenuTrigger>
@@ -267,8 +260,7 @@ export function ConnectionDetailsPanel(): React.JSX.Element {
                 <Button
                   type="button"
                   variant="ghost"
-                  size="icon"
-                  className="size-7"
+                  size="icon-xs"
                   aria-label="Fechar detalhes"
                   title="Fechar"
                   onClick={() => setConnectionId(null)}
@@ -293,7 +285,7 @@ export function ConnectionDetailsPanel(): React.JSX.Element {
                   type="button"
                   variant="default"
                   size="sm"
-                  className="h-[34px] min-w-0 flex-1 rounded-[9px] rounded-r-none"
+                  className="min-w-0 flex-1 rounded-[9px] rounded-r-none"
                   disabled={connecting || !sessionKindForProtocol(connection.protocol)}
                   onClick={() => void handleConnect()}
                   data-testid="connect-button"
@@ -306,7 +298,7 @@ export function ConnectionDetailsPanel(): React.JSX.Element {
                       type="button"
                       variant="default"
                       size="sm"
-                      className="h-8 rounded-l-none border-l border-l-background/20 px-2"
+                      className="rounded-l-none border-l border-l-background/20"
                       disabled={connection.protocol !== 'ssh'}
                       aria-label="Workflows da conexão"
                       data-testid="connect-split-chevron"
@@ -341,7 +333,7 @@ export function ConnectionDetailsPanel(): React.JSX.Element {
                   type="button"
                   variant="secondary"
                   size="sm"
-                  className="h-[34px] min-w-0 flex-1 rounded-[9px]"
+                  className="min-w-0 flex-1 rounded-[9px]"
                   onClick={() =>
                     openDialog({ type: 'connection', mode: 'edit', id: connection.id })
                   }
@@ -381,8 +373,8 @@ export function ConnectionDetailsPanel(): React.JSX.Element {
                             <Button
                               type="button"
                               variant="secondary"
-                              size="sm"
-                              className="h-7 shrink-0"
+                              size="xs"
+                              className="shrink-0"
                               onClick={() => {
                                 void window.north.logFollows
                                   .start({ connectionId: connection.id, logFileId: file.id })

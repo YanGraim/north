@@ -790,7 +790,8 @@
       "credentials": "Credenciales",
       "saved": "Guardada",
       "missing": "No guardada",
-      "save": "Guardar"
+      "save": "Guardar",
+      "deleteHint": "La VPN desaparece de North. Las sesiones que dependían de ella dejan de conectarla solas."
     },
     "logs": {
       "empty": "Sin logs en esta sesión de North.",
@@ -912,7 +913,8 @@
       "replaceOvpn": "Reemplazar archivo .ovpn",
       "ovpnReplaced": "Archivo .ovpn reemplazado",
       "dnsDomains": "Dominios internos (DNS)",
-      "dnsDomainsHint": "Los nombres de estos dominios usan el DNS de la VPN; el resto sigue con tu DNS. Separa por comas. Vacío: solo acceso por IP. (macOS)"
+      "dnsDomainsHint": "Los nombres de estos dominios usan el DNS de la VPN; el resto sigue con tu DNS. Separa por comas. Vacío: solo acceso por IP. (macOS)",
+      "connectionHint": "Adónde va el túnel y con qué usuario."
     },
     "helper": {
       "installed": "Las VPN se conectan sin pedir la contraseña de administrador.",

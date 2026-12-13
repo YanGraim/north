@@ -119,11 +119,8 @@ export function RequestEditor({
             key={id}
             type="button"
             variant="ghost"
-            size="sm"
-            className={cn(
-              'h-6 px-2 text-xs',
-              tab === id ? 'bg-surface-elevated text-foreground' : 'text-muted'
-            )}
+            size="xs"
+            className={cn('', tab === id ? 'bg-surface-elevated text-foreground' : 'text-muted')}
             onClick={() => setTab(id)}
           >
             {label}
@@ -264,8 +261,8 @@ function BodyEditor({
           <Button
             type="button"
             variant="ghost"
-            size="sm"
-            className="h-7 gap-1.5 px-2 text-xs text-muted hover:text-foreground"
+            size="xs"
+            className="gap-1.5 text-muted hover:text-foreground"
             onClick={formatJsonBody}
           >
             <WandSparkles className="size-3.5" />
@@ -301,8 +298,8 @@ function BodyEditor({
           <Button
             type="button"
             variant="outline"
-            size="sm"
-            className="h-7 gap-1.5 px-2 text-xs"
+            size="xs"
+            className="gap-1.5"
             onClick={async () => {
               const [src] = await window.north.api.pickFiles({ multiple: false })
               if (src) onChange({ body: { type: 'binary', src } })

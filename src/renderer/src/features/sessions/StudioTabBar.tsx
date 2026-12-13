@@ -96,8 +96,8 @@ export function StudioTabBar({
       <Button
         type="button"
         variant="ghost"
-        size="icon"
-        className="size-8 shrink-0 rounded-none"
+        size="icon-sm"
+        className="shrink-0 rounded-none"
         aria-label={t('database.studio.newQuery')}
         data-testid="studio-new-query"
         onClick={onNewQuery}
@@ -109,8 +109,8 @@ export function StudioTabBar({
           <Button
             type="button"
             variant="ghost"
-            size="sm"
-            className="h-6 gap-1 px-2 text-xs"
+            size="xs"
+            className="gap-1"
             data-testid="studio-format"
             disabled={!canFormat}
             title={`${t('database.studio.format')} (${shortcutDisplayLabel('formatSql')})`}
@@ -125,8 +125,8 @@ export function StudioTabBar({
           <Button
             type="button"
             variant="outline"
-            size="sm"
-            className="h-6 gap-1 px-2 text-xs"
+            size="xs"
+            className="gap-1"
             data-testid="studio-cancel"
             onClick={onCancel}
           >
@@ -136,8 +136,8 @@ export function StudioTabBar({
         ) : (
           <Button
             type="button"
-            size="sm"
-            className="h-6 gap-1 px-2 text-xs"
+            size="xs"
+            className="gap-1"
             data-testid="studio-run"
             disabled={!canRun}
             onClick={onRun}

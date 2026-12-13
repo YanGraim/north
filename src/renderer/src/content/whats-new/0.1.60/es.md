@@ -11,4 +11,6 @@
 
 - **VPN en un clic:** cada VPN de la lista muestra su estado y tiene Conectar/Desconectar en su propia fila
 
+- **Interfaz estandarizada:** botones con tamaños fijos, resaltado al pasar el ratón en todos los menús y elementos clicables, y las pantallas de configuración (como la de VPN) en tarjetas ordenadas
+
 Consulta el capítulo [Resumen](overview) en el manual.

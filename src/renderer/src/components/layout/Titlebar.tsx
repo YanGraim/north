@@ -35,8 +35,8 @@ export function Titlebar(): React.JSX.Element {
           <Button
             type="button"
             variant="ghost"
-            size="icon"
-            className="size-7 no-drag"
+            size="icon-xs"
+            className="no-drag"
             onClick={() => (onWorkspace ? toggleSidebar() : setSessionPanelOpen(!sessionPanelOpen))}
             aria-label="Alternar painel de clientes"
           >

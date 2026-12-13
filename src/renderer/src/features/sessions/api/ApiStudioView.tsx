@@ -608,9 +608,8 @@ export function ApiStudioView({
                     </div>
                     <Button
                       type="button"
-                      size="icon"
+                      size="icon-xs"
                       variant="ghost"
-                      className="size-7"
                       aria-label={t('api.transfer.importExport')}
                       onClick={() => setTransferOpen(true)}
                     >
@@ -620,9 +619,8 @@ export function ApiStudioView({
                       <DropdownMenuTrigger asChild>
                         <Button
                           type="button"
-                          size="icon"
+                          size="icon-xs"
                           variant="ghost"
-                          className="size-7"
                           aria-label={t('api.studio.add')}
                         >
                           <Plus className="size-3.5" />

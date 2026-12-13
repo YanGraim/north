@@ -11,4 +11,6 @@
 
 - **One-click VPN:** each VPN in the list shows its state and has Connect/Disconnect on its own row
 
+- **Consistent interface:** buttons in fixed sizes, a hover highlight on every menu and clickable item, and settings screens (like the VPN one) in tidy cards
+
 See the [Overview](overview) chapter in the manual.

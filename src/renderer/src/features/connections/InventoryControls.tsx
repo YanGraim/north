@@ -110,7 +110,7 @@ export function AddMenu({
         <Button
           type="button"
           variant="outline"
-          className="h-9 gap-1.5 rounded-[10px] border-border-strong bg-surface-elevated px-3.5 text-[13px]"
+          className="gap-1.5 rounded-[10px] border-border-strong bg-surface-elevated"
           title={`${t('inventory.addItem')} (${shortcutDisplayLabel('newConnection')})`}
           data-testid="inventory-add"
         >

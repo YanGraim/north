@@ -1,4 +1,5 @@
 import { ConfirmDeleteDialog } from '@renderer/components/ConfirmDeleteDialog'
+import { FormCard } from '@renderer/components/FormCard'
 import { Button } from '@renderer/components/ui/button'
 import { Input } from '@renderer/components/ui/input'
 import { Label } from '@renderer/components/ui/label'
@@ -47,11 +48,14 @@ export function VpnDetails({ profile }: { profile: VpnProfile }): React.JSX.Elem
 
   return (
     <div className="flex h-full min-h-0 flex-col" data-testid="vpn-details">
-      <div className="border-b border-border px-4 pt-3">
+      <div className="border-b border-border px-8 pt-6">
         <div className="flex items-center justify-between gap-3">
           <div className="min-w-0">
-            <h2 className="truncate text-base font-medium text-foreground">{profile.name}</h2>
-            <p className="text-xs text-muted">{t(`vpn.kind.${profile.kind}`)}</p>
+            <div className="flex items-center gap-3">
+              <h2 className="truncate text-xl font-semibold text-foreground">{profile.name}</h2>
+              <VpnStatusLabel state={state} />
+            </div>
+            <p className="mt-1 text-xs text-muted">{t(`vpn.kind.${profile.kind}`)}</p>
           </div>
           <div className="flex items-center gap-2">
             <Button variant="outline" onClick={() => setTab('config')} data-testid="vpn-edit">
@@ -60,7 +64,7 @@ export function VpnDetails({ profile }: { profile: VpnProfile }): React.JSX.Elem
             <ConnectButton profile={profile} state={state} />
           </div>
         </div>
-        <div role="tablist" className="mt-3 flex gap-1" aria-label={profile.name}>
+        <div role="tablist" className="mt-5 flex gap-6" aria-label={profile.name}>
           {TABS.map((id) => (
             <button
               key={id}
@@ -70,9 +74,9 @@ export function VpnDetails({ profile }: { profile: VpnProfile }): React.JSX.Elem
               data-testid={`vpn-tab-${id}`}
               onClick={() => setTab(id)}
               className={cn(
-                '-mb-px border-b-2 px-3 py-2 text-xs transition-colors',
+                '-mb-px border-b-2 pb-3 text-[13px] transition-colors',
                 tab === id
-                  ? 'border-accent text-foreground'
+                  ? 'border-accent font-semibold text-foreground'
                   : 'border-transparent text-muted hover:text-foreground'
               )}
             >
@@ -82,7 +86,7 @@ export function VpnDetails({ profile }: { profile: VpnProfile }): React.JSX.Elem
         </div>
       </div>
       <ScrollArea className="min-h-0 flex-1">
-        <div className="p-4" role="tabpanel">
+        <div className="max-w-3xl px-8 py-6" role="tabpanel">
           {tab === 'overview' ? <Overview profile={profile} state={state} /> : null}
           {tab === 'config' ? <Config profile={profile} /> : null}
           {tab === 'logs' ? <Logs profile={profile} /> : null}
@@ -295,77 +299,86 @@ function Config({ profile }: { profile: VpnProfile }): React.JSX.Element {
   }
 
   return (
-    <div className="max-w-lg space-y-8">
-      <section className="space-y-3">
-        <h3 className="text-xs font-medium uppercase tracking-wider text-muted">
-          {t('vpn.edit.connection')}
-        </h3>
+    <div className="space-y-5">
+      <FormCard title={t('vpn.edit.connection')} description={t('vpn.edit.connectionHint')}>
         {/* keyed by updatedAt so the draft resets to the saved config after each save */}
         <VpnConnectionEditor key={profile.updatedAt} profile={profile} />
-      </section>
+      </FormCard>
 
-      <form className="space-y-3" onSubmit={save}>
-        <h3 className="text-xs font-medium uppercase tracking-wider text-muted">
-          {t('vpn.edit.general')}
-        </h3>
-        <div className="space-y-1.5">
-          <Label htmlFor="vpn-cfg-name">{t('vpn.config.name')}</Label>
-          <Input id="vpn-cfg-name" value={name} onChange={(e) => setName(e.target.value)} />
-        </div>
-        <div className="space-y-1.5">
-          <Label htmlFor="vpn-cfg-client">{t('vpn.config.client')}</Label>
-          <Select value={clientId} onValueChange={setClientId}>
-            <SelectTrigger id="vpn-cfg-client">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value={NO_CLIENT}>{t('vpn.noClient')}</SelectItem>
-              {clients.map((c) => (
-                <SelectItem key={c.id} value={c.id}>
-                  {c.name}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-        <div className="flex items-center justify-between gap-3">
-          <Label htmlFor="vpn-cfg-auto">{t('vpn.config.autoDisconnect')}</Label>
-          <Switch id="vpn-cfg-auto" checked={autoDisconnect} onCheckedChange={setAutoDisconnect} />
-        </div>
-        {autoDisconnect ? (
-          <div className="space-y-1.5">
-            <Label htmlFor="vpn-cfg-idle">{t('vpn.config.idleTimeout')}</Label>
-            <Input
-              id="vpn-cfg-idle"
-              type="number"
-              min={1}
-              className="w-28"
-              value={idleMinutes}
-              onChange={(e) => setIdleMinutes(e.target.value)}
+      <form onSubmit={save}>
+        <FormCard
+          title={t('vpn.edit.general')}
+          footer={
+            <Button type="submit" disabled={update.isPending}>
+              {t('vpn.config.save')}
+            </Button>
+          }
+        >
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="space-y-1.5">
+              <Label htmlFor="vpn-cfg-name">{t('vpn.config.name')}</Label>
+              <Input id="vpn-cfg-name" value={name} onChange={(e) => setName(e.target.value)} />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="vpn-cfg-client">{t('vpn.config.client')}</Label>
+              <Select value={clientId} onValueChange={setClientId}>
+                <SelectTrigger id="vpn-cfg-client">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value={NO_CLIENT}>{t('vpn.noClient')}</SelectItem>
+                  {clients.map((c) => (
+                    <SelectItem key={c.id} value={c.id}>
+                      {c.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+          <div className="flex items-center gap-4 rounded-lg border border-border bg-background px-4 py-3">
+            <div className="min-w-0 flex-1">
+              <Label htmlFor="vpn-cfg-auto">{t('vpn.config.autoDisconnect')}</Label>
+            </div>
+            {autoDisconnect ? (
+              <Input
+                id="vpn-cfg-idle"
+                type="number"
+                min={1}
+                aria-label={t('vpn.config.idleTimeout')}
+                title={t('vpn.config.idleTimeout')}
+                className="w-20"
+                value={idleMinutes}
+                onChange={(e) => setIdleMinutes(e.target.value)}
+              />
+            ) : null}
+            <Switch
+              id="vpn-cfg-auto"
+              checked={autoDisconnect}
+              onCheckedChange={setAutoDisconnect}
             />
           </div>
-        ) : null}
-        <div className="space-y-1.5">
-          <Label htmlFor="vpn-cfg-notes">{t('vpn.config.notes')}</Label>
-          <Textarea id="vpn-cfg-notes" value={notes} onChange={(e) => setNotes(e.target.value)} />
-        </div>
-        <div className="flex justify-end">
-          <Button type="submit" disabled={update.isPending}>
-            {t('vpn.config.save')}
-          </Button>
-        </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="vpn-cfg-notes">{t('vpn.config.notes')}</Label>
+            <Textarea id="vpn-cfg-notes" value={notes} onChange={(e) => setNotes(e.target.value)} />
+          </div>
+        </FormCard>
       </form>
 
-      <section className="space-y-3">
-        <h3 className="text-xs font-medium uppercase tracking-wider text-muted">
-          {t('vpn.config.credentials')}
-        </h3>
+      <FormCard title={t('vpn.config.credentials')}>
         <VpnCredentialsForm key={profile.updatedAt} profile={profile} />
-      </section>
+      </FormCard>
 
-      <Button variant="destructive" onClick={() => setConfirm(true)} data-testid="vpn-delete">
-        {t('vpn.actions.delete')}
-      </Button>
+      <FormCard
+        tone="danger"
+        title={t('vpn.actions.delete')}
+        description={t('vpn.config.deleteHint')}
+        footer={
+          <Button variant="destructive" onClick={() => setConfirm(true)} data-testid="vpn-delete">
+            {t('vpn.actions.delete')}
+          </Button>
+        }
+      />
       <ConfirmDeleteDialog
         open={confirm}
         onOpenChange={setConfirm}

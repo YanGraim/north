@@ -169,7 +169,7 @@ export function WorkspaceSwitcher(): React.JSX.Element {
                 onSelect={() => select(workspace.id)}
                 className={cn(
                   'gap-2.5 rounded-[9px] px-2.5 py-2',
-                  workspace.id === current?.id && 'bg-surface-elevated',
+                  workspace.id === current?.id && 'bg-surface-elevated/60',
                   workspace.kind === 'organization' && 'pr-9'
                 )}
               >
@@ -197,7 +197,7 @@ export function WorkspaceSwitcher(): React.JSX.Element {
                   aria-label={t('workspaces.leaveNamed', { name: workspace.name })}
                   title={t('workspaces.leaveNamed', { name: workspace.name })}
                   onSelect={() => setLeaving(workspace)}
-                  className="absolute top-1/2 right-1.5 size-6 -translate-y-1/2 justify-center p-0 text-faint"
+                  className="absolute top-1/2 right-1.5 size-7 -translate-y-1/2 justify-center rounded-md p-0 text-faint hover:text-red-400 focus:bg-border data-[highlighted]:bg-border data-[highlighted]:text-red-400"
                 >
                   <LogOut className="size-3.5" aria-hidden />
                 </DropdownMenuItem>

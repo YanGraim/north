@@ -254,9 +254,9 @@ function VpnRow({
         </span>
       </button>
       <Button
-        size="sm"
+        size="xs"
         variant={on ? 'outline' : 'secondary'}
-        className="h-7 shrink-0 px-2.5 text-xs"
+        className="shrink-0"
         disabled={busy}
         data-testid="vpn-row-toggle"
         onClick={() => (on ? disconnect.mutate(profile.id) : void connect(profile.id))}

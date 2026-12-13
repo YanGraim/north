@@ -335,7 +335,7 @@ export function ClientPage(): React.JSX.Element {
             <Button
               type="button"
               variant="outline"
-              className="h-9 rounded-[10px] border-border bg-transparent px-3.5 text-[13px]"
+              className="rounded-[10px] border-border bg-transparent"
               onClick={() => openDialog({ type: 'client', mode: 'edit', id: clientId })}
             >
               {t('common.edit')}

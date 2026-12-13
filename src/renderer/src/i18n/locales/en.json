@@ -790,7 +790,8 @@
       "credentials": "Credentials",
       "saved": "Saved",
       "missing": "Not saved",
-      "save": "Save"
+      "save": "Save",
+      "deleteHint": "The VPN leaves North. Sessions that relied on it stop connecting it on their own."
     },
     "logs": {
       "empty": "No logs in this North session.",
@@ -912,7 +913,8 @@
       "replaceOvpn": "Replace .ovpn file",
       "ovpnReplaced": ".ovpn file replaced",
       "dnsDomains": "Internal domains (DNS)",
-      "dnsDomainsHint": "Names in these domains use the VPN's DNS; everything else keeps your DNS. Comma-separated. Empty: IP access only. (macOS)"
+      "dnsDomainsHint": "Names in these domains use the VPN's DNS; everything else keeps your DNS. Comma-separated. Empty: IP access only. (macOS)",
+      "connectionHint": "Where the tunnel goes and which user it signs in with."
     },
     "helper": {
       "installed": "VPNs connect without asking for the administrator password.",

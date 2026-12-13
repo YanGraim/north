@@ -621,12 +621,9 @@ export function WorkflowHubDialog({
                     >
                       <Button
                         type="button"
-                        size="icon"
+                        size="icon-xs"
                         variant="ghost"
-                        className={cn(
-                          'size-7',
-                          viewMode === 'classic' && 'bg-surface text-foreground'
-                        )}
+                        className={cn('', viewMode === 'classic' && 'bg-surface text-foreground')}
                         data-testid="workflow-hub-mode-classic"
                         aria-label="Modo clássico"
                         aria-pressed={viewMode === 'classic'}
@@ -636,12 +633,9 @@ export function WorkflowHubDialog({
                       </Button>
                       <Button
                         type="button"
-                        size="icon"
+                        size="icon-xs"
                         variant="ghost"
-                        className={cn(
-                          'size-7',
-                          viewMode === 'flow' && 'bg-surface text-foreground'
-                        )}
+                        className={cn('', viewMode === 'flow' && 'bg-surface text-foreground')}
                         data-testid="workflow-hub-mode-flow"
                         aria-label="Modo fluxo"
                         aria-pressed={viewMode === 'flow'}
@@ -804,9 +798,8 @@ export function WorkflowHubDialog({
                             <div className="flex items-center gap-0.5">
                               <Button
                                 type="button"
-                                size="icon"
+                                size="icon-xs"
                                 variant="ghost"
-                                className="size-7"
                                 data-testid="workflow-hub-move-up"
                                 disabled={steps.findIndex((s) => s.id === activeStep.id) <= 0}
                                 aria-label="Mover etapa para cima"
@@ -816,9 +809,8 @@ export function WorkflowHubDialog({
                               </Button>
                               <Button
                                 type="button"
-                                size="icon"
+                                size="icon-xs"
                                 variant="ghost"
-                                className="size-7"
                                 data-testid="workflow-hub-move-down"
                                 disabled={
                                   steps.findIndex((s) => s.id === activeStep.id) >= steps.length - 1
@@ -830,9 +822,9 @@ export function WorkflowHubDialog({
                               </Button>
                               <Button
                                 type="button"
-                                size="icon"
+                                size="icon-xs"
                                 variant="ghost"
-                                className="size-7 text-red-400 hover:text-red-300"
+                                className="text-red-400 hover:text-red-300"
                                 data-testid="workflow-hub-remove-step"
                                 disabled={steps.length <= 1}
                                 aria-label="Remover etapa"
@@ -999,8 +991,7 @@ export function WorkflowHubDialog({
                   <Button
                     type="button"
                     variant="ghost"
-                    size="icon"
-                    className="size-7"
+                    size="icon-xs"
                     aria-label="Excluir variável"
                     onClick={() => void deleteVariable.mutateAsync({ id: variable.id, groupId })}
                   >

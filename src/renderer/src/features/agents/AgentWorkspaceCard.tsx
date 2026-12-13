@@ -84,18 +84,18 @@ export function AgentWorkspaceCard({
       <div className="mt-1 flex items-center gap-1.5 opacity-0 transition-opacity group-hover:opacity-100">
         <Button
           type="button"
-          size="sm"
+          size="xs"
           variant="outline"
-          className="h-7 flex-1 text-xs"
+          className="flex-1"
           onClick={() => void openAgentWorkspaceSession(workspace)}
         >
           {t('agents.openSession')}
         </Button>
         <Button
           type="button"
-          size="icon"
+          size="icon-xs"
           variant="ghost"
-          className="size-7 text-destructive"
+          className="text-destructive"
           title={t('agents.delete')}
           onClick={() => setConfirmDelete(true)}
         >

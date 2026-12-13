@@ -62,8 +62,7 @@ export function ConnectionSecretsSection({
                     <Button
                       type="button"
                       variant="ghost"
-                      size="icon"
-                      className="size-6"
+                      size="icon-xs"
                       aria-label={`Remover ${field.label}`}
                       data-testid={`connection-secret-delete-${field.kind}`}
                       onClick={() =>
