@@ -1577,6 +1577,12 @@ function installDatabaseMock(workflowsApi: ReturnType<typeof createWorkflowsApi>
 
   const api = {
     getVersion: async () => '0.0.0-e2e',
+    getLaunchAtLogin: async () => false,
+    setLaunchAtLogin: async (enabled: boolean) => enabled,
+    getCloseToTray: async () => ({ enabled: false, locked: false }),
+    setCloseToTray: async (enabled: boolean) => ({ enabled, locked: false }),
+    getVpnNotifications: async () => true,
+    setVpnNotifications: async (enabled: boolean) => enabled,
     getIdentity: async () => ({ osUsername: 'e2e-user' }),
     workspaces: workspacesMock,
     clients: {

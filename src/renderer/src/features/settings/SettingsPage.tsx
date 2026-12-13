@@ -285,7 +285,7 @@ export function SettingsPage(): React.JSX.Element {
             title={t('settings.profile.title')}
             description={t('settings.profile.description')}
           >
-            <div className="space-y-4">
+            <div className="grid gap-4 md:grid-cols-2">
               <div className="space-y-1.5">
                 <Label htmlFor="profile-display-name">{t('settings.profile.displayName')}</Label>
                 <Input
@@ -307,7 +307,7 @@ export function SettingsPage(): React.JSX.Element {
                   autoComplete="email"
                 />
               </div>
-              <p className="text-xs text-muted">{t('settings.profile.localNote')}</p>
+              <p className="text-xs text-muted md:col-span-2">{t('settings.profile.localNote')}</p>
             </div>
           </SettingsSection>
 
