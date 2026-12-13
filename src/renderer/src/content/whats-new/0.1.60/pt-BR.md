@@ -1,5 +1,6 @@
 ## Nova interface
 
+- **Telas mais organizadas:** detalhes de conexão e de acesso, VPN, Início, Histórico e Configurações usam a largura toda, com cartões alinhados; status de ok e falha com a mesma cor em todo o app; menu da VPN no topo mostra quantas estão conectadas e o endereço de cada uma
 - **Painel de clientes:** workspace no topo, busca em tudo, **Atalhos** com **⌘1** a **⌘9**, **Em uso agora** com os clientes que têm sessão aberta e a VPN conectada no rodapé
 - **Página do cliente:** abas por ambiente, **Continuar** com os últimos itens, tabela separada em servidores, bancos, APIs e acessos, e ao lado o que precisa de atenção, as notas e a atividade
 - **Detalhes em página cheia:** servidor e acesso abrem no lugar da lista; **Esc** volta

@@ -488,10 +488,10 @@ export function ClientPage(): React.JSX.Element {
 
           <aside
             aria-label={t('clientPage.status')}
-            className="flex max-w-[300px] min-w-0 flex-[1_1_260px] flex-col gap-6"
+            className="flex max-w-[300px] min-w-0 flex-[1_1_260px] flex-col gap-4"
           >
             {attention.length > 0 ? (
-              <section>
+              <section className="rounded-xl border border-border bg-surface p-4">
                 <h2 className="mb-2.5 text-[13px] font-semibold text-muted">
                   {t('clientPage.attention')}
                 </h2>
@@ -521,7 +521,7 @@ export function ClientPage(): React.JSX.Element {
                 </div>
               </section>
             ) : null}
-            <section>
+            <section className="rounded-xl border border-border bg-surface p-4">
               <h2 className="mb-2 flex items-center text-[13px] font-semibold text-muted">
                 <span className="flex-1">{t('clientPage.notes')}</span>
                 {canEdit ? (
@@ -541,7 +541,7 @@ export function ClientPage(): React.JSX.Element {
               </p>
             </section>
             {activity.length > 0 ? (
-              <section>
+              <section className="rounded-xl border border-border bg-surface p-4">
                 <h2 className="mb-1.5 text-[13px] font-semibold text-muted">
                   {t('clientPage.activityTitle')}
                 </h2>

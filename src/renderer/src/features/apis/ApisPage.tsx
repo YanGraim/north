@@ -33,7 +33,7 @@ export function ApisPage(): React.JSX.Element {
           </>
         }
       />
-      <div className="min-h-0 flex-1 overflow-y-auto px-6 py-4">
+      <div className="min-h-0 flex-1 overflow-y-auto px-8 py-6">
         <div>
           <ApisTree
             collapsed={false}

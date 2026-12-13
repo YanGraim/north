@@ -1,5 +1,6 @@
 ## New interface
 
+- **Tidier screens:** connection and access details, VPN, Home, History and Settings use the full width with aligned cards; ok and failure look the same everywhere; the VPN menu in the title bar shows how many are connected and each address
 - **Clients panel:** workspace at the top, search everything, **Shortcuts** with **⌘1** to **⌘9**, **In use now** with the clients that have open sessions, and the connected VPN at the bottom
 - **Client page:** environment tabs, **Continue** with the latest items, a table split into servers, databases, APIs and access, and on the side what needs attention, notes and activity
 - **Full-page details:** servers and access open in place of the list; **Esc** goes back

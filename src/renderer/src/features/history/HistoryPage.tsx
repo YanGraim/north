@@ -1,6 +1,6 @@
 import { EmptyState } from '@renderer/components/EmptyState'
 import { PageHeader } from '@renderer/components/PageHeader'
-import { Badge } from '@renderer/components/ui/badge'
+import { StatusPill } from '@renderer/components/StatusPill'
 import { ScrollArea } from '@renderer/components/ui/scroll-area'
 import { Skeleton } from '@renderer/components/ui/skeleton'
 import { useAccesses } from '@renderer/hooks/use-accesses'
@@ -85,9 +85,9 @@ export function HistoryPage(): React.JSX.Element {
                           {entry.durationMs != null ? ` · ${formatDuration(entry.durationMs)}` : ''}
                         </p>
                       </div>
-                      <Badge variant={entry.success ? 'default' : 'outline'}>
+                      <StatusPill tone={entry.success ? 'success' : 'error'}>
                         {entry.success ? 'ok' : 'falha'}
-                      </Badge>
+                      </StatusPill>
                     </Link>
                   </li>
                 ))}

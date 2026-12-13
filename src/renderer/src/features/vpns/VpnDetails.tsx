@@ -1,5 +1,6 @@
 import { ConfirmDeleteDialog } from '@renderer/components/ConfirmDeleteDialog'
 import { FormCard } from '@renderer/components/FormCard'
+import { StatusPill, type StatusTone } from '@renderer/components/StatusPill'
 import { Button } from '@renderer/components/ui/button'
 import { Input } from '@renderer/components/ui/input'
 import { Label } from '@renderer/components/ui/label'
@@ -448,12 +449,12 @@ function History({ profile }: { profile: VpnProfile }): React.JSX.Element {
   if (entries.length === 0) return <p className="text-xs text-muted">{t('vpn.history.empty')}</p>
   const ok = entries.filter((e) => e.result === 'connected').length
   const lastFail = entries.find((e) => e.result === 'error')
-  const tone = (result: string): string =>
+  const tone = (result: string): StatusTone =>
     result === 'connected'
-      ? 'bg-emerald-500/10 text-emerald-400'
+      ? 'success'
       : result === 'cancelled' || result === 'pending'
-        ? 'bg-surface-elevated text-muted'
-        : 'bg-red-500/10 text-red-400'
+        ? 'neutral'
+        : 'error'
   return (
     <div className="space-y-5">
       <div className="grid gap-4 sm:grid-cols-3">
@@ -497,9 +498,7 @@ function History({ profile }: { profile: VpnProfile }): React.JSX.Element {
               </span>
               <span className="text-muted">{t(`vpn.history.${e.trigger}`)}</span>
               <span>
-                <span className={cn('rounded-md px-2 py-0.5 text-xs font-medium', tone(e.result))}>
-                  {t(`vpn.history.result.${e.result}`)}
-                </span>
+                <StatusPill tone={tone(e.result)}>{t(`vpn.history.result.${e.result}`)}</StatusPill>
               </span>
               <span className="truncate text-foreground">
                 {e.errorCode ? t(`vpn.errors.${e.errorCode}`) : '—'}

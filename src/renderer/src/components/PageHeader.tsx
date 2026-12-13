@@ -7,7 +7,7 @@ type PageHeaderProps = {
 /** Top of a full page (VPN, History, Agents, Settings): one title, one line of context, actions. */
 export function PageHeader({ title, subtitle, actions }: PageHeaderProps): React.JSX.Element {
   return (
-    <header className="flex shrink-0 flex-wrap items-end gap-3 border-b border-border px-6 pt-5 pb-4">
+    <header className="flex shrink-0 flex-wrap items-end gap-3 border-b border-border px-8 pt-6 pb-4">
       <div className="min-w-0 flex-1">
         <h1 className="truncate text-[20px] font-semibold tracking-tight text-foreground">
           {title}
