@@ -282,6 +282,7 @@ export function ClientPage(): React.JSX.Element {
     }))
   ]
     .sort((a, b) => Date.parse(b.at) - Date.parse(a.at))
+    .filter((entry, index, all) => all.findIndex((other) => other.text === entry.text) === index)
     .slice(0, 5)
   const when = (iso: string): string => {
     const date = new Date(iso)
@@ -403,27 +404,29 @@ export function ClientPage(): React.JSX.Element {
           </div>
         </div>
 
-        {recent.length > 0 && !query ? (
-          <section
-            aria-label={t('clientPage.continue')}
-            className="grid grid-cols-1 gap-3 md:grid-cols-2 min-[1100px]:grid-cols-3"
-          >
-            {recent.map((item, index) => (
-              <ContinueCard
-                key={itemId(item)}
-                item={item}
-                primary={index === 0}
-                color={(() => {
-                  const env = environments.find((e) => e.id === envOf(item))
-                  return env ? environmentStatusColor(env.name, env.color) : undefined
-                })()}
-              />
-            ))}
-          </section>
-        ) : null}
-
         <div className="flex flex-wrap items-start gap-7">
           <div className="min-w-0 flex-[999_1_520px]">
+            {recent.length > 0 && !query ? (
+              <section
+                aria-label={t('clientPage.continue')}
+                className="mb-4 grid gap-3"
+                style={{
+                  gridTemplateColumns: `repeat(auto-fill, minmax(${recent.length === 1 ? '100%' : '240px'}, 1fr))`
+                }}
+              >
+                {recent.map((item, index) => (
+                  <ContinueCard
+                    key={itemId(item)}
+                    item={item}
+                    primary={index === 0}
+                    color={(() => {
+                      const env = environments.find((e) => e.id === envOf(item))
+                      return env ? environmentStatusColor(env.name, env.color) : undefined
+                    })()}
+                  />
+                ))}
+              </section>
+            ) : null}
             <InventoryTable
               title={t('clientPage.itemsIn', {
                 count: shown.length,
