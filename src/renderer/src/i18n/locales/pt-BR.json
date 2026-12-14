@@ -1506,7 +1506,14 @@
       "allClients": "Todos os clientes",
       "today": "hoje",
       "thisWeek": "esta semana"
-    }
+    },
+    "summary": "{{clients}} e {{connections}} no seu workspace.",
+    "continue": "Continuar de onde parou",
+    "new": "Novo",
+    "clientsCount_one": "{{count}} cliente",
+    "clientsCount_other": "{{count}} clientes",
+    "connectionsCount_one": "{{count}} conexão",
+    "connectionsCount_other": "{{count}} conexões"
   },
   "server": {
     "connection": "Conexão",
