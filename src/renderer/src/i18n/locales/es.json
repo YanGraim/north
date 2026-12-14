@@ -250,9 +250,18 @@
     "status": {
       "merged": "Fusionado",
       "running": "En curso",
-      "idle": "Detenido"
+      "idle": "Detenido",
+      "waiting": "Esperándote"
     },
-    "files": "{{count}} archivos cambiados"
+    "files": "{{count}} archivos cambiados",
+    "askedYou": "El agente preguntó",
+    "openTerminal": "Abrir terminal",
+    "showChanges": "Ver cambios",
+    "diff": {
+      "title": "Cambios en {{branch}} (contra {{base}})",
+      "empty": "Aún no hay cambios.",
+      "truncated": "Cambios muy grandes: se muestra solo el inicio."
+    }
   },
   "whatsNew": {
     "title": "Novedades de la v{{version}}",

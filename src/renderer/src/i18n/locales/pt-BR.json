@@ -250,9 +250,18 @@
     "status": {
       "merged": "Mesclado",
       "running": "Rodando",
-      "idle": "Parado"
+      "idle": "Parado",
+      "waiting": "Esperando você"
     },
-    "files": "{{count}} arquivos alterados"
+    "files": "{{count}} arquivos alterados",
+    "askedYou": "O agente perguntou",
+    "openTerminal": "Abrir terminal",
+    "showChanges": "Ver mudanças",
+    "diff": {
+      "title": "Mudanças em {{branch}} (contra {{base}})",
+      "empty": "Nenhuma mudança ainda.",
+      "truncated": "Mudanças muito grandes: mostrando só o começo."
+    }
   },
   "whatsNew": {
     "title": "Novidades da v{{version}}",

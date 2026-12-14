@@ -71,3 +71,10 @@ export const AgentWorkspaceStatsSchema = z.object({
   merged: z.boolean()
 })
 export type AgentWorkspaceStats = z.infer<typeof AgentWorkspaceStatsSchema>
+
+export const AgentWorkspaceDiffSchema = z.object({
+  base: z.string().nullable(),
+  patch: z.string(),
+  truncated: z.boolean()
+})
+export type AgentWorkspaceDiff = z.infer<typeof AgentWorkspaceDiffSchema>

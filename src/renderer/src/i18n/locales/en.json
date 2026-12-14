@@ -250,9 +250,18 @@
     "status": {
       "merged": "Merged",
       "running": "Running",
-      "idle": "Idle"
+      "idle": "Idle",
+      "waiting": "Waiting for you"
     },
-    "files": "{{count}} files changed"
+    "files": "{{count}} files changed",
+    "askedYou": "The agent asked",
+    "openTerminal": "Open terminal",
+    "showChanges": "View changes",
+    "diff": {
+      "title": "Changes on {{branch}} (against {{base}})",
+      "empty": "No changes yet.",
+      "truncated": "Very large changes: showing only the start."
+    }
   },
   "whatsNew": {
     "title": "What's new in v{{version}}",

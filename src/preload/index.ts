@@ -517,7 +517,8 @@ const api: NorthApi = {
     pickRepo: () => ipcRenderer.invoke(IpcChannels.AGENT_WORKSPACES_PICK_REPO),
     checkBranch: (repoPath, branch) =>
       ipcRenderer.invoke(IpcChannels.AGENT_WORKSPACES_CHECK_BRANCH, repoPath, branch),
-    stats: (id) => ipcRenderer.invoke(IpcChannels.AGENT_WORKSPACES_STATS, id)
+    stats: (id) => ipcRenderer.invoke(IpcChannels.AGENT_WORKSPACES_STATS, id),
+    diff: (id) => ipcRenderer.invoke(IpcChannels.AGENT_WORKSPACES_DIFF, id)
   },
   agentBoardColumns: {
     list: () => ipcRenderer.invoke(IpcChannels.AGENT_BOARD_COLUMNS_LIST),

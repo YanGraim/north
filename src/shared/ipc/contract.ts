@@ -65,6 +65,7 @@ import type {
   AgentBoardColumn,
   AgentWorkspace,
   AgentWorkspaceBranchStatus,
+  AgentWorkspaceDiff,
   AgentWorkspaceStats,
   ApiCollection,
   ApiCollectionExportResult,
@@ -855,6 +856,10 @@ export interface IpcInvokeMap {
     args: [id: string]
     result: AgentWorkspaceStats | null
   }
+  [IpcChannels.AGENT_WORKSPACES_DIFF]: {
+    args: [id: string]
+    result: AgentWorkspaceDiff | null
+  }
 
   [IpcChannels.AGENT_BOARD_COLUMNS_LIST]: {
     args: []
@@ -1273,6 +1278,8 @@ export interface NorthApi {
     checkBranch: (repoPath: string, branch: string) => Promise<AgentWorkspaceBranchStatus>
     /** Lines and files the task changed, and whether it already reached the base branch. Null if the worktree is gone. */
     stats: (id: string) => Promise<AgentWorkspaceStats | null>
+    /** Patch the task made against its base branch. Null if the worktree is gone. */
+    diff: (id: string) => Promise<AgentWorkspaceDiff | null>
   }
   agentBoardColumns: {
     list: () => Promise<AgentBoardColumn[]>

@@ -25,6 +25,8 @@ export {
   type AgentWorkspace,
   type AgentWorkspaceBranchStatus,
   AgentWorkspaceBranchStatusSchema,
+  type AgentWorkspaceDiff,
+  AgentWorkspaceDiffSchema,
   AgentWorkspaceSchema,
   type AgentWorkspaceStats,
   AgentWorkspaceStatsSchema,

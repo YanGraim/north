@@ -36,6 +36,7 @@ import {
 import { applyTerminalLigatures } from '@renderer/lib/terminal/ligatures'
 import { terminalRightClickSelectsWord } from '@renderer/lib/terminal/middle-button'
 import { attachPromptMarks } from '@renderer/lib/terminal/prompt-marks'
+import { recordTerminalOutput } from '@renderer/lib/terminal/terminal-activity'
 import { toastError, toastSuccess, toastWarning } from '@renderer/lib/toast'
 import { cn } from '@renderer/lib/utils'
 import { getXtermTheme } from '@renderer/lib/xterm-theme'
@@ -397,6 +398,7 @@ export function TerminalView({
         const bytes = coerceBytes(message.data)
         if (bytes) {
           setAwaitingOutput(false)
+          recordTerminalOutput(sessionId, bytes)
           writeFollowing(term, bytes)
         }
         return
