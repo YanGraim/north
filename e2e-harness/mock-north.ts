@@ -1310,6 +1310,24 @@ export function installMockNorth(opts?: {
       setForAccess: async () => [],
       listForAccess: async () => []
     },
+    tunnels: {
+      list: async () => [],
+      start: async (spec: {
+        connectionId: string
+        localPort: number
+        remoteHost: string
+        remotePort: number
+      }) => ({
+        ...spec,
+        id: 't1',
+        status: 'open' as const,
+        connections: 0,
+        errorCode: null,
+        startedAt: new Date().toISOString()
+      }),
+      stop: async () => undefined,
+      onChanged: () => () => undefined
+    },
     connectionMonitors: {
       readMetrics: async () => ({
         measuredAt: new Date().toISOString(),
@@ -1737,6 +1755,24 @@ function installDatabaseMock(workflowsApi: ReturnType<typeof createWorkflowsApi>
       listForConnection: async () => [],
       setForAccess: async () => [],
       listForAccess: async () => []
+    },
+    tunnels: {
+      list: async () => [],
+      start: async (spec: {
+        connectionId: string
+        localPort: number
+        remoteHost: string
+        remotePort: number
+      }) => ({
+        ...spec,
+        id: 't1',
+        status: 'open' as const,
+        connections: 0,
+        errorCode: null,
+        startedAt: new Date().toISOString()
+      }),
+      stop: async () => undefined,
+      onChanged: () => () => undefined
     },
     connectionMonitors: {
       readMetrics: async () => ({

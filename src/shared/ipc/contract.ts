@@ -127,6 +127,8 @@ import type {
   StartWorkflowRunInput,
   StatsOverview,
   Tag,
+  TunnelSpec,
+  TunnelState,
   UpdateAccessInput,
   UpdateAgentBoardColumnInput,
   UpdateAgentWorkspaceInput,
@@ -907,6 +909,9 @@ export interface IpcInvokeMap {
     args: [connectionId: string, enabled: boolean]
     result: ConnectionMonitor
   }
+  [IpcChannels.TUNNELS_LIST]: { args: []; result: TunnelState[] }
+  [IpcChannels.TUNNELS_START]: { args: [spec: TunnelSpec]; result: TunnelState }
+  [IpcChannels.TUNNELS_STOP]: { args: [id: string]; result: void }
   [IpcChannels.CONNECTION_METRICS_READ]: {
     args: [connectionId: string]
     result: ServerMetrics
@@ -1315,6 +1320,13 @@ export interface NorthApi {
      * its file path, same as iTerm2/Terminal.app do.
      */
     pasteImage: (bytes: Uint8Array, mimeType: string) => Promise<string>
+  }
+  /** Local SSH port forwards (ADR 0023), listening only on 127.0.0.1. */
+  tunnels: {
+    list: () => Promise<TunnelState[]>
+    start: (spec: TunnelSpec) => Promise<TunnelState>
+    stop: (id: string) => Promise<void>
+    onChanged: (listener: () => void) => () => void
   }
   connectionMonitors: {
     /** Every connection with monitoring configured — enabled or not. */

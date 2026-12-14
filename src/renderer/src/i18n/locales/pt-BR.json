@@ -1545,7 +1545,8 @@
       "accesses": "Acessos",
       "workflows": "Workflows",
       "notes": "Notas",
-      "history": "Histórico"
+      "history": "Histórico",
+      "tunnels": "Túneis"
     },
     "operation": "Operação",
     "links": "Links úteis",
@@ -1605,6 +1606,32 @@
       "sudo": {
         "label": "Senha sudo",
         "hint": "Para passos que rodam com sudo"
+      }
+    },
+    "tunnels": {
+      "title": "Túneis",
+      "description": "Acesse no seu computador uma porta que só o servidor alcança (como um banco em 127.0.0.1 do servidor), igual a ssh -L.",
+      "empty": "Nenhum túnel salvo para este servidor.",
+      "new": "Novo túnel",
+      "name": "Nome (opcional)",
+      "localPort": "Porta local",
+      "remoteHost": "Host visto pelo servidor",
+      "remotePort": "Porta remota",
+      "add": "Adicionar",
+      "start": "Abrir",
+      "stop": "Fechar",
+      "starting": "Abrindo…",
+      "stopped": "Fechado",
+      "open_one": "Aberto · {{count}} conexão",
+      "open_other": "Aberto · {{count}} conexões",
+      "copy": "Copiar endereço local",
+      "loopbackHint": "O túnel escuta só em 127.0.0.1: outros computadores da rede não o alcançam. Fecha sozinho ao sair do North.",
+      "errors": {
+        "PORT_IN_USE": "Essa porta local já está em uso. Escolha outra.",
+        "NOT_SSH": "Túneis só funcionam em conexões SSH.",
+        "CONNECTION_NOT_FOUND": "Conexão não encontrada.",
+        "LISTEN_FAILED": "Não foi possível abrir a porta local.",
+        "SSH_FAILED": "Não foi possível conectar ao servidor para abrir o túnel."
       }
     }
   },

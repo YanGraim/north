@@ -1545,7 +1545,8 @@
       "accesses": "Accesses",
       "workflows": "Workflows",
       "notes": "Notes",
-      "history": "History"
+      "history": "History",
+      "tunnels": "Tunnels"
     },
     "operation": "Operation",
     "links": "Useful links",
@@ -1605,6 +1606,32 @@
       "sudo": {
         "label": "Sudo password",
         "hint": "For steps that run with sudo"
+      }
+    },
+    "tunnels": {
+      "title": "Tunnels",
+      "description": "Reach on your computer a port only the server can reach (like a database on the server's 127.0.0.1), same as ssh -L.",
+      "empty": "No saved tunnels for this server.",
+      "new": "New tunnel",
+      "name": "Name (optional)",
+      "localPort": "Local port",
+      "remoteHost": "Host as seen by the server",
+      "remotePort": "Remote port",
+      "add": "Add",
+      "start": "Open",
+      "stop": "Close",
+      "starting": "Opening…",
+      "stopped": "Closed",
+      "open_one": "Open · {{count}} connection",
+      "open_other": "Open · {{count}} connections",
+      "copy": "Copy local address",
+      "loopbackHint": "The tunnel listens on 127.0.0.1 only: other computers on the network can't reach it. It closes when North quits.",
+      "errors": {
+        "PORT_IN_USE": "That local port is already in use. Pick another one.",
+        "NOT_SSH": "Tunnels only work on SSH connections.",
+        "CONNECTION_NOT_FOUND": "Connection not found.",
+        "LISTEN_FAILED": "Couldn't open the local port.",
+        "SSH_FAILED": "Couldn't connect to the server to open the tunnel."
       }
     }
   },

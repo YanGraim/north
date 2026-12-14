@@ -87,3 +87,9 @@ O editor externo ([REC-014](./recursos/rec-014-editar-arquivo-remoto/especificac
 - Blobs do vault no `userData`, cifrados por `safeStorage`
 - A lista de editores externos fica em `external-editors.json` no `userData`, sem segredo e fora do export
 - Backup/export (Parte 10) deve permitir excluir segredos ou exportar só metadados
+
+## Túneis SSH locais (ADR 0023)
+
+- Túneis escutam só em `127.0.0.1`; o endereço não é configurável.
+- Só encaminhamento local (`-L`); sem `-R` nem SOCKS.
+- Mesma credencial do cofre, mesma verificação de chave do host e mesma VPN das sessões; tudo fecha ao sair do North.

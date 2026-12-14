@@ -9,6 +9,7 @@ import { closeDatabase } from './database'
 import { registerIpcHandlers } from './ipc/handlers'
 import { disposeLogFollows } from './ipc/log-follows'
 import { disposeProtocolManager } from './ipc/sessions'
+import { stopAllTunnels } from './ipc/tunnels'
 import { disposeVpn, hasActiveVpnTunnels, hasVpnProfiles } from './ipc/vpn'
 import { closeAllLogFollowWindows } from './log-follow-windows'
 import { setMainWindowFocuser } from './main-window'
@@ -181,9 +182,11 @@ app.on('before-quit', (event) => {
     void disposeVpn().finally(() => app.quit())
     return
   }
-  void Promise.all([disposeProtocolManager(), disposeLogFollows()]).finally(() => {
-    closeDatabase()
-  })
+  void Promise.all([disposeProtocolManager(), disposeLogFollows(), stopAllTunnels()]).finally(
+    () => {
+      closeDatabase()
+    }
+  )
 })
 
 app.on('will-quit', () => {

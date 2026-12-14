@@ -539,6 +539,16 @@ const api: NorthApi = {
     pasteImage: (bytes, mimeType) =>
       ipcRenderer.invoke(IpcChannels.TERMINAL_PASTE_IMAGE, bytes, mimeType)
   },
+  tunnels: {
+    list: () => ipcRenderer.invoke(IpcChannels.TUNNELS_LIST),
+    start: (spec) => ipcRenderer.invoke(IpcChannels.TUNNELS_START, spec),
+    stop: (id) => ipcRenderer.invoke(IpcChannels.TUNNELS_STOP, id),
+    onChanged: (listener) => {
+      const handler = (): void => listener()
+      ipcRenderer.on(IpcChannels.TUNNELS_CHANGED, handler)
+      return () => ipcRenderer.removeListener(IpcChannels.TUNNELS_CHANGED, handler)
+    }
+  },
   connectionMonitors: {
     list: () => ipcRenderer.invoke(IpcChannels.CONNECTION_MONITORS_LIST),
     setEnabled: (connectionId, enabled) =>
