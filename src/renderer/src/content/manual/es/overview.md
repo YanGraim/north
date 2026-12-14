@@ -32,6 +32,8 @@ El botón arriba del panel de clientes muestra en qué workspace estás; haz cli
 
 ## Historial y Ajustes
 
-El **Historial** muestra todo lo que pasó, agrupado por día: hora, cliente y ambiente, elemento, qué pasó y el resultado. Arriba, elige **Hoy**, **7 días**, **30 días** o **Todo**. Haz clic en una fila para abrir el elemento.
+El **Historial** muestra todo lo que pasó, agrupado por día: sesiones, workflows, alertas del monitoreo y conexiones de VPN. Arriba, elige **Hoy**, **7 días**, **30 días** o **Todo**, y filtra por tipo. Haz clic en una fila para ver los detalles al lado (en un workflow, los commits aplicados) y **Abrir** el elemento. **Exportar** descarga la lista filtrada en CSV.
 
-En **Ajustes**, el menú de la izquierda lleva directo a cada sección (Perfil, Apariencia, Terminal, Actualizaciones…).
+En **Ajustes**, el menú de la izquierda lleva directo a cada sección (Perfil, Apariencia, Terminal, Actualizaciones…). En **Apariencia** eliges el color de acento, la densidad (**Compacta** muestra más filas), la franja roja en sesiones de producción y si el panel de clientes queda oculto durante las sesiones.
+
+En **Agentes**, cada tarea muestra si está **En curso**, **Detenida** o ya **Fusionada**, y cuántas líneas cambiaron (+/−).

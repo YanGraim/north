@@ -598,7 +598,29 @@ function createApiClientStub() {
     send: notImplemented,
     cancel: async () => undefined,
     historyList: async () => [],
-    collectionList: async () => [],
+    collectionList: async () =>
+      new URLSearchParams(location.search).get('scenario') === 'app'
+        ? [
+            {
+              id: 'c1000000-0000-4000-8000-0000000000a1',
+              clientId: null,
+              name: 'WMS',
+              description: 'Pedidos e estoque',
+              sortOrder: 0,
+              createdAt: new Date().toISOString(),
+              updatedAt: new Date().toISOString()
+            },
+            {
+              id: 'c1000000-0000-4000-8000-0000000000a2',
+              clientId: 'b1000000-0000-4000-8000-000000000001',
+              name: 'Logsync',
+              description: null,
+              sortOrder: 1,
+              createdAt: new Date().toISOString(),
+              updatedAt: new Date().toISOString()
+            }
+          ]
+        : [],
     collectionCreate: notImplemented,
     collectionUpdate: notImplemented,
     collectionDelete: async () => undefined,
@@ -1444,6 +1466,7 @@ export function installMockNorth(opts?: {
     },
     workflows: workflowsApi,
     api: apiClientApi,
+    vpn: createVpnMock(),
     logFollows: logFollowsMock()
   }
 

@@ -32,6 +32,8 @@ The button at the top of the clients panel shows which workspace you're in; clic
 
 ## History and Settings
 
-**History** shows everything that happened, grouped by day: time, client and environment, item, what happened and the result. At the top, pick **Today**, **7 days**, **30 days** or **All**. Click a row to open the item.
+**History** shows everything that happened, grouped by day: sessions, workflows, monitoring alerts and VPN connections. At the top, pick **Today**, **7 days**, **30 days** or **All**, and filter by type. Click a row to see the details on the side (for a workflow, the commits applied) and **Open** the item. **Export** downloads the filtered list as CSV.
 
-In **Settings**, the menu on the left jumps straight to each section (Profile, Appearance, Terminal, Updates…).
+In **Settings**, the menu on the left jumps straight to each section (Profile, Appearance, Terminal, Updates…). In **Appearance** you pick the accent color, the density (**Compact** shows more rows), the red band on production sessions and whether the clients panel stays hidden during sessions.
+
+In **Agents**, each task shows whether it is **Running**, **Idle** or already **Merged**, and how many lines changed (+/−).

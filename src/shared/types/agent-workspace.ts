@@ -61,3 +61,13 @@ export const AgentWorkspaceBranchStatusSchema = z.object({
   inUseAt: z.string().nullable()
 })
 export type AgentWorkspaceBranchStatus = z.infer<typeof AgentWorkspaceBranchStatusSchema>
+
+export const AgentWorkspaceStatsSchema = z.object({
+  added: z.number().int().nonnegative(),
+  removed: z.number().int().nonnegative(),
+  files: z.number().int().nonnegative(),
+  ahead: z.number().int().nonnegative(),
+  base: z.string().nullable(),
+  merged: z.boolean()
+})
+export type AgentWorkspaceStats = z.infer<typeof AgentWorkspaceStatsSchema>

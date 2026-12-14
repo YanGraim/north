@@ -152,3 +152,10 @@ Command Palette em `features/command-palette` (busca fuzzy via fuse.js + índice
 ## Referências visuais
 
 Ferramentas densas e calmas (TablePlus dark, Linear, Raycast) — não dashboards genéricos nem gradientes roxos.
+
+### Preferências de aparência (0.1.61)
+
+- **Cor de destaque:** `ui-store.accentColor` (6 opções em `ACCENT_COLORS`) sobrescreve `--color-accent` na raiz; o azul padrão mantém o valor do tema (o tema claro usa um azul mais escuro). Use sempre `accent`/`text-accent`, nunca a cor fixa.
+- **Densidade:** `compact` reduz o tamanho da fonte raiz em 8%; tudo em `rem` acompanha. `<html data-density>` fica disponível para ajustes pontuais.
+- **Faixa de produção:** `SessionIdentityBar` ganha fundo e borda vermelhos quando o ambiente é de produção e a preferência está ligada.
+- **Segmentados:** filtros de período/tipo usam o mesmo `fieldset` com botões `aria-pressed` (Histórico, Ajustes → Densidade).

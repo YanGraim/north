@@ -125,3 +125,87 @@ export async function removeWorktree(
     )
   }
 }
+
+export type WorktreeStats = {
+  added: number
+  removed: number
+  files: number
+  /** Commits on the task branch that the base branch doesn't have. */
+  ahead: number
+  /** Branch the task is compared to (origin's default, else main/master/develop). */
+  base: string | null
+  /** Task work already reached the base branch. */
+  merged: boolean
+}
+
+function parseShortstat(out: string): { added: number; removed: number; files: number } {
+  const num = (re: RegExp): number => Number(out.match(re)?.[1] ?? 0)
+  return {
+    files: num(/(\d+) files? changed/),
+    added: num(/(\d+) insertions?\(\+\)/),
+    removed: num(/(\d+) deletions?\(-\)/)
+  }
+}
+
+async function baseBranch(
+  cwd: string,
+  run: NonNullable<GitWorktreeDeps['execFile']>
+): Promise<string | null> {
+  try {
+    const { stdout } = await run(
+      'git',
+      ['symbolic-ref', '--quiet', '--short', 'refs/remotes/origin/HEAD'],
+      { cwd }
+    )
+    if (stdout.trim()) return stdout.trim()
+  } catch {
+    // no origin/HEAD: try the usual names
+  }
+  for (const name of ['main', 'master', 'develop']) {
+    try {
+      await run('git', ['rev-parse', '--verify', '--quiet', `refs/heads/${name}`], { cwd })
+      return name
+    } catch {
+      // next
+    }
+  }
+  return null
+}
+
+/**
+ * What a task changed in its worktree: lines and files against the base branch
+ * (committed and not yet committed), and whether that work already reached it.
+ * `createdAt` tells "merged" apart from "nothing done yet".
+ */
+export async function worktreeStats(
+  worktreePath: string,
+  createdAt: string,
+  deps: GitWorktreeDeps = {}
+): Promise<WorktreeStats> {
+  const run = deps.execFile ?? defaultExecFile
+  const cwd = worktreePath
+  const base = await baseBranch(cwd, run)
+  const target = base ?? 'HEAD'
+  const [{ stdout: diff }, ahead, headDate] = await Promise.all([
+    run('git', ['diff', '--shortstat', base ? `${base}...` : 'HEAD'], { cwd }).catch(() => ({
+      stdout: '',
+      stderr: ''
+    })),
+    base
+      ? run('git', ['rev-list', '--count', `${base}..HEAD`], { cwd })
+          .then((r) => Number(r.stdout.trim()) || 0)
+          .catch(() => 0)
+      : Promise.resolve(0),
+    run('git', ['log', '-1', '--format=%cI', 'HEAD'], { cwd })
+      .then((r) => r.stdout.trim())
+      .catch(() => '')
+  ])
+  const stats = parseShortstat(diff)
+  let merged = false
+  if (base && ahead === 0 && headDate && new Date(headDate) > new Date(createdAt)) {
+    merged = await run('git', ['merge-base', '--is-ancestor', 'HEAD', target], { cwd })
+      .then(() => true)
+      .catch(() => false)
+  }
+  return { ...stats, ahead, base, merged }
+}

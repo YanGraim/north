@@ -40,7 +40,15 @@
       "dark": "Escuro",
       "light": "Claro",
       "system": "Sistema",
-      "automatic": "Automático"
+      "automatic": "Automático",
+      "accent": "Cor de destaque",
+      "density": "Densidade",
+      "densities": {
+        "comfortable": "Confortável",
+        "compact": "Compacta"
+      },
+      "productionBand": "Faixa vermelha nas sessões de produção",
+      "hideClients": "Esconder clientes durante sessões (⌘B mostra)"
     },
     "language": {
       "title": "Idioma",
@@ -238,7 +246,13 @@
     "branchExistsConfirm": "Continuar",
     "branchInUseTitle": "Essa branch já está em uso",
     "branchInUseDescription": "A branch \"{{branch}}\" já está aberta em outra pasta de trabalho ({{path}}) — o git não permite abrir a mesma branch em dois lugares ao mesmo tempo. Escolha outra branch, ou libere essa lá primeiro.",
-    "branchInUseBack": "Voltar"
+    "branchInUseBack": "Voltar",
+    "status": {
+      "merged": "Mesclado",
+      "running": "Rodando",
+      "idle": "Parado"
+    },
+    "files": "{{count}} arquivos alterados"
   },
   "whatsNew": {
     "title": "Novidades da v{{version}}",
@@ -1183,10 +1197,51 @@
     "sessionOpened": "Sessão aberta",
     "failedToConnect": "Falha ao conectar",
     "ok": "ok",
-    "failed": "falha"
+    "failed": "falha",
+    "export": "Exportar",
+    "kind": "Tipo",
+    "kinds": {
+      "all": "Tudo",
+      "session": "Sessão",
+      "workflow": "Workflow",
+      "alert": "Alerta",
+      "vpn": "VPN"
+    },
+    "alertUp": "Voltou a responder",
+    "alertDown": "Parou de responder",
+    "workflowOk": "Atualizou {{branch}} em {{duration}}",
+    "workflowFailed": "Atualização de {{branch}} falhou",
+    "vpnConnected": "VPN conectada",
+    "vpnCancelled": "Conexão da VPN cancelada",
+    "vpnFailed": "VPN não conectou",
+    "detail": {
+      "title": "Detalhes",
+      "close": "Fechar detalhes",
+      "duration": "Duração",
+      "error": "Erro",
+      "latency": "Latência",
+      "branch": "Branch",
+      "commits": "Commits",
+      "files": "Arquivos alterados",
+      "by": "Por",
+      "trigger": "Origem",
+      "steps": "Commits aplicados",
+      "open": "Abrir"
+    },
+    "csv": {
+      "when": "Quando",
+      "kind": "Tipo",
+      "client": "Cliente",
+      "environment": "Ambiente",
+      "item": "Item",
+      "what": "O que houve",
+      "result": "Resultado"
+    }
   },
   "apisPage": {
-    "subtitle": "Coleções de requisições, gerais ou de um cliente."
+    "subtitle": "Coleções de requisições, gerais ou de um cliente.",
+    "empty": "Nenhuma coleção ainda",
+    "emptyHint": "Crie uma coleção para guardar requisições, geral ou de um cliente."
   },
   "clientsPanel": {
     "search": "Buscar em tudo",
@@ -1425,6 +1480,65 @@
       "allClients": "Todos os clientes",
       "today": "hoje",
       "thisWeek": "esta semana"
+    }
+  },
+  "server": {
+    "connection": "Conexão",
+    "edit": "Editar",
+    "user": "Usuário",
+    "auth": "Autenticação",
+    "vault": "cofre",
+    "port": "Porta",
+    "system": "Sistema",
+    "vpnAuto": "{{name}} (automática)",
+    "vpnRequired": "Obrigatória",
+    "vpnNone": "Não necessária",
+    "command": "Comando",
+    "copy": "Copiar",
+    "linked": "Ligado a este servidor",
+    "sameGroup": "mesmo grupo",
+    "sameClient": "mesmo cliente",
+    "vpnStartsAlone": "Sobe sozinha ao conectar",
+    "linkedEmpty": "Nenhum banco, acesso ou VPN deste cliente.",
+    "up": "no ar",
+    "down": "fora do ar",
+    "viaVpn": "via {{name}}",
+    "files": "Arquivos",
+    "connecting": "Conectando…",
+    "connectAs": "Conectar {{protocol}}",
+    "tabs": "Seções do servidor",
+    "tab": {
+      "overview": "Visão geral",
+      "accesses": "Acessos",
+      "workflows": "Workflows",
+      "notes": "Notas",
+      "history": "Histórico"
+    },
+    "operation": "Operação",
+    "links": "Links úteis",
+    "checklist": "Checklist",
+    "health": {
+      "title": "Saúde",
+      "monitor": "Monitorar",
+      "off": "Desligado. Ligue para checar se o servidor responde e ser avisado se ele cair.",
+      "latency": "latência",
+      "down": "fora",
+      "now": "agora",
+      "upFor": "sem cair",
+      "weekDowns": "quedas em 7 dias",
+      "lastError": "Última queda {{when}}: {{error}}"
+    },
+    "events": {
+      "title": "Últimos acontecimentos",
+      "all": "Ver tudo",
+      "sessionFor": "Sessão de {{duration}}",
+      "session": "Sessão aberta",
+      "failed": "Falha ao conectar {{error}}",
+      "up": "Voltou a responder",
+      "down": "Parou de responder",
+      "empty": "Nada registrado ainda.",
+      "okPill": "no ar",
+      "errorPill": "falha"
     }
   }
 }

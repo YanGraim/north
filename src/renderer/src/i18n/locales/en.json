@@ -40,7 +40,15 @@
       "dark": "Dark",
       "light": "Light",
       "system": "System",
-      "automatic": "Automatic"
+      "automatic": "Automatic",
+      "accent": "Accent color",
+      "density": "Density",
+      "densities": {
+        "comfortable": "Comfortable",
+        "compact": "Compact"
+      },
+      "productionBand": "Red band on production sessions",
+      "hideClients": "Hide clients during sessions (⌘B shows them)"
     },
     "language": {
       "title": "Language",
@@ -238,7 +246,13 @@
     "branchExistsConfirm": "Continue",
     "branchInUseTitle": "This branch is already in use",
     "branchInUseDescription": "Branch \"{{branch}}\" is already checked out in another working tree ({{path}}) — git doesn't allow the same branch to be open in two places at once. Pick another branch, or free that one up first.",
-    "branchInUseBack": "Back"
+    "branchInUseBack": "Back",
+    "status": {
+      "merged": "Merged",
+      "running": "Running",
+      "idle": "Idle"
+    },
+    "files": "{{count}} files changed"
   },
   "whatsNew": {
     "title": "What's new in v{{version}}",
@@ -1183,10 +1197,51 @@
     "sessionOpened": "Session opened",
     "failedToConnect": "Failed to connect",
     "ok": "ok",
-    "failed": "failed"
+    "failed": "failed",
+    "export": "Export",
+    "kind": "Type",
+    "kinds": {
+      "all": "All",
+      "session": "Session",
+      "workflow": "Workflow",
+      "alert": "Alert",
+      "vpn": "VPN"
+    },
+    "alertUp": "Answering again",
+    "alertDown": "Stopped answering",
+    "workflowOk": "Updated {{branch}} in {{duration}}",
+    "workflowFailed": "Update of {{branch}} failed",
+    "vpnConnected": "VPN connected",
+    "vpnCancelled": "VPN connection cancelled",
+    "vpnFailed": "VPN didn't connect",
+    "detail": {
+      "title": "Details",
+      "close": "Close details",
+      "duration": "Duration",
+      "error": "Error",
+      "latency": "Latency",
+      "branch": "Branch",
+      "commits": "Commits",
+      "files": "Files changed",
+      "by": "By",
+      "trigger": "Trigger",
+      "steps": "Commits applied",
+      "open": "Open"
+    },
+    "csv": {
+      "when": "When",
+      "kind": "Type",
+      "client": "Client",
+      "environment": "Environment",
+      "item": "Item",
+      "what": "What happened",
+      "result": "Result"
+    }
   },
   "apisPage": {
-    "subtitle": "Request collections, shared or per client."
+    "subtitle": "Request collections, shared or per client.",
+    "empty": "No collections yet",
+    "emptyHint": "Create a collection to keep requests, general or for a client."
   },
   "clientsPanel": {
     "search": "Search everything",
@@ -1425,6 +1480,65 @@
       "allClients": "All clients",
       "today": "today",
       "thisWeek": "this week"
+    }
+  },
+  "server": {
+    "connection": "Connection",
+    "edit": "Edit",
+    "user": "User",
+    "auth": "Authentication",
+    "vault": "vault",
+    "port": "Port",
+    "system": "System",
+    "vpnAuto": "{{name}} (automatic)",
+    "vpnRequired": "Required",
+    "vpnNone": "Not needed",
+    "command": "Command",
+    "copy": "Copy",
+    "linked": "Linked to this server",
+    "sameGroup": "same group",
+    "sameClient": "same client",
+    "vpnStartsAlone": "Starts on its own when you connect",
+    "linkedEmpty": "No database, access or VPN for this client.",
+    "up": "up",
+    "down": "down",
+    "viaVpn": "via {{name}}",
+    "files": "Files",
+    "connecting": "Connecting…",
+    "connectAs": "Connect {{protocol}}",
+    "tabs": "Server sections",
+    "tab": {
+      "overview": "Overview",
+      "accesses": "Accesses",
+      "workflows": "Workflows",
+      "notes": "Notes",
+      "history": "History"
+    },
+    "operation": "Operation",
+    "links": "Useful links",
+    "checklist": "Checklist",
+    "health": {
+      "title": "Health",
+      "monitor": "Monitor",
+      "off": "Off. Turn it on to check that the server answers and get warned if it goes down.",
+      "latency": "latency",
+      "down": "down",
+      "now": "now",
+      "upFor": "up for",
+      "weekDowns": "outages in 7 days",
+      "lastError": "Last outage {{when}}: {{error}}"
+    },
+    "events": {
+      "title": "Latest events",
+      "all": "See all",
+      "sessionFor": "{{duration}} session",
+      "session": "Session opened",
+      "failed": "Failed to connect {{error}}",
+      "up": "Answering again",
+      "down": "Stopped answering",
+      "empty": "Nothing recorded yet.",
+      "okPill": "up",
+      "errorPill": "failed"
     }
   }
 }

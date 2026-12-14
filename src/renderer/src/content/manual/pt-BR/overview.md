@@ -32,6 +32,8 @@ O botão no topo do painel de clientes mostra em qual workspace você está; cli
 
 ## Histórico e Ajustes
 
-O **Histórico** mostra tudo o que aconteceu, agrupado por dia: horário, cliente e ambiente, item, o que houve e o resultado. No topo, escolha **Hoje**, **7 dias**, **30 dias** ou **Tudo**. Clique numa linha para abrir o item.
+O **Histórico** mostra tudo o que aconteceu, agrupado por dia: sessões, workflows, alertas do monitoramento e conexões de VPN. No topo, escolha **Hoje**, **7 dias**, **30 dias** ou **Tudo**, e filtre por tipo. Clique numa linha para ver os detalhes ao lado (num workflow, os commits aplicados) e **Abrir** o item. **Exportar** baixa a lista filtrada em CSV.
 
-Em **Ajustes**, o menu à esquerda leva direto a cada seção (Perfil, Aparência, Terminal, Atualizações…).
+Em **Ajustes**, o menu à esquerda leva direto a cada seção (Perfil, Aparência, Terminal, Atualizações…). Em **Aparência** você escolhe a cor de destaque, a densidade (**Compacta** mostra mais linhas), a faixa vermelha nas sessões de produção e se o painel de clientes fica escondido durante as sessões.
+
+Em **Agentes**, cada tarefa mostra se está **Rodando**, **Parada** ou já **Mesclada**, e quantas linhas mudaram (+/−).

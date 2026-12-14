@@ -37,6 +37,7 @@ export function ApisPage(): React.JSX.Element {
         <div>
           <ApisTree
             collapsed={false}
+            cards
             onCreate={() => setNaming(true)}
             onImport={() => setTransferOpen(true)}
           />
