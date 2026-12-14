@@ -36,4 +36,6 @@ O **Histórico** mostra tudo o que aconteceu, agrupado por dia: sessões, workfl
 
 Em **Ajustes**, o menu à esquerda leva direto a cada seção (Perfil, Aparência, Terminal, Atualizações…). Em **Aparência** você escolhe a cor de destaque, a densidade (**Compacta** mostra mais linhas), a faixa vermelha nas sessões de produção e se o painel de clientes fica escondido durante as sessões.
 
-Em **Agentes**, cada tarefa mostra se está **Rodando**, **Parada** ou já **Mesclada**, e quantas linhas mudaram (+/−).
+Em **Agentes**, cada tarefa mostra se está **Rodando**, **Parada** ou já **Mesclada**, e quantas linhas mudaram (+/−). Quando o agente para e fica esperando, a tarefa mostra **Esperando você** com as últimas linhas que ele escreveu (a pergunta), e **Ver mudanças** abre o diff da tarefa contra a branch base.
+
+No Linux, **Ajustes → Inicialização → Usar a barra de título do sistema** troca a barra do North pela do seu ambiente gráfico (vale no próximo início).
