@@ -40,7 +40,15 @@
       "dark": "Escuro",
       "light": "Claro",
       "system": "Sistema",
-      "automatic": "Automático"
+      "automatic": "Automático",
+      "accent": "Cor de destaque",
+      "density": "Densidade",
+      "densities": {
+        "comfortable": "Confortável",
+        "compact": "Compacta"
+      },
+      "productionBand": "Faixa vermelha nas sessões de produção",
+      "hideClients": "Esconder clientes durante sessões (⌘B mostra)"
     },
     "language": {
       "title": "Idioma",

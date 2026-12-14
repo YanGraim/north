@@ -40,7 +40,15 @@
       "dark": "Dark",
       "light": "Light",
       "system": "System",
-      "automatic": "Automatic"
+      "automatic": "Automatic",
+      "accent": "Accent color",
+      "density": "Density",
+      "densities": {
+        "comfortable": "Comfortable",
+        "compact": "Compact"
+      },
+      "productionBand": "Red band on production sessions",
+      "hideClients": "Hide clients during sessions (⌘B shows them)"
     },
     "language": {
       "title": "Language",

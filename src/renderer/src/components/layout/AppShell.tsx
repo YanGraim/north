@@ -101,7 +101,12 @@ export function AppShell(): React.JSX.Element {
 
   const workspaceActive = activeTabId === WORKSPACE_TAB_ID
   const inClientArea = CLIENT_AREA.test(pathname)
-  const showPanel = workspaceActive ? inClientArea && !collapsed : sessionPanelOpen
+  const hideClientsInSessions = useUiStore((s) => s.hideClientsInSessions)
+  const showPanel = workspaceActive
+    ? inClientArea && !collapsed
+    : hideClientsInSessions
+      ? sessionPanelOpen
+      : !sessionPanelOpen
   const splittableCount = tabs.filter(isSplittable).length
   const panes = visiblePanes({ tabs, activeTabId, layout, paneIds })
   // Sessions always sit in a rounded card; the focus border only matters with two or more.
