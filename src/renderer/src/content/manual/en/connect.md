@@ -88,3 +88,5 @@ On an SSH server, the **Resources** card reads disk, memory and load when you cl
 The **Tunnels** tab keeps port forwards: pick a local port, the host and port as seen by the server, and click **Open**. Use `127.0.0.1:<local port>` on your computer. The tunnel listens on your computer only and closes when North quits.
 
 In the terminal, the **Snippets** button keeps frequent commands; Shift+click runs them. Don't store passwords in snippets.
+
+In the client list, web logins have an **Open portal** button: one click connects the client VPN if needed and opens the portal in the browser.
