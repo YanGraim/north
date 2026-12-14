@@ -143,6 +143,15 @@ Um só visual, definido em `components/ui/dialog.tsx` e `alert-dialog.tsx`: cant
 
 Trilha sempre visível (`border-strong` desligado, `accent` ligado). Ligado = azul com bolinha branca.
 
+### Página de detalhe (servidor)
+
+- Visão geral em **duas colunas que fluem**: à esquerda o conteúdo principal (Conexão, Workflows, Operação); à direita uma coluna fixa de ~22rem com Saúde, Recursos, Ligações e Acontecimentos. Cada coluna empilha seus cartões, sem vãos entre alturas diferentes.
+- Listas de configuração (credenciais, túneis) usam **linhas alinhadas**: ícone, nome com dica, status (`StatusPill`), campo e ações com a mesma altura de `Button`.
+
+### Listas longas em painéis
+
+Listas que crescem (Mais usados, Atividade) têm altura máxima (`max-h-72`) e rolam por dentro. A rolagem fica num invólucro externo com folga para não cortar marcadores (bolinhas da linha do tempo).
+
 ## Componentes base
 
 Primitivos em `components/ui` (shadcn/new-york): `button` (escala acima), `dialog`, `switch`, `dropdown-menu`, `scroll-area`, `tooltip`, `separator`, `badge`, `skeleton`, `collapsible`, `resizable`, `command` (cmdk).  
