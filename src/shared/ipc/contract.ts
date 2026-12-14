@@ -118,6 +118,7 @@ import type {
   RevealSecretInput,
   SearchIndexItem,
   SerialPortInfo,
+  ServerMetrics,
   SetAccessTagsInput,
   SetApiVariableInput,
   SetConnectionSecretInput,
@@ -906,6 +907,10 @@ export interface IpcInvokeMap {
     args: [connectionId: string, enabled: boolean]
     result: ConnectionMonitor
   }
+  [IpcChannels.CONNECTION_METRICS_READ]: {
+    args: [connectionId: string]
+    result: ServerMetrics
+  }
   [IpcChannels.CONNECTION_HEALTH_EVENTS_LIST]: {
     args: [connectionId: string, limit?: number]
     result: ConnectionHealthEvent[]
@@ -1315,6 +1320,8 @@ export interface NorthApi {
     /** Every connection with monitoring configured — enabled or not. */
     list: () => Promise<ConnectionMonitor[]>
     setEnabled: (connectionId: string, enabled: boolean) => Promise<ConnectionMonitor>
+    /** Disk, memory and load of an SSH server, read now over SSH (read-only commands). */
+    readMetrics: (connectionId: string) => Promise<ServerMetrics>
     /** Status-transition history for one connection, newest first. */
     listEvents: (connectionId: string, limit?: number) => Promise<ConnectionHealthEvent[]>
     /** Global transition feed across every connection — powers the Dashboard widget. */

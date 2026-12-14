@@ -1572,6 +1572,19 @@
       "empty": "Nada registrado aún.",
       "okPill": "en línea",
       "errorPill": "fallo"
+    },
+    "resources": {
+      "title": "Recursos",
+      "read": "Leer ahora",
+      "refresh": "Actualizar",
+      "disk": "Disco (/)",
+      "memory": "Memoria",
+      "load": "Carga (1 min)",
+      "cpus_one": "{{count}} CPU",
+      "cpus_other": "{{count}} CPUs",
+      "measuredAt": "Leído a las {{time}}",
+      "hint": "Disco, memoria y carga, leídos ahora por SSH con comandos de solo lectura (df y /proc).",
+      "error": "No se pudieron leer los recursos"
     }
   },
   "snippets": {

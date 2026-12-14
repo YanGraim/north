@@ -261,6 +261,7 @@ export const IpcChannels = {
 
   CONNECTION_MONITORS_LIST: 'connection-monitors:list',
   CONNECTION_MONITORS_SET_ENABLED: 'connection-monitors:set-enabled',
+  CONNECTION_METRICS_READ: 'connection-metrics:read',
   CONNECTION_HEALTH_EVENTS_LIST: 'connection-health-events:list',
   CONNECTION_HEALTH_EVENTS_LIST_RECENT: 'connection-health-events:list-recent',
   CONNECTION_HEALTH_CHANGED: 'connection-health:changed',

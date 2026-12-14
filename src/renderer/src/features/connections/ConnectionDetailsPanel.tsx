@@ -57,6 +57,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { ChevronDown, FolderOpen, MoreHorizontal, MousePointerClick, Star, X } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { ResourcesCard } from './ResourcesCard'
 
 export function ConnectionDetailsPanel(): React.JSX.Element {
   const { t } = useTranslation()
@@ -451,20 +452,25 @@ export function ConnectionDetailsPanel(): React.JSX.Element {
                         connectionProtocol={connection.protocol}
                       />
                     </div>
-                    <ServerCard
-                      title={t('server.events.title')}
-                      action={
-                        <button
-                          type="button"
-                          className="text-xs text-accent hover:underline"
-                          onClick={() => setTab('history')}
-                        >
-                          {t('server.events.all')}
-                        </button>
-                      }
-                    >
-                      <EventsList events={recentEvents} />
-                    </ServerCard>
+                    <div className="flex flex-col gap-4">
+                      {connection.protocol === 'ssh' ? (
+                        <ResourcesCard connectionId={connection.id} />
+                      ) : null}
+                      <ServerCard
+                        title={t('server.events.title')}
+                        action={
+                          <button
+                            type="button"
+                            className="text-xs text-accent hover:underline"
+                            onClick={() => setTab('history')}
+                          >
+                            {t('server.events.all')}
+                          </button>
+                        }
+                      >
+                        <EventsList events={recentEvents} />
+                      </ServerCard>
+                    </div>
                   </div>
                   {connection.links.length > 0 ||
                   connection.checklist.length > 0 ||

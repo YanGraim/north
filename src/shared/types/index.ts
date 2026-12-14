@@ -130,7 +130,9 @@ export {
   type ConnectionHealthStatus,
   ConnectionHealthStatusSchema,
   type ConnectionMonitor,
-  ConnectionMonitorSchema
+  ConnectionMonitorSchema,
+  type ServerMetrics,
+  ServerMetricsSchema
 } from './connection-health'
 export {
   type ContainerAction,

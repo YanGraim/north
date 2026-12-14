@@ -543,6 +543,8 @@ const api: NorthApi = {
     list: () => ipcRenderer.invoke(IpcChannels.CONNECTION_MONITORS_LIST),
     setEnabled: (connectionId, enabled) =>
       ipcRenderer.invoke(IpcChannels.CONNECTION_MONITORS_SET_ENABLED, connectionId, enabled),
+    readMetrics: (connectionId) =>
+      ipcRenderer.invoke(IpcChannels.CONNECTION_METRICS_READ, connectionId),
     listEvents: (connectionId, limit) =>
       ipcRenderer.invoke(IpcChannels.CONNECTION_HEALTH_EVENTS_LIST, connectionId, limit),
     listRecentEvents: (limit) =>

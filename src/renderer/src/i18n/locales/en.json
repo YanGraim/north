@@ -1572,6 +1572,19 @@
       "empty": "Nothing recorded yet.",
       "okPill": "up",
       "errorPill": "failed"
+    },
+    "resources": {
+      "title": "Resources",
+      "read": "Read now",
+      "refresh": "Refresh",
+      "disk": "Disk (/)",
+      "memory": "Memory",
+      "load": "Load (1 min)",
+      "cpus_one": "{{count}} CPU",
+      "cpus_other": "{{count}} CPUs",
+      "measuredAt": "Read at {{time}}",
+      "hint": "Disk, memory and load, read now over SSH with read-only commands (df and /proc).",
+      "error": "Couldn't read the resources"
     }
   },
   "snippets": {

@@ -1311,6 +1311,15 @@ export function installMockNorth(opts?: {
       listForAccess: async () => []
     },
     connectionMonitors: {
+      readMetrics: async () => ({
+        measuredAt: new Date().toISOString(),
+        diskTotalBytes: 40 * 1024 ** 3,
+        diskUsedBytes: 31 * 1024 ** 3,
+        memTotalBytes: 8 * 1024 ** 3,
+        memUsedBytes: 5.2 * 1024 ** 3,
+        load1: 0.42,
+        cpus: 4
+      }),
       list: async () => [],
       setEnabled: async (connectionId: string, enabled: boolean) => ({ connectionId, enabled }),
       listEvents: async () => [],
@@ -1730,6 +1739,15 @@ function installDatabaseMock(workflowsApi: ReturnType<typeof createWorkflowsApi>
       listForAccess: async () => []
     },
     connectionMonitors: {
+      readMetrics: async () => ({
+        measuredAt: new Date().toISOString(),
+        diskTotalBytes: 40 * 1024 ** 3,
+        diskUsedBytes: 31 * 1024 ** 3,
+        memTotalBytes: 8 * 1024 ** 3,
+        memUsedBytes: 5.2 * 1024 ** 3,
+        load1: 0.42,
+        cpus: 4
+      }),
       list: async () => [],
       setEnabled: async (connectionId: string, enabled: boolean) => ({ connectionId, enabled }),
       listEvents: async () => [],
