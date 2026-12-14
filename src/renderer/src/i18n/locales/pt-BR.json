@@ -1228,5 +1228,58 @@
       "recents": "Itens usados recentemente aparecem aqui.",
       "tag": "Nenhum item com esta tag."
     }
+  },
+  "dashboard": {
+    "goodMorning": "Bom dia",
+    "goodAfternoon": "Boa tarde",
+    "goodEvening": "Boa noite",
+    "subtitle": "Workspace de infraestrutura",
+    "openSearch": "Abrir busca",
+    "search": "Buscar conexões…",
+    "loadError": "Não foi possível carregar as estatísticas.",
+    "totals": {
+      "clients": "Clientes",
+      "connections": "Conexões",
+      "favorites": "Favoritos"
+    },
+    "newConnection": "Nova conexão",
+    "kind": {
+      "server": "Servidor",
+      "database": "Banco",
+      "api": "API"
+    },
+    "newClient": "Novo cliente",
+    "viewConnections": "Ver conexões",
+    "favorites": "Favoritos",
+    "favoritesEmpty": "Nenhum favorito ainda",
+    "recent": "Recentes",
+    "recentEmpty": "Sem acessos recentes",
+    "mostUsed": "Mais usados",
+    "mostUsedEmpty": "Ainda sem estatísticas de uso",
+    "activity": "Atividade",
+    "activityEmpty": "Histórico vazio",
+    "accessCount_one": "{{count}} acesso",
+    "accessCount_other": "{{count}} acessos",
+    "connection": "Conexão",
+    "ok": "ok",
+    "failed": "falha",
+    "health": {
+      "title": "Monitoramento",
+      "downNow_one": "{{count}} fora do ar agora",
+      "downNow_other": "{{count}} fora do ar agora",
+      "allUp": "tudo no ar",
+      "downsToday_one": "queda hoje",
+      "downsToday_other": "quedas hoje",
+      "inWeek": "na semana",
+      "isUp": "está no ar",
+      "backUp": "voltou ao ar",
+      "wentDown": "ficou indisponível"
+    },
+    "updates": {
+      "title": "Últimas atualizações",
+      "allClients": "Todos os clientes",
+      "today": "hoje",
+      "thisWeek": "esta semana"
+    }
   }
 }

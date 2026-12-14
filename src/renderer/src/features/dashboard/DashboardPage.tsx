@@ -37,6 +37,7 @@ import {
   UserPlus,
   Zap
 } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 
 const ACTIVITY_LIMIT = 12
 
@@ -48,6 +49,7 @@ function useStatsOverview() {
 }
 
 export function DashboardPage(): React.JSX.Element {
+  const { t } = useTranslation()
   const navigate = useWorkspaceNavigate()
   const setPaletteOpen = useCommandPaletteStore((s) => s.setOpen)
   const openDialog = useInventoryDialogsStore((s) => s.open)
@@ -56,22 +58,27 @@ export function DashboardPage(): React.JSX.Element {
   const { data: accesses = [] } = useAccesses()
 
   const hour = new Date().getHours()
-  const greeting = hour < 12 ? 'Bom dia' : hour < 18 ? 'Boa tarde' : 'Boa noite'
+  const greeting =
+    hour < 12
+      ? t('dashboard.goodMorning')
+      : hour < 18
+        ? t('dashboard.goodAfternoon')
+        : t('dashboard.goodEvening')
 
   return (
     <div className="flex h-full min-h-0 flex-col">
       <PageHeader
         title={greeting}
-        subtitle="Workspace de infraestrutura"
+        subtitle={t('dashboard.subtitle')}
         actions={
           <button
             type="button"
             onClick={() => setPaletteOpen(true)}
             className="flex h-9 min-w-64 items-center gap-2 rounded-md border border-border bg-surface px-3 text-left text-[13px] text-muted transition-colors hover:bg-surface-elevated hover:text-foreground"
-            aria-label="Abrir busca"
+            aria-label={t('dashboard.openSearch')}
           >
             <Search className="size-3.5 shrink-0" />
-            <span className="flex-1">Buscar conexões…</span>
+            <span className="flex-1">{t('dashboard.search')}</span>
             <kbd className="rounded border border-border px-1.5 py-0.5 font-mono text-[10px]">
               ⌘K
             </kbd>
@@ -88,17 +95,27 @@ export function DashboardPage(): React.JSX.Element {
           </div>
         ) : null}
 
-        {isError ? (
-          <p className="text-sm text-muted">Não foi possível carregar as estatísticas.</p>
-        ) : null}
+        {isError ? <p className="text-sm text-muted">{t('dashboard.loadError')}</p> : null}
 
         {data ? (
           <div className="flex min-h-full flex-col gap-5">
             <div className="flex shrink-0 flex-wrap items-center gap-4">
               <div className="grid min-w-[24rem] flex-1 grid-cols-3 gap-4">
-                <StatChip label="Clientes" value={data.totals.clients} to="/connections" />
-                <StatChip label="Conexões" value={data.totals.connections} to="/connections" />
-                <StatChip label="Favoritos" value={data.totals.favorites} to="/favorites" />
+                <StatChip
+                  label={t('dashboard.totals.clients')}
+                  value={data.totals.clients}
+                  to="/connections"
+                />
+                <StatChip
+                  label={t('dashboard.totals.connections')}
+                  value={data.totals.connections}
+                  to="/connections"
+                />
+                <StatChip
+                  label={t('dashboard.totals.favorites')}
+                  value={data.totals.favorites}
+                  to="/favorites"
+                />
               </div>
               <div className="flex flex-wrap gap-2">
                 {can.editsSomething ? (
@@ -106,7 +123,7 @@ export function DashboardPage(): React.JSX.Element {
                     <DropdownMenuTrigger asChild>
                       <Button type="button" size="sm">
                         <Plus className="size-3.5" />
-                        Nova conexão
+                        {t('dashboard.newConnection')}
                       </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
@@ -114,7 +131,7 @@ export function DashboardPage(): React.JSX.Element {
                         onSelect={() => openDialog({ type: 'connection', mode: 'create' })}
                       >
                         <Server className="size-3.5" />
-                        Servidor
+                        {t('dashboard.kind.server')}
                       </DropdownMenuItem>
                       <DropdownMenuItem
                         onSelect={() =>
@@ -122,7 +139,7 @@ export function DashboardPage(): React.JSX.Element {
                         }
                       >
                         <Database className="size-3.5" />
-                        Banco
+                        {t('dashboard.kind.database')}
                       </DropdownMenuItem>
                       <DropdownMenuItem
                         onSelect={() =>
@@ -130,7 +147,7 @@ export function DashboardPage(): React.JSX.Element {
                         }
                       >
                         <Globe className="size-3.5" />
-                        API
+                        {t('dashboard.kind.api')}
                       </DropdownMenuItem>
                     </DropdownMenuContent>
                   </DropdownMenu>
@@ -143,7 +160,7 @@ export function DashboardPage(): React.JSX.Element {
                     onClick={() => openDialog({ type: 'client', mode: 'create' })}
                   >
                     <UserPlus className="size-3.5" />
-                    Novo cliente
+                    {t('dashboard.newClient')}
                   </Button>
                 ) : null}
                 <Button
@@ -152,31 +169,51 @@ export function DashboardPage(): React.JSX.Element {
                   variant="outline"
                   onClick={() => navigate('/connections')}
                 >
-                  Ver conexões
+                  {t('dashboard.viewConnections')}
                 </Button>
               </div>
             </div>
 
             <div className="grid shrink-0 auto-rows-[16rem] gap-4 lg:grid-cols-2">
-              <Widget title="Favoritos" icon={Star} empty="Nenhum favorito ainda">
+              <Widget
+                title={t('dashboard.favorites')}
+                icon={Star}
+                empty={t('dashboard.favoritesEmpty')}
+              >
                 {data.favorites.map((c) => (
                   <ConnectionRow key={c.id} connection={c} />
                 ))}
               </Widget>
 
-              <Widget title="Recentes" icon={Clock3} empty="Sem acessos recentes">
+              <Widget
+                title={t('dashboard.recent')}
+                icon={Clock3}
+                empty={t('dashboard.recentEmpty')}
+              >
                 {data.recent.map((c) => (
                   <ConnectionRow key={c.id} connection={c} />
                 ))}
               </Widget>
 
-              <Widget title="Mais usados" icon={Zap} empty="Ainda sem estatísticas de uso">
+              <Widget
+                title={t('dashboard.mostUsed')}
+                icon={Zap}
+                empty={t('dashboard.mostUsedEmpty')}
+              >
                 {data.mostUsed.map((c) => (
-                  <ConnectionRow key={c.id} connection={c} meta={`${c.accessCount} acessos`} />
+                  <ConnectionRow
+                    key={c.id}
+                    connection={c}
+                    meta={t('dashboard.accessCount', { count: c.accessCount })}
+                  />
                 ))}
               </Widget>
 
-              <Widget title="Atividade" icon={LayoutDashboard} empty="Histórico vazio">
+              <Widget
+                title={t('dashboard.activity')}
+                icon={LayoutDashboard}
+                empty={t('dashboard.activityEmpty')}
+              >
                 {data.activity.slice(0, ACTIVITY_LIMIT).map((entry) => (
                   <ActivityRow key={entry.id} entry={entry} overview={data} accesses={accesses} />
                 ))}
@@ -292,6 +329,7 @@ function ActivityRow({
   overview: StatsOverview
   accesses: Access[]
 }): React.JSX.Element {
+  const { t } = useTranslation()
   const connection =
     overview.recent.find((c) => c.id === entry.connectionId) ??
     overview.mostUsed.find((c) => c.id === entry.connectionId) ??
@@ -301,7 +339,9 @@ function ActivityRow({
   const href = entry.accessId
     ? `/connections?access=${entry.accessId}`
     : `/connections?connection=${entry.connectionId}`
-  const name = entry.accessId ? (access?.name ?? 'Banco') : (connection?.name ?? 'Conexão')
+  const name = entry.accessId
+    ? (access?.name ?? t('dashboard.kind.database'))
+    : (connection?.name ?? t('dashboard.connection'))
 
   return (
     <li>
@@ -317,7 +357,7 @@ function ActivityRow({
           </p>
         </div>
         <StatusPill tone={entry.success ? 'success' : 'error'}>
-          {entry.success ? 'ok' : 'falha'}
+          {entry.success ? t('dashboard.ok') : t('dashboard.failed')}
         </StatusPill>
       </WorkspaceLink>
     </li>

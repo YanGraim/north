@@ -1228,5 +1228,58 @@
       "recents": "Recently used items show up here.",
       "tag": "No items with this tag."
     }
+  },
+  "dashboard": {
+    "goodMorning": "Good morning",
+    "goodAfternoon": "Good afternoon",
+    "goodEvening": "Good evening",
+    "subtitle": "Infrastructure workspace",
+    "openSearch": "Open search",
+    "search": "Search connections…",
+    "loadError": "Couldn't load the stats.",
+    "totals": {
+      "clients": "Clients",
+      "connections": "Connections",
+      "favorites": "Favorites"
+    },
+    "newConnection": "New connection",
+    "kind": {
+      "server": "Server",
+      "database": "Database",
+      "api": "API"
+    },
+    "newClient": "New client",
+    "viewConnections": "View connections",
+    "favorites": "Favorites",
+    "favoritesEmpty": "No favorites yet",
+    "recent": "Recent",
+    "recentEmpty": "No recent access",
+    "mostUsed": "Most used",
+    "mostUsedEmpty": "No usage stats yet",
+    "activity": "Activity",
+    "activityEmpty": "History is empty",
+    "accessCount_one": "{{count}} access",
+    "accessCount_other": "{{count}} accesses",
+    "connection": "Connection",
+    "ok": "ok",
+    "failed": "failed",
+    "health": {
+      "title": "Monitoring",
+      "downNow_one": "{{count}} down now",
+      "downNow_other": "{{count}} down now",
+      "allUp": "all up",
+      "downsToday_one": "outage today",
+      "downsToday_other": "outages today",
+      "inWeek": "this week",
+      "isUp": "is up",
+      "backUp": "is back up",
+      "wentDown": "went down"
+    },
+    "updates": {
+      "title": "Latest updates",
+      "allClients": "All clients",
+      "today": "today",
+      "thisWeek": "this week"
+    }
   }
 }
