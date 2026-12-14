@@ -569,7 +569,14 @@
       "exportConfirm": "Exportar",
       "exportDone": "{{count}} fila(s) exportada(s)",
       "exportDoneTruncated": "{{count}} fila(s) exportada(s) — límite alcanzado, archivo parcial guardado",
-      "exportError": "Error al exportar resultados"
+      "exportError": "Error al exportar resultados",
+      "explain": "Plan",
+      "explainHint": "Muestra el plan de la consulta (EXPLAIN) sin ejecutarla"
+    },
+    "saved": {
+      "title": "Guardadas",
+      "empty": "No hay consultas guardadas en esta base.",
+      "saveCurrent": "Guardar consulta actual…"
     }
   },
   "api": {

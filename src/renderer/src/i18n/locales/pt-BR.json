@@ -569,7 +569,14 @@
       "exportConfirm": "Exportar",
       "exportDone": "{{count}} linha(s) exportada(s)",
       "exportDoneTruncated": "{{count}} linha(s) exportada(s) — limite atingido, arquivo parcial gravado",
-      "exportError": "Falha ao exportar resultados"
+      "exportError": "Falha ao exportar resultados",
+      "explain": "Plano",
+      "explainHint": "Mostra o plano da consulta (EXPLAIN), sem executá-la"
+    },
+    "saved": {
+      "title": "Salvas",
+      "empty": "Nenhuma consulta salva neste banco.",
+      "saveCurrent": "Salvar consulta atual…"
     }
   },
   "api": {

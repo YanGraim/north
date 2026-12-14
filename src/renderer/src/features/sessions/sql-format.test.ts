@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatStudioSql, sqlFormatterLanguage } from './sql-format'
+import { explainSql, formatStudioSql, sqlFormatterLanguage } from './sql-format'
 
 describe('sqlFormatterLanguage', () => {
   it('maps studio engines to sql-formatter dialects', () => {
@@ -30,5 +30,14 @@ WHERE u."NOME" = 'Yan Pinheiro'`
   it('returns empty / whitespace-only input unchanged', () => {
     expect(formatStudioSql('postgres', '')).toBe('')
     expect(formatStudioSql('postgres', '   ')).toBe('   ')
+  })
+})
+
+describe('explainSql', () => {
+  it('wraps per engine and drops the trailing semicolon', () => {
+    expect(explainSql('postgres', 'select 1;')).toBe('EXPLAIN select 1')
+    expect(explainSql('sqlite', 'select 1')).toBe('EXPLAIN QUERY PLAN select 1')
+    expect(explainSql('mssql', 'select 1')).toBeNull()
+    expect(explainSql('postgres', '  ')).toBeNull()
   })
 })

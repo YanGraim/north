@@ -64,6 +64,8 @@ import { isSqlStudioEngine } from '@shared/protocols'
 import { Check, RefreshCw, Undo2 } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { SavedQueriesMenu } from './SavedQueriesMenu'
+import { explainSql } from './sql-format'
 import {
   emptyQueryTab,
   neighborTabId,
@@ -861,6 +863,27 @@ export function DatabaseStudioView({
               onCancel={() => void cancel()}
               onFormat={
                 activeTab?.kind === 'query' ? () => sqlEditorRef.current?.format() : undefined
+              }
+              canExplain={activeTab?.kind === 'query' && explainSql(engine, activeTab.sql) !== null}
+              onExplain={
+                activeTab?.kind === 'query' && explainSql(engine, 'SELECT 1') !== null
+                  ? () => {
+                      const sql = explainSql(engine, activeTab.sql)
+                      if (sql) void runTab(activeTab.id, sql)
+                    }
+                  : undefined
+              }
+              extra={
+                <SavedQueriesMenu
+                  database={`${host ?? ''}|${title ?? ''}`}
+                  currentSql={activeTab?.kind === 'query' ? activeTab.sql : null}
+                  onOpen={(sql) => {
+                    querySeq.current += 1
+                    const next = { ...emptyQueryTab(querySeq.current), sql }
+                    setTabs((current) => [...current, next])
+                    setActiveId(next.id)
+                  }}
+                />
               }
             />
             {activeTab ? (

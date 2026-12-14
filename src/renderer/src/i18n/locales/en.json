@@ -569,7 +569,14 @@
       "exportConfirm": "Export",
       "exportDone": "{{count}} row(s) exported",
       "exportDoneTruncated": "{{count}} row(s) exported — limit reached, partial file saved",
-      "exportError": "Failed to export results"
+      "exportError": "Failed to export results",
+      "explain": "Plan",
+      "explainHint": "Shows the query plan (EXPLAIN) without running it"
+    },
+    "saved": {
+      "title": "Saved",
+      "empty": "No saved queries for this database.",
+      "saveCurrent": "Save current query…"
     }
   },
   "api": {
