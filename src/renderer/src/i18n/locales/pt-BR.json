@@ -246,7 +246,13 @@
     "branchExistsConfirm": "Continuar",
     "branchInUseTitle": "Essa branch já está em uso",
     "branchInUseDescription": "A branch \"{{branch}}\" já está aberta em outra pasta de trabalho ({{path}}) — o git não permite abrir a mesma branch em dois lugares ao mesmo tempo. Escolha outra branch, ou libere essa lá primeiro.",
-    "branchInUseBack": "Voltar"
+    "branchInUseBack": "Voltar",
+    "status": {
+      "merged": "Mesclado",
+      "running": "Rodando",
+      "idle": "Parado"
+    },
+    "files": "{{count}} arquivos alterados"
   },
   "whatsNew": {
     "title": "Novidades da v{{version}}",

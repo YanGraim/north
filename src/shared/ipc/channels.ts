@@ -244,6 +244,7 @@ export const IpcChannels = {
   AGENT_WORKSPACES_DELETE: 'agent-workspaces:delete',
   AGENT_WORKSPACES_PICK_REPO: 'agent-workspaces:pick-repo',
   AGENT_WORKSPACES_CHECK_BRANCH: 'agent-workspaces:check-branch',
+  AGENT_WORKSPACES_STATS: 'agent-workspaces:stats',
   AGENT_BOARD_COLUMNS_LIST: 'agent-board-columns:list',
   AGENT_BOARD_COLUMNS_CREATE: 'agent-board-columns:create',
   AGENT_BOARD_COLUMNS_UPDATE: 'agent-board-columns:update',

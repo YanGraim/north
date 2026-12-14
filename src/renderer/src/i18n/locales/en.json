@@ -246,7 +246,13 @@
     "branchExistsConfirm": "Continue",
     "branchInUseTitle": "This branch is already in use",
     "branchInUseDescription": "Branch \"{{branch}}\" is already checked out in another working tree ({{path}}) — git doesn't allow the same branch to be open in two places at once. Pick another branch, or free that one up first.",
-    "branchInUseBack": "Back"
+    "branchInUseBack": "Back",
+    "status": {
+      "merged": "Merged",
+      "running": "Running",
+      "idle": "Idle"
+    },
+    "files": "{{count}} files changed"
   },
   "whatsNew": {
     "title": "What's new in v{{version}}",

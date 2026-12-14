@@ -1,7 +1,11 @@
 import { ConfirmDeleteDialog } from '@renderer/components/ConfirmDeleteDialog'
+import { StatusPill } from '@renderer/components/StatusPill'
 import { Button } from '@renderer/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@renderer/components/ui/tooltip'
-import { useDeleteAgentWorkspace } from '@renderer/hooks/use-agent-workspaces'
+import {
+  useAgentWorkspaceStats,
+  useDeleteAgentWorkspace
+} from '@renderer/hooks/use-agent-workspaces'
 import { useClaudeUsage } from '@renderer/hooks/use-claude-usage'
 import { cn } from '@renderer/lib/utils'
 import { openAgentWorkspaceSession, useSessionsStore } from '@renderer/stores/sessions-store'
@@ -26,6 +30,7 @@ export function AgentWorkspaceCard({
     s.tabs.find((tab) => tab.agentWorkspaceId === workspace.id)
   )
   const hasSession = Boolean(openTab)
+  const { data: stats } = useAgentWorkspaceStats(workspace.id)
   const { data: claudeUsage } = useClaudeUsage(openTab?.sessionId, Boolean(openTab?.sessionId))
 
   return (
@@ -42,16 +47,26 @@ export function AgentWorkspaceCard({
         <span className="min-w-0 flex-1 truncate text-sm font-medium text-foreground">
           {workspace.repoName}
         </span>
-        <span
-          className={cn(
-            'size-1.5 shrink-0 rounded-full',
-            hasSession ? 'bg-emerald-500' : 'bg-muted'
-          )}
-          title={hasSession ? t('agents.hasSession') : t('agents.noSession')}
-        />
+        <StatusPill tone={stats?.merged ? 'neutral' : hasSession ? 'success' : 'neutral'}>
+          {stats?.merged
+            ? t('agents.status.merged')
+            : hasSession
+              ? t('agents.status.running')
+              : t('agents.status.idle')}
+        </StatusPill>
       </div>
       <div className="flex items-center justify-between gap-2">
         <span className="truncate font-mono text-[11px] text-muted">{workspace.branch}</span>
+        {stats && (stats.added > 0 || stats.removed > 0) ? (
+          <span
+            className="shrink-0 font-mono text-[11px]"
+            title={t('agents.files', { count: stats.files })}
+            data-testid="agent-diffstat"
+          >
+            <span className="text-emerald-400">+{stats.added}</span>{' '}
+            <span className="text-red-400">−{stats.removed}</span>
+          </span>
+        ) : null}
         {claudeUsage ? (
           <Tooltip>
             <TooltipTrigger asChild>
