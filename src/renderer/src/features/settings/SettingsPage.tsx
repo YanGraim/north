@@ -127,6 +127,8 @@ const SETTINGS_SECTIONS = [
   'about'
 ] as const
 
+const isLinux = typeof navigator !== 'undefined' && /Linux/.test(navigator.platform)
+
 export function SettingsPage(): React.JSX.Element {
   const { t } = useTranslation()
   const navigate = useWorkspaceNavigate()
@@ -184,11 +186,13 @@ export function SettingsPage(): React.JSX.Element {
   const [launchAtLogin, setLaunchAtLogin] = useState<boolean | null>(null)
   const [closeToTray, setCloseToTray] = useState<CloseToTrayState | null>(null)
   const [vpnNotifications, setVpnNotifications] = useState<boolean | null>(null)
+  const [nativeTitleBar, setNativeTitleBar] = useState(false)
 
   useEffect(() => {
     void window.north.getLaunchAtLogin().then(setLaunchAtLogin)
     void window.north.getCloseToTray().then(setCloseToTray)
     void window.north.getVpnNotifications().then(setVpnNotifications)
+    if (isLinux) void window.north.getNativeTitleBar().then(setNativeTitleBar)
   }, [])
 
   async function onLaunchAtLogin(enabled: boolean): Promise<void> {
@@ -534,6 +538,22 @@ export function SettingsPage(): React.JSX.Element {
                 />
               </Row>
               <p className="text-xs text-muted">{t('settings.startup.vpnNotificationsHint')}</p>
+              {isLinux ? (
+                <>
+                  <Row label={t('settings.startup.nativeTitleBar')}>
+                    <Switch
+                      checked={nativeTitleBar}
+                      onCheckedChange={(checked) => {
+                        setNativeTitleBar(checked)
+                        void window.north.setNativeTitleBar(checked).catch(toastError)
+                      }}
+                      aria-label={t('settings.startup.nativeTitleBar')}
+                      data-testid="settings-native-title-bar"
+                    />
+                  </Row>
+                  <p className="text-xs text-muted">{t('settings.startup.nativeTitleBarHint')}</p>
+                </>
+              ) : null}
             </SettingsSection>
 
             <SettingsSection

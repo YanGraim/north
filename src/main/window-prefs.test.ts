@@ -30,15 +30,19 @@ describe('parseWindowPrefs', () => {
     expect(parseWindowPrefs(undefined)).toEqual({
       closeToTray: true,
       locale: 'pt-BR',
-      vpnNotifications: true
+      vpnNotifications: true,
+      nativeTitleBar: false
     })
     expect(parseWindowPrefs({ closeToTray: false, locale: 'en' })).toEqual({
       closeToTray: false,
       locale: 'en',
-      vpnNotifications: true
+      vpnNotifications: true,
+      nativeTitleBar: false
     })
     expect(parseWindowPrefs({ locale: 'nope' }).locale).toBe('pt-BR')
-    expect(parseWindowPrefs({ vpnNotifications: false }).vpnNotifications).toBe(false)
+    expect(
+      parseWindowPrefs({ vpnNotifications: false, nativeTitleBar: false }).vpnNotifications
+    ).toBe(false)
   })
 })
 
@@ -75,7 +79,8 @@ describe('close to tray persistence', () => {
     expect(readWindowPrefs(dir)).toEqual({
       closeToTray: true,
       locale: 'pt-BR',
-      vpnNotifications: true
+      vpnNotifications: true,
+      nativeTitleBar: false
     })
   })
 })
@@ -90,7 +95,8 @@ describe('vpn notification preference', () => {
     expect(readWindowPrefs(dir)).toEqual({
       closeToTray: false,
       locale: 'pt-BR',
-      vpnNotifications: false
+      vpnNotifications: false,
+      nativeTitleBar: false
     })
   })
 })

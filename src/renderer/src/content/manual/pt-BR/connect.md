@@ -79,3 +79,12 @@ Hoje só Connections (SSH/RDP/VNC/FTP/SFTP/Telnet) são monitoráveis — Access
 - Marque conexões como favoritas para acesso rápido.
 - Várias abas podem ficar abertas; feche com o atalho de fechar aba.
 - Duplicar aba reabre a mesma conexão em paralelo.
+
+
+## Recursos e túneis
+
+No servidor SSH, o cartão **Recursos** lê disco, memória e carga quando você clica em **Ler agora** (só `df` e `/proc`, nada é alterado).
+
+A aba **Túneis** guarda encaminhamentos de porta: escolha uma porta local, o host e a porta vistos pelo servidor, e clique em **Abrir**. Use `127.0.0.1:<porta local>` no seu computador. O túnel escuta só no seu computador e fecha ao sair do North.
+
+No terminal, o botão **Snippets** guarda comandos frequentes; Shift+clique já executa. Não guarde senhas em snippets.

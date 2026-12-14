@@ -14,6 +14,8 @@ type ApiStudioTabBarProps = {
   onClose: (id: string) => void
   onNew: () => void
   onSend: () => void
+  /** Extra controls before Send (code generation). */
+  extra?: React.ReactNode
   onCancel: () => void
 }
 
@@ -26,6 +28,7 @@ export function ApiStudioTabBar({
   onClose,
   onNew,
   onSend,
+  extra,
   onCancel
 }: ApiStudioTabBarProps): React.JSX.Element {
   const { t } = useTranslation()
@@ -99,6 +102,7 @@ export function ApiStudioTabBar({
         <Plus className="size-3.5" />
       </Button>
       <div className="ml-auto flex shrink-0 items-center gap-1 border-l border-border px-1">
+        {extra}
         {sending ? (
           <Button
             type="button"

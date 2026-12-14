@@ -13,6 +13,7 @@ import {
   findBranchWorktreePath,
   removeWorktree,
   repoNameFromPath,
+  worktreeDiff,
   worktreePathFor,
   worktreeStats
 } from '../lib/git-worktree'
@@ -94,6 +95,16 @@ export function registerAgentWorkspaceHandlers(repos: Repositories): void {
     if (!workspace) return null
     try {
       return await worktreeStats(workspace.worktreePath, workspace.createdAt)
+    } catch {
+      return null
+    }
+  })
+
+  ipcMain.handle(IpcChannels.AGENT_WORKSPACES_DIFF, async (_event, id: unknown) => {
+    const workspace = repos.agentWorkspaces.get(IdSchema.parse(id))
+    if (!workspace) return null
+    try {
+      return await worktreeDiff(workspace.worktreePath)
     } catch {
       return null
     }

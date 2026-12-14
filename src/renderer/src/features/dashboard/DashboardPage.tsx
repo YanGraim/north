@@ -1,7 +1,4 @@
 import { InventoryIcon } from '@renderer/components/InventoryIcon'
-import { PageHeader } from '@renderer/components/PageHeader'
-import { StatusPill } from '@renderer/components/StatusPill'
-import { Badge } from '@renderer/components/ui/badge'
 import { Button } from '@renderer/components/ui/button'
 import {
   DropdownMenu,
@@ -9,34 +6,23 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger
 } from '@renderer/components/ui/dropdown-menu'
-import { ScrollArea } from '@renderer/components/ui/scroll-area'
 import { Skeleton } from '@renderer/components/ui/skeleton'
 import { WorkspaceLink } from '@renderer/components/WorkspaceLink'
 import { ConnectionHealthWidget } from '@renderer/features/dashboard/ConnectionHealthWidget'
 import { RecentUpdatesWidget } from '@renderer/features/dashboard/RecentUpdatesWidget'
 import { useAccesses } from '@renderer/hooks/use-accesses'
 import { usePermissions } from '@renderer/hooks/use-permissions'
-import { useWorkspaceNavigate } from '@renderer/hooks/use-workspaces'
-import { formatRelativeDate } from '@renderer/lib/connection-ui'
 import { formatDuration } from '@renderer/lib/format-duration'
 import { queryKeys } from '@renderer/lib/query-keys'
+import { relativeTime } from '@renderer/lib/relative-time'
+import { cn } from '@renderer/lib/utils'
 import { useCommandPaletteStore } from '@renderer/stores/command-palette-store'
 import { useInventoryDialogsStore } from '@renderer/stores/inventory-dialogs-store'
 import { openConnectionSession, sessionKindForProtocol } from '@renderer/stores/sessions-store'
+import { useUiStore } from '@renderer/stores/ui-store'
 import type { Access, Connection, ConnectionHistoryEntry, StatsOverview } from '@shared/types'
 import { useQuery } from '@tanstack/react-query'
-import {
-  Clock3,
-  Database,
-  Globe,
-  LayoutDashboard,
-  Plus,
-  Search,
-  Server,
-  Star,
-  UserPlus,
-  Zap
-} from 'lucide-react'
+import { Database, Globe, Plus, Search, Server, UserPlus } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 const ACTIVITY_LIMIT = 12
@@ -49,274 +35,270 @@ function useStatsOverview() {
 }
 
 export function DashboardPage(): React.JSX.Element {
-  const { t } = useTranslation()
-  const navigate = useWorkspaceNavigate()
+  const { t, i18n } = useTranslation()
   const setPaletteOpen = useCommandPaletteStore((s) => s.setOpen)
   const openDialog = useInventoryDialogsStore((s) => s.open)
   const can = usePermissions()
   const { data, isLoading, isError } = useStatsOverview()
   const { data: accesses = [] } = useAccesses()
+  const displayName = useUiStore((s) => s.displayName)
 
-  const hour = new Date().getHours()
+  const now = new Date()
+  const hour = now.getHours()
   const greeting =
     hour < 12
       ? t('dashboard.goodMorning')
       : hour < 18
         ? t('dashboard.goodAfternoon')
         : t('dashboard.goodEvening')
+  // Only the name the user typed in Settings; nothing when it is empty.
+  const firstName = displayName.trim().split(/\s+/)[0] ?? ''
+  const today = now.toLocaleDateString(i18n.language, {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long'
+  })
+  const maxUses = Math.max(1, ...(data?.mostUsed.map((c) => c.accessCount) ?? [1]))
 
   return (
-    <div className="flex h-full min-h-0 flex-col">
-      <PageHeader
-        title={greeting}
-        subtitle={t('dashboard.subtitle')}
-        actions={
-          <button
-            type="button"
-            onClick={() => setPaletteOpen(true)}
-            className="flex h-9 min-w-64 items-center gap-2 rounded-md border border-border bg-surface px-3 text-left text-[13px] text-muted transition-colors hover:bg-surface-elevated hover:text-foreground"
-            aria-label={t('dashboard.openSearch')}
-          >
-            <Search className="size-3.5 shrink-0" />
-            <span className="flex-1">{t('dashboard.search')}</span>
-            <kbd className="rounded border border-border px-1.5 py-0.5 font-mono text-[10px]">
-              ⌘K
-            </kbd>
-          </button>
-        }
-      />
-
-      <div className="min-h-0 flex-1 overflow-y-auto px-8 py-6">
-        {isLoading ? (
-          <div className="grid gap-3 sm:grid-cols-3">
-            {['a', 'b', 'c'].map((id) => (
-              <Skeleton key={id} className="h-16 w-full" />
-            ))}
+    <div className="h-full min-h-0 overflow-y-auto" data-testid="dashboard">
+      <div className="mx-auto flex max-w-6xl flex-col gap-8 px-10 pt-12 pb-12">
+        <header className="flex flex-wrap items-end justify-between gap-6">
+          <div className="min-w-0">
+            <p className="text-[13px] text-muted first-letter:uppercase">{today}</p>
+            <h1 className="mt-1 text-3xl font-semibold tracking-tight text-foreground">
+              {firstName ? `${greeting}, ${firstName}` : greeting}
+            </h1>
+            {data ? (
+              <p className="mt-2 text-sm text-muted">
+                {t('dashboard.summary', {
+                  clients: t('dashboard.clientsCount', { count: data.totals.clients }),
+                  connections: t('dashboard.connectionsCount', { count: data.totals.connections })
+                })}
+              </p>
+            ) : null}
           </div>
-        ) : null}
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setPaletteOpen(true)}
+              className="flex h-9 w-72 items-center gap-2 rounded-lg border border-border bg-surface px-3 text-left text-[13px] text-muted transition-colors hover:border-border-strong hover:text-foreground"
+              aria-label={t('dashboard.openSearch')}
+            >
+              <Search className="size-3.5 shrink-0" />
+              <span className="flex-1">{t('dashboard.search')}</span>
+              <kbd className="rounded border border-border px-1.5 py-0.5 font-mono text-[10px]">
+                ⌘K
+              </kbd>
+            </button>
+            {can.editsSomething ? (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button type="button" aria-label={t('dashboard.newConnection')}>
+                    <Plus />
+                    {t('dashboard.new')}
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuItem
+                    onSelect={() => openDialog({ type: 'connection', mode: 'create' })}
+                  >
+                    <Server className="size-3.5" />
+                    {t('dashboard.kind.server')}
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    onSelect={() =>
+                      openDialog({ type: 'access', mode: 'create', accessType: 'database' })
+                    }
+                  >
+                    <Database className="size-3.5" />
+                    {t('dashboard.kind.database')}
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    onSelect={() =>
+                      openDialog({ type: 'access', mode: 'create', accessType: 'api' })
+                    }
+                  >
+                    <Globe className="size-3.5" />
+                    {t('dashboard.kind.api')}
+                  </DropdownMenuItem>
+                  {can.createClient ? (
+                    <DropdownMenuItem
+                      onSelect={() => openDialog({ type: 'client', mode: 'create' })}
+                    >
+                      <UserPlus className="size-3.5" />
+                      {t('dashboard.newClient')}
+                    </DropdownMenuItem>
+                  ) : null}
+                </DropdownMenuContent>
+              </DropdownMenu>
+            ) : null}
+          </div>
+        </header>
 
+        {isLoading ? <Skeleton className="h-28 w-full" /> : null}
         {isError ? <p className="text-sm text-muted">{t('dashboard.loadError')}</p> : null}
 
         {data ? (
-          <div className="flex min-h-full flex-col gap-5">
-            <div className="flex shrink-0 flex-wrap items-center gap-4">
-              <div className="grid min-w-[24rem] flex-1 grid-cols-3 gap-4">
-                <StatChip
-                  label={t('dashboard.totals.clients')}
-                  value={data.totals.clients}
-                  to="/connections"
-                />
-                <StatChip
-                  label={t('dashboard.totals.connections')}
-                  value={data.totals.connections}
-                  to="/connections"
-                />
-                <StatChip
-                  label={t('dashboard.totals.favorites')}
-                  value={data.totals.favorites}
-                  to="/favorites"
-                />
-              </div>
-              <div className="flex flex-wrap gap-2">
-                {can.editsSomething ? (
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                      <Button type="button" size="sm">
-                        <Plus className="size-3.5" />
-                        {t('dashboard.newConnection')}
-                      </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end">
-                      <DropdownMenuItem
-                        onSelect={() => openDialog({ type: 'connection', mode: 'create' })}
+          <>
+            <section>
+              <SectionTitle>{t('dashboard.continue')}</SectionTitle>
+              {data.recent.length === 0 ? (
+                <p className="text-sm text-muted">{t('dashboard.recentEmpty')}</p>
+              ) : (
+                <ul className="grid grid-cols-[repeat(auto-fill,minmax(14rem,1fr))] gap-3">
+                  {data.recent.slice(0, 4).map((c) => (
+                    <li key={c.id}>
+                      <button
+                        type="button"
+                        onClick={() => openConnection(c)}
+                        className="group flex w-full flex-col gap-4 rounded-xl border border-border bg-surface p-4 text-left transition-colors hover:border-border-strong hover:bg-surface-elevated/50"
                       >
-                        <Server className="size-3.5" />
-                        {t('dashboard.kind.server')}
-                      </DropdownMenuItem>
-                      <DropdownMenuItem
-                        onSelect={() =>
-                          openDialog({ type: 'access', mode: 'create', accessType: 'database' })
-                        }
-                      >
-                        <Database className="size-3.5" />
-                        {t('dashboard.kind.database')}
-                      </DropdownMenuItem>
-                      <DropdownMenuItem
-                        onSelect={() =>
-                          openDialog({ type: 'access', mode: 'create', accessType: 'api' })
-                        }
-                      >
-                        <Globe className="size-3.5" />
-                        {t('dashboard.kind.api')}
-                      </DropdownMenuItem>
-                    </DropdownMenuContent>
-                  </DropdownMenu>
-                ) : null}
-                {can.createClient ? (
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="secondary"
-                    onClick={() => openDialog({ type: 'client', mode: 'create' })}
-                  >
-                    <UserPlus className="size-3.5" />
-                    {t('dashboard.newClient')}
-                  </Button>
-                ) : null}
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="outline"
-                  onClick={() => navigate('/connections')}
-                >
-                  {t('dashboard.viewConnections')}
-                </Button>
-              </div>
-            </div>
+                        <span className="flex items-center justify-between">
+                          <ConnectionIcon connection={c} />
+                          <span className="text-[11px] text-faint">
+                            {c.lastConnectedAt
+                              ? relativeTime(c.lastConnectedAt, i18n.language)
+                              : ''}
+                          </span>
+                        </span>
+                        <span className="min-w-0">
+                          <span className="block truncate text-sm font-medium text-foreground">
+                            {c.name}
+                          </span>
+                          <span className="mt-0.5 block truncate font-mono text-[11px] text-muted">
+                            {c.host}
+                          </span>
+                        </span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
 
-            <div className="grid shrink-0 auto-rows-[16rem] gap-4 lg:grid-cols-2">
-              <Widget
-                title={t('dashboard.favorites')}
-                icon={Star}
-                empty={t('dashboard.favoritesEmpty')}
-              >
-                {data.favorites.map((c) => (
-                  <ConnectionRow key={c.id} connection={c} />
-                ))}
-              </Widget>
+            {data.favorites.length > 0 ? (
+              <section>
+                <SectionTitle>{t('dashboard.favorites')}</SectionTitle>
+                <div className="flex flex-wrap gap-2">
+                  {data.favorites.map((c) => (
+                    <button
+                      key={c.id}
+                      type="button"
+                      onClick={() => openConnection(c)}
+                      className="flex items-center gap-2 rounded-full border border-border bg-surface py-1 pr-3 pl-1 text-[13px] text-foreground transition-colors hover:border-border-strong"
+                    >
+                      <ConnectionIcon connection={c} small />
+                      {c.name}
+                    </button>
+                  ))}
+                </div>
+              </section>
+            ) : null}
 
-              <Widget
-                title={t('dashboard.recent')}
-                icon={Clock3}
-                empty={t('dashboard.recentEmpty')}
-              >
-                {data.recent.map((c) => (
-                  <ConnectionRow key={c.id} connection={c} />
-                ))}
-              </Widget>
+            <div className="grid gap-8 lg:grid-cols-2">
+              <section>
+                <SectionTitle>{t('dashboard.mostUsed')}</SectionTitle>
+                {data.mostUsed.length === 0 ? (
+                  <p className="text-sm text-muted">{t('dashboard.mostUsedEmpty')}</p>
+                ) : (
+                  <ul className="-mr-2 flex max-h-72 flex-col gap-1 overflow-y-auto pr-2">
+                    {data.mostUsed.map((c) => (
+                      <li key={c.id}>
+                        <button
+                          type="button"
+                          onClick={() => openConnection(c)}
+                          className="flex w-full items-center gap-3 rounded-lg px-2 py-2 text-left transition-colors hover:bg-surface-elevated/60"
+                        >
+                          <ConnectionIcon connection={c} small />
+                          <span className="min-w-0 flex-1">
+                            <span className="flex items-baseline justify-between gap-2">
+                              <span className="truncate text-[13px] text-foreground">{c.name}</span>
+                              <span className="shrink-0 text-[11px] text-faint tabular-nums">
+                                {t('dashboard.accessCount', { count: c.accessCount })}
+                              </span>
+                            </span>
+                            <span className="mt-1.5 block h-1 overflow-hidden rounded-full bg-surface-elevated">
+                              <span
+                                className="block h-full rounded-full bg-accent/70"
+                                style={{ width: `${(c.accessCount / maxUses) * 100}%` }}
+                              />
+                            </span>
+                          </span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </section>
 
-              <Widget
-                title={t('dashboard.mostUsed')}
-                icon={Zap}
-                empty={t('dashboard.mostUsedEmpty')}
-              >
-                {data.mostUsed.map((c) => (
-                  <ConnectionRow
-                    key={c.id}
-                    connection={c}
-                    meta={t('dashboard.accessCount', { count: c.accessCount })}
-                  />
-                ))}
-              </Widget>
-
-              <Widget
-                title={t('dashboard.activity')}
-                icon={LayoutDashboard}
-                empty={t('dashboard.activityEmpty')}
-              >
-                {data.activity.slice(0, ACTIVITY_LIMIT).map((entry) => (
-                  <ActivityRow key={entry.id} entry={entry} overview={data} accesses={accesses} />
-                ))}
-              </Widget>
+              <section>
+                <SectionTitle>{t('dashboard.activity')}</SectionTitle>
+                {data.activity.length === 0 ? (
+                  <p className="text-sm text-muted">{t('dashboard.activityEmpty')}</p>
+                ) : (
+                  <div className="-ml-2 max-h-72 overflow-y-auto pr-2 pl-2">
+                    <ol className="relative flex flex-col border-l border-border pl-4">
+                      {data.activity.slice(0, ACTIVITY_LIMIT).map((entry) => (
+                        <ActivityRow
+                          key={entry.id}
+                          entry={entry}
+                          overview={data}
+                          accesses={accesses}
+                        />
+                      ))}
+                    </ol>
+                  </div>
+                )}
+              </section>
             </div>
 
             <RecentUpdatesWidget />
             <ConnectionHealthWidget />
-          </div>
+          </>
         ) : null}
       </div>
     </div>
   )
 }
 
-function StatChip({
-  label,
-  value,
-  to
-}: {
-  label: string
-  value: number
-  to: string
-}): React.JSX.Element {
+function SectionTitle({ children }: { children: React.ReactNode }): React.JSX.Element {
   return (
-    <WorkspaceLink
-      to={to}
-      className="rounded-xl border border-border bg-surface px-4 py-3 transition-colors hover:bg-surface-elevated"
-    >
-      <p className="text-xs text-muted">{label}</p>
-      <p className="mt-1 text-2xl font-semibold tabular-nums text-foreground">{value}</p>
-    </WorkspaceLink>
+    <h2 className="mb-3 text-[12px] font-medium tracking-wide text-faint uppercase">{children}</h2>
   )
 }
 
-function Widget({
-  title,
-  icon: Icon,
-  empty,
-  children
-}: {
-  title: string
-  icon: typeof Star
-  empty: string
-  children: React.ReactNode
-}): React.JSX.Element {
-  const items = Array.isArray(children) ? children.filter(Boolean) : [children]
-  const hasItems = items.some(Boolean)
-
-  return (
-    <section className="flex min-h-0 flex-col overflow-hidden rounded-xl border border-border bg-surface">
-      <header className="flex shrink-0 items-center gap-2 border-b border-border px-4 py-2.5">
-        <Icon className="size-3.5 text-muted" />
-        <h2 className="text-[13px] font-semibold text-foreground">{title}</h2>
-      </header>
-      <ScrollArea className="min-h-0 flex-1">
-        <ul className="divide-y divide-border">
-          {hasItems ? children : <li className="px-4 py-4 text-[13px] text-muted">{empty}</li>}
-        </ul>
-      </ScrollArea>
-    </section>
-  )
+function openConnection(connection: Connection): void {
+  void openConnectionSession(connection.id, {
+    title: connection.name,
+    protocol: connection.protocol,
+    sessionKind: sessionKindForProtocol(connection.protocol),
+    username: connection.username,
+    host: connection.host
+  }).catch(() => undefined)
 }
 
-function ConnectionRow({
+function ConnectionIcon({
   connection,
-  meta
+  small = false
 }: {
   connection: Connection
-  meta?: string
+  small?: boolean
 }): React.JSX.Element {
   return (
-    <li>
-      <button
-        type="button"
-        className="flex w-full items-center gap-2 px-4 py-2 text-left transition-colors hover:bg-surface-elevated/60"
-        onClick={() =>
-          void openConnectionSession(connection.id, {
-            title: connection.name,
-            protocol: connection.protocol,
-            sessionKind: sessionKindForProtocol(connection.protocol),
-            username: connection.username,
-            host: connection.host
-          }).catch(() => undefined)
-        }
-      >
-        <InventoryIcon
-          className="size-3.5 text-muted"
-          icon={connection.icon}
-          protocol={connection.protocol}
-        />
-        <div className="min-w-0 flex-1">
-          <p className="truncate text-sm text-foreground">{connection.name}</p>
-          <p className="truncate font-mono text-[11px] text-muted">
-            {connection.host}:{connection.port}
-            {meta ? ` · ${meta}` : ''}
-          </p>
-        </div>
-        <Badge variant="outline" className="uppercase">
-          {connection.protocol}
-        </Badge>
-      </button>
-    </li>
+    <span
+      aria-hidden
+      className={cn(
+        'flex shrink-0 items-center justify-center bg-sky-500/15 text-sky-400',
+        small ? 'size-6 rounded-full' : 'size-9 rounded-lg'
+      )}
+    >
+      <InventoryIcon
+        className={small ? 'size-3.5' : 'size-[18px]'}
+        icon={connection.icon}
+        protocol={connection.protocol}
+      />
+    </span>
   )
 }
 
@@ -329,7 +311,7 @@ function ActivityRow({
   overview: StatsOverview
   accesses: Access[]
 }): React.JSX.Element {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const connection =
     overview.recent.find((c) => c.id === entry.connectionId) ??
     overview.mostUsed.find((c) => c.id === entry.connectionId) ??
@@ -344,21 +326,30 @@ function ActivityRow({
     : (connection?.name ?? t('dashboard.connection'))
 
   return (
-    <li>
+    <li className="relative">
+      <span
+        aria-hidden
+        className={cn(
+          'absolute top-3.5 -left-[21px] size-2.5 rounded-full ring-4 ring-background',
+          entry.success ? 'bg-emerald-400' : 'bg-red-400'
+        )}
+      />
       <WorkspaceLink
         to={href}
-        className="flex items-center justify-between gap-2 px-4 py-2 transition-colors hover:bg-surface-elevated/60"
+        className="flex items-center justify-between gap-3 rounded-lg px-2 py-2 transition-colors hover:bg-surface-elevated/60"
       >
-        <div className="min-w-0">
-          <p className="truncate text-sm text-foreground">{name}</p>
-          <p className="font-mono text-[11px] text-muted">
-            {formatRelativeDate(entry.connectedAt)}
-            {entry.durationMs != null ? ` · ${formatDuration(entry.durationMs)}` : ''}
-          </p>
-        </div>
-        <StatusPill tone={entry.success ? 'success' : 'error'}>
-          {entry.success ? t('dashboard.ok') : t('dashboard.failed')}
-        </StatusPill>
+        <span className="min-w-0">
+          <span className="block truncate text-[13px] text-foreground">
+            {name}
+            {entry.success ? null : (
+              <span className="ml-2 text-xs text-red-400">{t('dashboard.failed')}</span>
+            )}
+          </span>
+        </span>
+        <span className="shrink-0 text-[11px] text-faint tabular-nums">
+          {relativeTime(entry.connectedAt, i18n.language)}
+          {entry.durationMs != null ? ` · ${formatDuration(entry.durationMs)}` : ''}
+        </span>
       </WorkspaceLink>
     </li>
   )

@@ -19,6 +19,7 @@ import { SessionStatusBar } from '@renderer/features/sessions/SessionStatusBar'
 import { TerminalContextMenu } from '@renderer/features/sessions/TerminalContextMenu'
 import { TerminalCwdPanel } from '@renderer/features/sessions/TerminalCwdPanel'
 import { TerminalFindBar } from '@renderer/features/sessions/TerminalFindBar'
+import { SnippetsMenu } from '@renderer/features/snippets/SnippetsMenu'
 import { useClaudeUsage } from '@renderer/hooks/use-claude-usage'
 import { useConnection } from '@renderer/hooks/use-connections'
 import { useCanRevealConnectionPassword } from '@renderer/hooks/use-permissions'
@@ -36,6 +37,7 @@ import {
 import { applyTerminalLigatures } from '@renderer/lib/terminal/ligatures'
 import { terminalRightClickSelectsWord } from '@renderer/lib/terminal/middle-button'
 import { attachPromptMarks } from '@renderer/lib/terminal/prompt-marks'
+import { recordTerminalOutput } from '@renderer/lib/terminal/terminal-activity'
 import { toastError, toastSuccess, toastWarning } from '@renderer/lib/toast'
 import { cn } from '@renderer/lib/utils'
 import { getXtermTheme } from '@renderer/lib/xterm-theme'
@@ -397,6 +399,7 @@ export function TerminalView({
         const bytes = coerceBytes(message.data)
         if (bytes) {
           setAwaitingOutput(false)
+          recordTerminalOutput(sessionId, bytes)
           writeFollowing(term, bytes)
         }
         return
@@ -739,6 +742,14 @@ export function TerminalView({
           >
             {t('connection.terminalCwd.badge')}
           </button>
+        ) : null}
+        {sessionId ? (
+          <SnippetsMenu
+            onInsert={(command, run) => {
+              const text = command.replace(/\r?\n/g, '\r')
+              writeSessionCommand(sessionId, run ? `${text}\r` : text)
+            }}
+          />
         ) : null}
         <button
           type="button"

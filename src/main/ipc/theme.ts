@@ -5,9 +5,11 @@ import { isAppLocale } from '../close-to-tray'
 import { getLaunchAtLogin, setLaunchAtLogin } from '../login-item'
 import {
   getCloseToTrayState,
+  readNativeTitleBar,
   readVpnNotifications,
   setAppLocale,
   setCloseToTray,
+  setNativeTitleBar,
   setVpnNotifications
 } from '../window-prefs'
 import { applyAppTheme } from '../window-theme'
@@ -37,5 +39,11 @@ export function registerThemeHandlers(): void {
   )
   ipcMain.handle(IpcChannels.APP_SET_VPN_NOTIFICATIONS, (_event, enabled: unknown): boolean =>
     setVpnNotifications(app.getPath('userData'), enabled === true)
+  )
+  ipcMain.handle(IpcChannels.APP_GET_NATIVE_TITLE_BAR, (): boolean =>
+    process.platform === 'linux' ? readNativeTitleBar(app.getPath('userData')) : false
+  )
+  ipcMain.handle(IpcChannels.APP_SET_NATIVE_TITLE_BAR, (_event, enabled: unknown): boolean =>
+    setNativeTitleBar(app.getPath('userData'), enabled === true)
   )
 }

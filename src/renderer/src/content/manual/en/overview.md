@@ -36,4 +36,6 @@ The button at the top of the clients panel shows which workspace you're in; clic
 
 In **Settings**, the menu on the left jumps straight to each section (Profile, Appearance, Terminal, Updates…). In **Appearance** you pick the accent color, the density (**Compact** shows more rows), the red band on production sessions and whether the clients panel stays hidden during sessions.
 
-In **Agents**, each task shows whether it is **Running**, **Idle** or already **Merged**, and how many lines changed (+/−).
+In **Agents**, each task shows whether it is **Running**, **Idle** or already **Merged**, and how many lines changed (+/−). When the agent stops and waits, the task shows **Waiting for you** with the last lines it printed (its question), and **View changes** opens the task's diff against the base branch.
+
+On Linux, **Settings → Startup → Use the system title bar** swaps North's bar for your desktop's (applies on next start).

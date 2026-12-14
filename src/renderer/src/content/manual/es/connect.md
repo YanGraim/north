@@ -79,3 +79,12 @@ Hoy solo Connections (SSH/RDP/VNC/FTP/SFTP/Telnet) se pueden monitorear — Acce
 - Marca conexiones como favoritas para acceso rápido.
 - Varias pestañas pueden quedar abiertas; cierra con el atajo de cerrar pestaña.
 - Duplicar pestaña reabre la misma conexión en paralelo.
+
+
+## Recursos y túneles
+
+En un servidor SSH, la tarjeta **Recursos** lee disco, memoria y carga al hacer clic en **Leer ahora** (solo `df` y `/proc`, no se cambia nada).
+
+La pestaña **Túneles** guarda reenvíos de puerto: elige un puerto local, el host y el puerto vistos por el servidor, y haz clic en **Abrir**. Usa `127.0.0.1:<puerto local>` en tu equipo. El túnel escucha solo en tu equipo y se cierra al salir de North.
+
+En la terminal, el botón **Snippets** guarda comandos frecuentes; Shift+clic los ejecuta. No guardes contraseñas en snippets.
