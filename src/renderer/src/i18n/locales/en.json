@@ -1183,7 +1183,46 @@
     "sessionOpened": "Session opened",
     "failedToConnect": "Failed to connect",
     "ok": "ok",
-    "failed": "failed"
+    "failed": "failed",
+    "export": "Export",
+    "kind": "Type",
+    "kinds": {
+      "all": "All",
+      "session": "Session",
+      "workflow": "Workflow",
+      "alert": "Alert",
+      "vpn": "VPN"
+    },
+    "alertUp": "Answering again",
+    "alertDown": "Stopped answering",
+    "workflowOk": "Updated {{branch}} in {{duration}}",
+    "workflowFailed": "Update of {{branch}} failed",
+    "vpnConnected": "VPN connected",
+    "vpnCancelled": "VPN connection cancelled",
+    "vpnFailed": "VPN didn't connect",
+    "detail": {
+      "title": "Details",
+      "close": "Close details",
+      "duration": "Duration",
+      "error": "Error",
+      "latency": "Latency",
+      "branch": "Branch",
+      "commits": "Commits",
+      "files": "Files changed",
+      "by": "By",
+      "trigger": "Trigger",
+      "steps": "Commits applied",
+      "open": "Open"
+    },
+    "csv": {
+      "when": "When",
+      "kind": "Type",
+      "client": "Client",
+      "environment": "Environment",
+      "item": "Item",
+      "what": "What happened",
+      "result": "Result"
+    }
   },
   "apisPage": {
     "subtitle": "Request collections, shared or per client."

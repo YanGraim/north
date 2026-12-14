@@ -1183,7 +1183,46 @@
     "sessionOpened": "Sessão aberta",
     "failedToConnect": "Falha ao conectar",
     "ok": "ok",
-    "failed": "falha"
+    "failed": "falha",
+    "export": "Exportar",
+    "kind": "Tipo",
+    "kinds": {
+      "all": "Tudo",
+      "session": "Sessão",
+      "workflow": "Workflow",
+      "alert": "Alerta",
+      "vpn": "VPN"
+    },
+    "alertUp": "Voltou a responder",
+    "alertDown": "Parou de responder",
+    "workflowOk": "Atualizou {{branch}} em {{duration}}",
+    "workflowFailed": "Atualização de {{branch}} falhou",
+    "vpnConnected": "VPN conectada",
+    "vpnCancelled": "Conexão da VPN cancelada",
+    "vpnFailed": "VPN não conectou",
+    "detail": {
+      "title": "Detalhes",
+      "close": "Fechar detalhes",
+      "duration": "Duração",
+      "error": "Erro",
+      "latency": "Latência",
+      "branch": "Branch",
+      "commits": "Commits",
+      "files": "Arquivos alterados",
+      "by": "Por",
+      "trigger": "Origem",
+      "steps": "Commits aplicados",
+      "open": "Abrir"
+    },
+    "csv": {
+      "when": "Quando",
+      "kind": "Tipo",
+      "client": "Cliente",
+      "environment": "Ambiente",
+      "item": "Item",
+      "what": "O que houve",
+      "result": "Resultado"
+    }
   },
   "apisPage": {
     "subtitle": "Coleções de requisições, gerais ou de um cliente."
