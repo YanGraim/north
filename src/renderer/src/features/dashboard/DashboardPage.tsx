@@ -202,7 +202,7 @@ export function DashboardPage(): React.JSX.Element {
                 {data.mostUsed.length === 0 ? (
                   <p className="text-sm text-muted">{t('dashboard.mostUsedEmpty')}</p>
                 ) : (
-                  <ul className="flex flex-col gap-1">
+                  <ul className="-mr-2 flex max-h-72 flex-col gap-1 overflow-y-auto pr-2">
                     {data.mostUsed.map((c) => (
                       <li key={c.id}>
                         <button
@@ -237,7 +237,7 @@ export function DashboardPage(): React.JSX.Element {
                 {data.activity.length === 0 ? (
                   <p className="text-sm text-muted">{t('dashboard.activityEmpty')}</p>
                 ) : (
-                  <ol className="relative flex flex-col border-l border-border pl-4">
+                  <ol className="relative -mr-2 flex max-h-72 flex-col overflow-y-auto border-l border-border pr-2 pl-4">
                     {data.activity.slice(0, ACTIVITY_LIMIT).map((entry) => (
                       <ActivityRow
                         key={entry.id}
