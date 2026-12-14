@@ -34,7 +34,7 @@ function DialogOverlay({
   return (
     <DialogPrimitive.Overlay
       data-slot="dialog-overlay"
-      className={cn('fixed inset-0 z-[90] bg-black/60', className)}
+      className={cn('fixed inset-0 z-[90] bg-black/55 backdrop-blur-[2px]', className)}
       {...props}
     />
   )
@@ -77,7 +77,7 @@ function DialogContent({
         ref={contentRef}
         data-slot="dialog-content"
         className={cn(
-          'fixed top-1/2 left-1/2 z-[100] grid w-full max-w-lg -translate-x-1/2 -translate-y-1/2 gap-4 rounded-lg border border-border bg-surface p-5 shadow-lg outline-none',
+          'fixed top-1/2 left-1/2 z-[100] grid w-full max-w-lg -translate-x-1/2 -translate-y-1/2 gap-5 rounded-xl border border-border-strong bg-surface p-6 shadow-2xl outline-none',
           className
         )}
         style={{ ...style, pointerEvents: 'auto' }}
@@ -133,7 +133,7 @@ function DialogFooter({ className, ...props }: React.ComponentProps<'div'>): Rea
   return (
     <div
       data-slot="dialog-footer"
-      className={cn('flex flex-col-reverse gap-2 sm:flex-row sm:justify-end', className)}
+      className={cn('flex flex-col-reverse gap-2 pt-1 sm:flex-row sm:justify-end', className)}
       {...props}
     />
   )
@@ -146,7 +146,7 @@ function DialogTitle({
   return (
     <DialogPrimitive.Title
       data-slot="dialog-title"
-      className={cn('text-sm font-medium text-foreground', className)}
+      className={cn('text-base font-semibold text-foreground', className)}
       {...props}
     />
   )
@@ -159,7 +159,7 @@ function DialogDescription({
   return (
     <DialogPrimitive.Description
       data-slot="dialog-description"
-      className={cn('text-xs text-muted', className)}
+      className={cn('text-sm leading-relaxed text-muted', className)}
       {...props}
     />
   )

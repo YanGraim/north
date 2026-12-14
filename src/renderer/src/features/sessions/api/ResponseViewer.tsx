@@ -153,9 +153,9 @@ export function ResponseViewer({
                 <Button
                   type="button"
                   variant="ghost"
-                  size="sm"
+                  size="xs"
                   className={cn(
-                    'h-5 px-2 text-xs',
+                    '',
                     pretty
                       ? 'bg-surface-elevated text-foreground'
                       : 'text-muted hover:text-foreground'
@@ -168,9 +168,9 @@ export function ResponseViewer({
                 <Button
                   type="button"
                   variant="ghost"
-                  size="sm"
+                  size="xs"
                   className={cn(
-                    'h-5 px-2 text-xs',
+                    '',
                     !pretty
                       ? 'bg-surface-elevated text-foreground'
                       : 'text-muted hover:text-foreground'
@@ -184,8 +184,7 @@ export function ResponseViewer({
               <Button
                 type="button"
                 variant="ghost"
-                size="icon"
-                className="size-6"
+                size="icon-xs"
                 aria-label={t('api.studio.find')}
                 onClick={() => setFindOpen(true)}
               >
@@ -194,8 +193,7 @@ export function ResponseViewer({
               <Button
                 type="button"
                 variant="ghost"
-                size="icon"
-                className="size-6"
+                size="icon-xs"
                 aria-label={t('api.studio.copy')}
                 onClick={copyBody}
               >
@@ -209,7 +207,7 @@ export function ResponseViewer({
           <div className="shrink-0 border-b border-border px-2 py-1.5">
             <button
               type="button"
-              className="flex w-full items-center gap-1 text-left text-xs text-red-400"
+              className="flex w-full items-center gap-1 text-left text-xs text-red-400 hover:text-red-300"
               onClick={() => setErrorOpen((open) => !open)}
             >
               {errorOpen ? <ChevronDown className="size-3" /> : <ChevronUp className="size-3" />}
@@ -255,8 +253,7 @@ export function ResponseViewer({
             <Button
               type="button"
               variant="ghost"
-              size="icon"
-              className="size-6"
+              size="icon-xs"
               disabled={matches.length === 0}
               aria-label={t('api.studio.findPrevious')}
               onClick={() => runFind('prev')}
@@ -266,21 +263,14 @@ export function ResponseViewer({
             <Button
               type="button"
               variant="ghost"
-              size="icon"
-              className="size-6"
+              size="icon-xs"
               disabled={matches.length === 0}
               aria-label={t('api.studio.findNext')}
               onClick={() => runFind('next')}
             >
               <ChevronDown className="size-3.5" />
             </Button>
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              className="size-6"
-              onClick={() => setFindOpen(false)}
-            >
+            <Button type="button" variant="ghost" size="icon-xs" onClick={() => setFindOpen(false)}>
               <X className="size-3.5" />
             </Button>
           </search>

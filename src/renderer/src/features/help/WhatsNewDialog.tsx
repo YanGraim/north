@@ -96,7 +96,6 @@ export function WhatsNewDialog(): React.JSX.Element | null {
               type="button"
               variant="ghost"
               size="sm"
-              className="h-8"
               onClick={() => {
                 dismiss()
                 navigate(`/settings/manual?chapter=${manualChapter}`)
@@ -107,7 +106,7 @@ export function WhatsNewDialog(): React.JSX.Element | null {
           ) : (
             <span />
           )}
-          <Button type="button" size="sm" className="h-8" onClick={() => dismiss()}>
+          <Button type="button" size="sm" onClick={() => dismiss()}>
             {t('whatsNew.dismiss')}
           </Button>
         </DialogFooter>

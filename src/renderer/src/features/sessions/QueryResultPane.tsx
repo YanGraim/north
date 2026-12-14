@@ -227,7 +227,9 @@ export function QueryResultPane({
           type="button"
           className={cn(
             'h-8 px-2 text-xs',
-            activePane === 'results' ? 'border-b-2 border-accent text-foreground' : 'text-muted'
+            activePane === 'results'
+              ? 'border-b-2 border-accent text-foreground'
+              : 'text-muted hover:text-foreground'
           )}
           onClick={() => onPaneChange('results')}
         >
@@ -238,7 +240,9 @@ export function QueryResultPane({
             type="button"
             className={cn(
               'relative h-8 px-2 text-xs',
-              activePane === 'messages' ? 'border-b-2 border-accent text-foreground' : 'text-muted'
+              activePane === 'messages'
+                ? 'border-b-2 border-accent text-foreground'
+                : 'text-muted hover:text-foreground'
             )}
             onClick={() => onPaneChange('messages')}
             data-testid="studio-messages-tab"
@@ -362,8 +366,8 @@ export function QueryResultPane({
               <Button
                 type="button"
                 variant="outline"
-                size="sm"
-                className="h-5 gap-1 px-1.5 text-[11px]"
+                size="xs"
+                className="gap-1"
                 data-testid="studio-save"
                 disabled={!canSave}
                 title={saveDisabledReason ?? undefined}
@@ -375,8 +379,8 @@ export function QueryResultPane({
               <Button
                 type="button"
                 variant="ghost"
-                size="sm"
-                className="h-5 gap-1 px-1.5 text-[11px]"
+                size="xs"
+                className="gap-1"
                 data-testid="studio-discard"
                 onClick={onDiscard}
               >

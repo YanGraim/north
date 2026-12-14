@@ -44,3 +44,12 @@ import { InventoryIcon } from '@renderer/components/InventoryIcon'
 // ❌ Cores soltas fora do design system
 <div className="bg-[#7c3aed] rounded-full shadow-2xl" />
 ```
+
+## Padronização (obrigatório)
+
+- Ajuste visual vale para o **sistema inteiro**: corrija no primitivo (`components/ui`) ou no componente compartilhado e procure os outros lugares com o mesmo problema.
+- Botões: só `Button` com `size` da escala (`default` 36px, `sm` 32px, `xs` 28px, `icon`/`icon-sm`/`icon-xs`). Não sobrescrever `h-*`, `px-*` ou fonte por `className`.
+- Todo clicável tem cursor de mão e hover visível; itens de menu destacam com `surface-elevated`.
+- Telas de configuração usam `FormCard` (título, descrição, campos, rodapé com ações à direita; `tone="danger"` para excluir).
+- Modais usam `Dialog`/`AlertDialog` sem sobrescrever padding, raio ou tipografia.
+- Detalhes em `docs/05-design-system.md` → "Padrões de interação".

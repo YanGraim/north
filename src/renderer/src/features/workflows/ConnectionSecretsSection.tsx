@@ -49,73 +49,76 @@ export function ConnectionSecretsSection({
         <p className="text-xs text-muted">
           Opcionais. Use só se um workflow marcar Git/Sudo em Credenciais.
         </p>
-        {SECRET_FIELDS.map((field) => {
-          const defined = kindDefined(field.kind)
-          return (
-            <div key={field.kind} className="space-y-1.5">
-              <div className="flex items-center justify-between gap-2">
-                <Label htmlFor={`secret-${field.kind}`}>{field.label}</Label>
-                {defined ? (
-                  <span className="flex items-center gap-1 text-xs text-muted">
-                    <KeyRound className="size-3" />
-                    Definido (vault)
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon"
-                      className="size-6"
-                      aria-label={`Remover ${field.label}`}
-                      data-testid={`connection-secret-delete-${field.kind}`}
-                      onClick={() =>
-                        void deleteSecret.mutateAsync({
+        <div className="grid gap-4 @3xl:grid-cols-3">
+          {SECRET_FIELDS.map((field) => {
+            const defined = kindDefined(field.kind)
+            return (
+              <div key={field.kind} className="space-y-1.5">
+                <div className="flex items-center justify-between gap-2">
+                  <Label htmlFor={`secret-${field.kind}`}>{field.label}</Label>
+                  {defined ? (
+                    <span className="flex items-center gap-1 text-xs text-muted">
+                      <KeyRound className="size-3" />
+                      Definido (vault)
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon-xs"
+                        aria-label={`Remover ${field.label}`}
+                        data-testid={`connection-secret-delete-${field.kind}`}
+                        onClick={() =>
+                          void deleteSecret.mutateAsync({
+                            connectionId,
+                            kind: field.kind
+                          })
+                        }
+                      >
+                        <Trash2 className="size-3" />
+                      </Button>
+                    </span>
+                  ) : null}
+                </div>
+                <div className="flex gap-2">
+                  <Input
+                    id={`secret-${field.kind}`}
+                    type={'password' in field && field.password ? 'password' : 'text'}
+                    placeholder={defined ? '••••••••' : field.placeholder}
+                    value={drafts[field.kind] ?? ''}
+                    data-testid={`connection-secret-value-${field.kind}`}
+                    onChange={(e) =>
+                      setDrafts((prev) => ({ ...prev, [field.kind]: e.target.value }))
+                    }
+                  />
+                  <Button
+                    type="button"
+                    size="sm"
+                    data-testid={`connection-secret-save-${field.kind}`}
+                    disabled={!drafts[field.kind]}
+                    onClick={() => {
+                      const secret = drafts[field.kind]
+                      if (!secret) return
+                      void setSecret
+                        .mutateAsync({
                           connectionId,
-                          kind: field.kind
+                          kind: field.kind,
+                          secret
                         })
-                      }
-                    >
-                      <Trash2 className="size-3" />
-                    </Button>
-                  </span>
-                ) : null}
+                        .then(() =>
+                          setDrafts((prev) => {
+                            const next = { ...prev }
+                            delete next[field.kind]
+                            return next
+                          })
+                        )
+                    }}
+                  >
+                    Salvar
+                  </Button>
+                </div>
               </div>
-              <div className="flex gap-2">
-                <Input
-                  id={`secret-${field.kind}`}
-                  type={'password' in field && field.password ? 'password' : 'text'}
-                  placeholder={defined ? '••••••••' : field.placeholder}
-                  value={drafts[field.kind] ?? ''}
-                  data-testid={`connection-secret-value-${field.kind}`}
-                  onChange={(e) => setDrafts((prev) => ({ ...prev, [field.kind]: e.target.value }))}
-                />
-                <Button
-                  type="button"
-                  size="sm"
-                  data-testid={`connection-secret-save-${field.kind}`}
-                  disabled={!drafts[field.kind]}
-                  onClick={() => {
-                    const secret = drafts[field.kind]
-                    if (!secret) return
-                    void setSecret
-                      .mutateAsync({
-                        connectionId,
-                        kind: field.kind,
-                        secret
-                      })
-                      .then(() =>
-                        setDrafts((prev) => {
-                          const next = { ...prev }
-                          delete next[field.kind]
-                          return next
-                        })
-                      )
-                  }}
-                >
-                  Salvar
-                </Button>
-              </div>
-            </div>
-          )
-        })}
+            )
+          })}
+        </div>
       </div>
     </DetailSection>
   )

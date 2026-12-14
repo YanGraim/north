@@ -91,8 +91,7 @@ export function UpdateRow({
         {update.commits.length > 0 ? (
           <Button
             variant="outline"
-            size="sm"
-            className="h-7 text-xs"
+            size="xs"
             onClick={() => setNotesOpen(true)}
             data-testid="release-notes-open"
           >

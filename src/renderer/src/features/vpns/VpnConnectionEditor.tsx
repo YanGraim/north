@@ -11,6 +11,7 @@ import {
 import { useImportOvpn, useUpdateVpn } from '@renderer/hooks/use-vpn'
 import { isWindowsPlatform } from '@renderer/lib/platform'
 import { toastError, toastSuccess } from '@renderer/lib/toast'
+import { cn } from '@renderer/lib/utils'
 import {
   applyConnectionEdit,
   type GatewayKind,
@@ -67,7 +68,11 @@ export function VpnConnectionEditor({ profile }: { profile: VpnProfile }): React
   const valid = draft.gateway.trim() && draft.username.trim()
 
   return (
-    <form className="space-y-3" onSubmit={save} data-testid="vpn-connection-editor">
+    <form
+      className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_8rem]"
+      onSubmit={save}
+      data-testid="vpn-connection-editor"
+    >
       <Row id="vpn-edit-kind" label={t('vpn.edit.type')}>
         <Select
           value={draft.kind}
@@ -85,7 +90,11 @@ export function VpnConnectionEditor({ profile }: { profile: VpnProfile }): React
           </SelectContent>
         </Select>
       </Row>
-      <Row id="vpn-edit-gateway" label={t('vpn.wizard.remoteGateway')}>
+      <Row
+        id="vpn-edit-gateway"
+        label={t('vpn.wizard.remoteGateway')}
+        half={draft.kind === 'fortinet-sslvpn'}
+      >
         <Input
           id="vpn-edit-gateway"
           className="font-mono"
@@ -95,10 +104,10 @@ export function VpnConnectionEditor({ profile }: { profile: VpnProfile }): React
         />
       </Row>
       {draft.kind === 'fortinet-sslvpn' ? (
-        <Row id="vpn-edit-port" label={t('vpn.wizard.customPort')}>
+        <Row id="vpn-edit-port" label={t('vpn.wizard.customPort')} half>
           <Input
             id="vpn-edit-port"
-            className="w-28 font-mono"
+            className="font-mono"
             inputMode="numeric"
             value={String(draft.port)}
             onChange={(e) => set({ port: Number(e.target.value.replace(/\D/g, '')) || 0 })}
@@ -180,7 +189,7 @@ export function VpnConnectionEditor({ profile }: { profile: VpnProfile }): React
           onChange={(e) => set({ username: e.target.value })}
         />
       </Row>
-      <div className="flex justify-end gap-2">
+      <div className="-mx-5 -mb-5 mt-1 flex justify-end gap-2 border-t border-border px-5 py-3 sm:col-span-2">
         {dirty ? (
           <Button
             type="button"
@@ -278,14 +287,17 @@ function parseDomains(text: string): string[] | undefined {
 function Row({
   id,
   label,
+  half,
   children
 }: {
   id: string
   label: string
+  /** Shares the row with the next field (gateway + port). */
+  half?: boolean
   children: React.ReactNode
 }): React.JSX.Element {
   return (
-    <div className="space-y-1.5">
+    <div className={cn('space-y-1.5', !half && 'sm:col-span-2')}>
       <Label htmlFor={id}>{label}</Label>
       {children}
     </div>

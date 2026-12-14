@@ -32,12 +32,14 @@ export const DEFAULT_MONO_FONT_SIZE = 12.5
 interface UiState {
   sidebarCollapsed: boolean
   expandedTreeNodes: Record<string, boolean>
-  sidebarTagsExpanded: boolean
-  sidebarOverviewExpanded: boolean
-  sidebarClientsExpanded: boolean
-  sidebarApisExpanded: boolean
-  sidebarAgentsExpanded: boolean
   listSort: ListSort
+  inventoryView: 'list' | 'grid'
+  /** Clients kept on top of the list, on this computer. */
+  pinnedClients: string[]
+  /** Client page opened last; the Clients rail item returns to it. */
+  lastClientId: string | null
+  /** Clients panel shown over a session (⌘B). Not persisted. */
+  sessionPanelOpen: boolean
   theme: ThemePreference
   /** Bumped when automatic mode crosses 08:00 or 17:00. Not persisted. */
   automaticThemeTick: number
@@ -76,12 +78,11 @@ interface UiState {
   isTreeNodeExpanded: (id: string) => boolean
   toggleTreeNode: (id: string) => void
   setTreeNodeExpanded: (id: string, expanded: boolean) => void
-  setSidebarTagsExpanded: (expanded: boolean) => void
-  setSidebarOverviewExpanded: (expanded: boolean) => void
-  setSidebarClientsExpanded: (expanded: boolean) => void
-  setSidebarApisExpanded: (expanded: boolean) => void
-  setSidebarAgentsExpanded: (expanded: boolean) => void
   setListSort: (sort: ListSort) => void
+  setInventoryView: (view: 'list' | 'grid') => void
+  togglePinnedClient: (id: string) => void
+  setLastClientId: (id: string) => void
+  setSessionPanelOpen: (open: boolean) => void
   setTheme: (theme: ThemePreference) => void
   bumpAutomaticTheme: () => void
   setLocale: (locale: LocaleCode) => void
@@ -116,12 +117,11 @@ export const useUiStore = create<UiState>()(
     (set, get) => ({
       sidebarCollapsed: false,
       expandedTreeNodes: {},
-      sidebarTagsExpanded: true,
-      sidebarOverviewExpanded: true,
-      sidebarClientsExpanded: true,
-      sidebarApisExpanded: true,
-      sidebarAgentsExpanded: true,
-      listSort: 'name',
+      listSort: 'lastAccess',
+      inventoryView: 'list',
+      pinnedClients: [],
+      lastClientId: null,
+      sessionPanelOpen: false,
       theme: 'dark',
       automaticThemeTick: 0,
       locale: 'pt-BR',
@@ -168,12 +168,16 @@ export const useUiStore = create<UiState>()(
             [id]: expanded
           }
         })),
-      setSidebarTagsExpanded: (expanded) => set({ sidebarTagsExpanded: expanded }),
-      setSidebarOverviewExpanded: (expanded) => set({ sidebarOverviewExpanded: expanded }),
-      setSidebarClientsExpanded: (expanded) => set({ sidebarClientsExpanded: expanded }),
-      setSidebarApisExpanded: (expanded) => set({ sidebarApisExpanded: expanded }),
-      setSidebarAgentsExpanded: (expanded) => set({ sidebarAgentsExpanded: expanded }),
       setListSort: (sort) => set({ listSort: sort }),
+      setInventoryView: (view) => set({ inventoryView: view }),
+      togglePinnedClient: (id) =>
+        set((state) => ({
+          pinnedClients: state.pinnedClients.includes(id)
+            ? state.pinnedClients.filter((pinned) => pinned !== id)
+            : [...state.pinnedClients, id]
+        })),
+      setLastClientId: (id) => set({ lastClientId: id }),
+      setSessionPanelOpen: (open) => set({ sessionPanelOpen: open }),
       setTheme: (theme) => {
         if (!isThemePreference(theme)) return
         set({ theme })
@@ -216,12 +220,10 @@ export const useUiStore = create<UiState>()(
       partialize: (state) => ({
         sidebarCollapsed: state.sidebarCollapsed,
         expandedTreeNodes: state.expandedTreeNodes,
-        sidebarTagsExpanded: state.sidebarTagsExpanded,
-        sidebarOverviewExpanded: state.sidebarOverviewExpanded,
-        sidebarClientsExpanded: state.sidebarClientsExpanded,
-        sidebarApisExpanded: state.sidebarApisExpanded,
-        sidebarAgentsExpanded: state.sidebarAgentsExpanded,
         listSort: state.listSort,
+        inventoryView: state.inventoryView,
+        pinnedClients: state.pinnedClients,
+        lastClientId: state.lastClientId,
         theme: state.theme,
         locale: state.locale,
         displayName: state.displayName,

@@ -64,7 +64,7 @@ In that pane's context menu, **Add to monitoring** adds a file to the list and o
 
 ## Local terminal
 
-**Local terminal**, at the top of the sidebar (Overview) or via the Command Palette (**⌘/Ctrl+K**), opens a shell on your own machine — no host, no credential, no saved Connection. It runs in the main process, just like other terminal sessions; closing the tab ends the shell process.
+**Local terminal**, in the **Terminal** button of the fixed menu on the left or via the Command Palette (**⌘/Ctrl+K**), opens a shell on your own machine — no host, no credential, no saved Connection. It runs in the main process, just like other terminal sessions; closing the tab ends the shell process.
 
 ## Monitoring
 

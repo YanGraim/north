@@ -130,8 +130,8 @@ export function FormDataEditor({
                 <Button
                   type="button"
                   variant="ghost"
-                  size="sm"
-                  className="h-7 gap-1.5 px-2 text-xs text-muted hover:text-foreground"
+                  size="xs"
+                  className="gap-1.5 text-muted hover:text-foreground"
                   onClick={() => void pickFiles(index)}
                 >
                   <Paperclip className="size-3.5" />
@@ -154,8 +154,8 @@ export function FormDataEditor({
               <Button
                 type="button"
                 variant="ghost"
-                size="icon"
-                className="size-7 text-muted opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100"
+                size="icon-xs"
+                className="text-muted opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100"
                 aria-label={t('common.delete')}
                 onClick={() => onChange(items.filter((_, i) => i !== index))}
               >

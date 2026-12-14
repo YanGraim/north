@@ -17,7 +17,8 @@
     "settings": "Settings",
     "newClient": "New client",
     "newTag": "New tag",
-    "vpns": "VPNs"
+    "vpns": "VPNs",
+    "search": "Search clients and connections"
   },
   "settings": {
     "title": "Settings",
@@ -164,7 +165,8 @@
       "adminSees": "As an admin, you see and edit everything in the organization.",
       "memberSees_one": "You only see what was granted to you or your teams: {{count}} item (with everything under it).",
       "memberSees_other": "You only see what was granted to you or your teams: {{count}} items (with everything under them)."
-    }
+    },
+    "sectionsNav": "Settings sections"
   },
   "help": {
     "title": "Manual",
@@ -322,7 +324,8 @@
     "details": {
       "startupDirectory": "Initial directory",
       "logFiles": "Log files",
-      "follow": "Follow"
+      "follow": "Follow",
+      "path": "Path"
     },
     "session": {
       "startupDirectoryUnavailable": "Couldn't open {{path}}. Files opened in the login directory."
@@ -788,7 +791,8 @@
       "credentials": "Credentials",
       "saved": "Saved",
       "missing": "Not saved",
-      "save": "Save"
+      "save": "Save",
+      "deleteHint": "The VPN leaves North. Sessions that relied on it stop connecting it on their own."
     },
     "logs": {
       "empty": "No logs in this North session.",
@@ -804,7 +808,14 @@
         "connected": "ok",
         "error": "failed",
         "cancelled": "cancelled"
-      }
+      },
+      "attempts": "Attempts",
+      "successRate": "Success rate",
+      "lastFailure": "Last failure",
+      "when": "When",
+      "trigger": "Trigger",
+      "resultTitle": "Result",
+      "reason": "Reason"
     },
     "secrets": {
       "title": "Credentials for {{name}}",
@@ -886,7 +897,10 @@
       "none": "VPN",
       "many": "{{count}} VPNs",
       "aria": "VPN status",
-      "empty": "No VPNs yet"
+      "empty": "No VPNs yet",
+      "activeOf_one": "{{count}} of {{total}} connected",
+      "activeOf_other": "{{count}} of {{total}} connected",
+      "noneActive": "None connected · {{total}} saved"
     },
     "toast": {
       "saved": "VPN saved",
@@ -910,7 +924,8 @@
       "replaceOvpn": "Replace .ovpn file",
       "ovpnReplaced": ".ovpn file replaced",
       "dnsDomains": "Internal domains (DNS)",
-      "dnsDomainsHint": "Names in these domains use the VPN's DNS; everything else keeps your DNS. Comma-separated. Empty: IP access only. (macOS)"
+      "dnsDomainsHint": "Names in these domains use the VPN's DNS; everything else keeps your DNS. Comma-separated. Empty: IP access only. (macOS)",
+      "connectionHint": "Where the tunnel goes and which user it signs in with."
     },
     "helper": {
       "installed": "VPNs connect without asking for the administrator password.",
@@ -951,7 +966,7 @@
   "workspaces": {
     "title": "Workspace",
     "personal": "My workspace",
-    "addOrganization": "Add organization",
+    "addOrganization": "Join an organization",
     "soon": "soon",
     "unavailable": "Organizations become available with North Server. Back to My workspace.",
     "organizations": "Organizations",
@@ -1036,10 +1051,45 @@
       "submit_one": "Copy {{count}} client",
       "submit_other": "Copy {{count}} clients",
       "progress": "Copying {{done}} of {{total}}…"
-    }
+    },
+    "list": "Workspaces",
+    "onComputer": "on this computer",
+    "current": "current",
+    "clientCount_one": "{{count}} client",
+    "clientCount_other": "{{count}} clients",
+    "copyClients": "Copy clients between workspaces"
   },
   "sessions": {
-    "homeTab": "Panel"
+    "homeTab": "Panel",
+    "split": "Split: session side by side",
+    "unsplit": "Unsplit",
+    "tabsLabel": "Session tabs",
+    "new": "New session",
+    "openItem": "Open item…",
+    "find": "Search in terminal",
+    "localShell": "Local",
+    "connectedFor": "Connected for",
+    "duplicateError": "Could not duplicate the session.",
+    "layout": {
+      "label": "Layout",
+      "single": "One session",
+      "columns": "Side by side",
+      "rows": "Stacked",
+      "grid": "Grid"
+    },
+    "broadcast": {
+      "label": "Type in all",
+      "on": "Typing in {{count}} sessions",
+      "production": "Off for safety: one of the sessions is production.",
+      "unknown": "Off: one of the sessions has no environment.",
+      "few": "Open two sessions side by side."
+    },
+    "hint": {
+      "new": "new",
+      "split": "split",
+      "pane": "switch pane",
+      "clients": "clients"
+    }
   },
   "colorPicker": {
     "choose": "Choose color",
@@ -1056,6 +1106,202 @@
     "updates": {
       "ranBy": "by {{name}}",
       "removedUser": "removed user"
+    }
+  },
+  "rail": {
+    "label": "Main navigation",
+    "home": "Home",
+    "connections": "Connections",
+    "favorites": "Favorites",
+    "vpns": "VPN",
+    "agents": "Agents",
+    "history": "History",
+    "terminal": "Terminal",
+    "localTerminal": "Open local terminal",
+    "localTerminalError": "Could not open the local terminal.",
+    "settings": "Settings",
+    "clients": "Clients",
+    "apis": "APIs"
+  },
+  "clientPage": {
+    "allEnvironments": "All",
+    "environmentsLabel": "Client environments",
+    "items": "{{count}} items",
+    "continue": "Continue",
+    "filter": "Filter in {{name}}",
+    "itemsIn_one": "{{count}} item in {{place}}",
+    "itemsIn_other": "{{count}} items in {{place}}",
+    "allGroups": "All groups",
+    "editGroup": "Edit group",
+    "newEnvironment": "New environment",
+    "newGroup": "New group",
+    "empty": "Nothing here yet.",
+    "noMatch": "Nothing matches this filter.",
+    "status": "Client status",
+    "attention": "Needs attention",
+    "down": "{{name}} is down",
+    "seeDetails": "see details",
+    "somethingDown": "Something is down",
+    "notes": "Notes",
+    "noNotes": "No notes.",
+    "activityTitle": "Activity",
+    "activity": {
+      "opened": "Connected to {{name}}",
+      "failed": "Could not connect to {{name}}",
+      "added": "{{name}} added"
+    },
+    "vpnOn": "{{name}} connected",
+    "vpnOff": "{{name}} disconnected",
+    "vpnError": "{{name}} has an error",
+    "lastConnection": "last connection {{when}}",
+    "pin": "Pin to the top of the list",
+    "unpin": "Unpin from the top"
+  },
+  "historyPage": {
+    "title": "History",
+    "subtitle": "Everything that happened across your clients, in order.",
+    "period": "Period",
+    "periods": {
+      "today": "Today",
+      "week": "7 days",
+      "month": "30 days",
+      "all": "All"
+    },
+    "removed": "Removed item",
+    "loadError": "Couldn't load history",
+    "loadErrorHint": "The access records couldn't be read.",
+    "empty": "Nothing in this period",
+    "emptyHint": "Opened sessions show up here, grouped by day.",
+    "summary_one": "{{count}} record",
+    "summary_other": "{{count}} records",
+    "failures_one": "{{count}} failure",
+    "failures_other": "{{count}} failures",
+    "sessionFor": "{{duration}} session",
+    "sessionOpened": "Session opened",
+    "failedToConnect": "Failed to connect",
+    "ok": "ok",
+    "failed": "failed"
+  },
+  "apisPage": {
+    "subtitle": "Request collections, shared or per client."
+  },
+  "clientsPanel": {
+    "search": "Search everything",
+    "shortcuts": "Shortcuts",
+    "noShortcuts": "Star an item to see it here.",
+    "inUse": "In use now",
+    "all": "All clients",
+    "createFirst": "Create the first client",
+    "sessions_one": "{{count}} session",
+    "sessions_other": "{{count}} sessions",
+    "down_one": "{{count}} down",
+    "down_other": "{{count}} down"
+  },
+  "inventory": {
+    "add": "add",
+    "addItem": "Add",
+    "count_one": "{{count}} item",
+    "count_other": "{{count}} items",
+    "createFirst": "Create the first connection",
+    "welcome": "Welcome to North",
+    "welcomeBody": "Add your first client, server or access. Client, environment and group can be created right in the form.",
+    "filterAll": "Filter by name or address",
+    "connect": "Connect",
+    "open": "Open",
+    "openError": "Could not open it. Check the details and the saved password.",
+    "favorite": "Add to favorites",
+    "unfavorite": "Remove from favorites",
+    "isFavorite": "Favorite",
+    "deleteAccess": "Delete “{{name}}”?",
+    "deleteBody": "The item and its saved password will be removed.",
+    "grid": "Grid",
+    "list": "List",
+    "groups": {
+      "servers": "Servers",
+      "databases": "Databases",
+      "apis": "APIs and portals",
+      "others": "Access and files"
+    },
+    "status": {
+      "up": "Up",
+      "down": "Down",
+      "unknown": "Not monitored"
+    },
+    "sort": {
+      "label": "Sort by",
+      "lastAccess": "Last access",
+      "name": "Name"
+    },
+    "hint": {
+      "move": "move",
+      "connect": "connect",
+      "filter": "filter"
+    },
+    "create": {
+      "connection": "Server",
+      "database": "Database",
+      "api": "API",
+      "login": "Web login",
+      "other": "Other access"
+    },
+    "empty": {
+      "all": "No items yet.",
+      "favorites": "Star items to see them here.",
+      "recents": "Recently used items show up here.",
+      "tag": "No items with this tag."
+    }
+  },
+  "dashboard": {
+    "goodMorning": "Good morning",
+    "goodAfternoon": "Good afternoon",
+    "goodEvening": "Good evening",
+    "subtitle": "Infrastructure workspace",
+    "openSearch": "Open search",
+    "search": "Search connections…",
+    "loadError": "Couldn't load the stats.",
+    "totals": {
+      "clients": "Clients",
+      "connections": "Connections",
+      "favorites": "Favorites"
+    },
+    "newConnection": "New connection",
+    "kind": {
+      "server": "Server",
+      "database": "Database",
+      "api": "API"
+    },
+    "newClient": "New client",
+    "viewConnections": "View connections",
+    "favorites": "Favorites",
+    "favoritesEmpty": "No favorites yet",
+    "recent": "Recent",
+    "recentEmpty": "No recent access",
+    "mostUsed": "Most used",
+    "mostUsedEmpty": "No usage stats yet",
+    "activity": "Activity",
+    "activityEmpty": "History is empty",
+    "accessCount_one": "{{count}} access",
+    "accessCount_other": "{{count}} accesses",
+    "connection": "Connection",
+    "ok": "ok",
+    "failed": "failed",
+    "health": {
+      "title": "Monitoring",
+      "downNow_one": "{{count}} down now",
+      "downNow_other": "{{count}} down now",
+      "allUp": "all up",
+      "downsToday_one": "outage today",
+      "downsToday_other": "outages today",
+      "inWeek": "this week",
+      "isUp": "is up",
+      "backUp": "is back up",
+      "wentDown": "went down"
+    },
+    "updates": {
+      "title": "Latest updates",
+      "allClients": "All clients",
+      "today": "today",
+      "thisWeek": "this week"
     }
   }
 }

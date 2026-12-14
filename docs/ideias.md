@@ -645,3 +645,13 @@ Sem `--global`, as duas opções valem só para aquele repositório. `HTTP/1.1` 
 
 **Questões em aberto:** Item novo no inventário ou evolução dos Accesses? Escopo da primeira versão (pastas, gerador, histórico, anexos, TOTP)? Importar de CSV/Bitwarden/KeePass? Precisa de extensão de navegador ou só o app?
 
+
+### IDEIA-026 — Painel de containers com motor leve
+
+- **Status:** 💡 Ideia
+- **Prioridade:** Média
+- **Esforço do agente:** 🧠 High
+- **Registrada em:** 2026-12-11
+- **Área:** sessões / sistema
+
+**Descrição:** Painel de containers dentro do North (protótipo: tela 6 do artefato "North — nova interface"). O North orquestra um motor leve por sistema (Colima/Lima no macOS, Docker no WSL2 sem Docker Desktop no Windows, Docker nativo no Linux), com limite de memória, desligamento após inatividade, limpeza de containers parados e Docker remoto via SSH. Exige backend novo no main e ADR (nova superfície de sistema).

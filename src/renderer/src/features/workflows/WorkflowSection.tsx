@@ -63,8 +63,7 @@ export function WorkflowSection({
             <Button
               type="button"
               variant="ghost"
-              size="sm"
-              className="h-7 px-2 text-xs"
+              size="xs"
               data-testid="workflow-section-new"
               onClick={() => openCreate()}
             >
@@ -103,7 +102,7 @@ export function WorkflowSection({
                   <button
                     type="button"
                     data-testid={`workflow-item-${workflow.id}`}
-                    className="min-w-0 flex-1 truncate px-1 py-1 text-left text-sm text-foreground"
+                    className="min-w-0 flex-1 truncate rounded px-1 py-1 text-left text-sm text-foreground hover:bg-surface-elevated"
                     onClick={() => (canEdit ? openEdit(workflow) : void handleRun(workflow))}
                   >
                     {workflow.name}
@@ -111,8 +110,8 @@ export function WorkflowSection({
                   <Button
                     type="button"
                     variant="ghost"
-                    size="icon"
-                    className="size-7 shrink-0"
+                    size="icon-xs"
+                    className="shrink-0"
                     disabled={!sshOk}
                     data-testid={`workflow-run-${workflow.id}`}
                     aria-label={`Executar ${workflow.name}`}
@@ -124,8 +123,8 @@ export function WorkflowSection({
                     <Button
                       type="button"
                       variant="ghost"
-                      size="icon"
-                      className="size-7 shrink-0"
+                      size="icon-xs"
+                      className="shrink-0"
                       data-testid={`workflow-edit-${workflow.id}`}
                       aria-label={`Editar ${workflow.name}`}
                       onClick={() => openEdit(workflow)}

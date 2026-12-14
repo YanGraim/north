@@ -79,9 +79,9 @@ export function KeyValueEditor({
               <Button
                 type="button"
                 variant="ghost"
-                size="icon"
+                size="icon-xs"
                 className={cn(
-                  'size-7 text-muted opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100'
+                  'text-muted opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100'
                 )}
                 aria-label={t('common.delete')}
                 onClick={() => onChange(items.filter((_, i) => i !== index))}

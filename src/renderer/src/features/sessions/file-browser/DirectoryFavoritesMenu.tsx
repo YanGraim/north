@@ -87,8 +87,7 @@ export function DirectoryFavoritesMenu({
         <Button
           type="button"
           variant="ghost"
-          size="icon"
-          className="size-7"
+          size="icon-xs"
           aria-label={t('connection.fileBrowser.favorites')}
           data-testid="directory-favorites"
         >

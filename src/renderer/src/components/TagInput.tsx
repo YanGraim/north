@@ -79,7 +79,7 @@ export function TagInput({ value, onChange, disabled }: TagInputProps): React.JS
 
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger asChild>
-          <Button type="button" variant="outline" size="sm" disabled={disabled} className="h-8">
+          <Button type="button" variant="outline" size="sm" disabled={disabled}>
             <Plus className="size-3.5" />
             Adicionar tag
           </Button>
@@ -122,7 +122,7 @@ export function TagInput({ value, onChange, disabled }: TagInputProps): React.JS
               type="button"
               variant="secondary"
               size="sm"
-              className="h-8 w-full"
+              className="w-full"
               disabled={createTag.isPending}
               onClick={() => void handleCreate()}
             >

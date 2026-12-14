@@ -261,8 +261,7 @@ export function ReleaseNotesDialog({
                   ))}
                   <Button
                     variant="ghost"
-                    size="sm"
-                    className="h-7 text-xs"
+                    size="xs"
                     onClick={() =>
                       patchSection(si, { items: [...section.items, { kind: 'new', text: '' }] })
                     }

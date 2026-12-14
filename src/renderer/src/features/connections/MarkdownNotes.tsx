@@ -70,9 +70,9 @@ export function MarkdownNotes({ notes, className, onSave }: MarkdownNotesProps):
         <div className="flex min-w-0 items-center gap-2">
           <Button
             type="button"
-            size="sm"
+            size="xs"
             variant="ghost"
-            className="h-7 gap-1.5 px-2 text-xs text-muted"
+            className="gap-1.5 text-muted"
             onClick={() => setPreview((v) => !v)}
           >
             {preview ? <EyeOff className="size-3.5" /> : <Eye className="size-3.5" />}
@@ -81,21 +81,14 @@ export function MarkdownNotes({ notes, className, onSave }: MarkdownNotesProps):
           <div className="ml-auto flex shrink-0 items-center gap-1.5">
             <Button
               type="button"
-              size="sm"
+              size="xs"
               variant="ghost"
-              className="h-7 px-2.5 text-xs"
               disabled={saving}
               onClick={cancelEditing}
             >
               Cancelar
             </Button>
-            <Button
-              type="button"
-              size="sm"
-              className="h-7 px-3 text-xs"
-              disabled={saving}
-              onClick={() => void handleSave()}
-            >
+            <Button type="button" size="xs" disabled={saving} onClick={() => void handleSave()}>
               {saving ? 'Salvando…' : 'Salvar'}
             </Button>
           </div>

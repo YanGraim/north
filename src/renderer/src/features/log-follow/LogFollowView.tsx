@@ -237,8 +237,7 @@ export function LogFollowView({ follow, variant }: LogFollowViewProps): React.JS
           <Button
             type="button"
             variant="ghost"
-            size="icon"
-            className="size-7"
+            size="icon-xs"
             aria-label={t('connection.logFollow.popOut')}
             onClick={() => void popOut()}
           >
@@ -248,8 +247,7 @@ export function LogFollowView({ follow, variant }: LogFollowViewProps): React.JS
           <Button
             type="button"
             variant="ghost"
-            size="icon"
-            className="size-7"
+            size="icon-xs"
             aria-label={t('connection.logFollow.dock')}
             onClick={() => void dock()}
           >
@@ -259,8 +257,7 @@ export function LogFollowView({ follow, variant }: LogFollowViewProps): React.JS
         <Button
           type="button"
           variant="ghost"
-          size="icon"
-          className="size-7"
+          size="icon-xs"
           aria-label={t('connection.logFollow.close')}
           onClick={() => void close()}
         >
@@ -272,13 +269,7 @@ export function LogFollowView({ follow, variant }: LogFollowViewProps): React.JS
           <span className="min-w-0 truncate">
             {t(`connection.logFollow.errors.${follow.errorCode}`)}
           </span>
-          <Button
-            type="button"
-            variant="secondary"
-            size="sm"
-            className="h-6"
-            onClick={() => void retry()}
-          >
+          <Button type="button" variant="secondary" size="xs" onClick={() => void retry()}>
             <RotateCcw className="size-3" />
             {t('connection.logFollow.retry')}
           </Button>
@@ -290,8 +281,8 @@ export function LogFollowView({ follow, variant }: LogFollowViewProps): React.JS
           <Button
             type="button"
             variant="secondary"
-            size="sm"
-            className="absolute bottom-2 right-2 h-6"
+            size="xs"
+            className="absolute bottom-2 right-2"
             onClick={() => {
               termRef.current?.scrollToBottom()
               setPinned(true)

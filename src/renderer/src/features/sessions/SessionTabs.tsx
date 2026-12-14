@@ -1,11 +1,18 @@
 import {
-  environmentBadgeLabel,
-  environmentStatusColor,
-  hasEnvironmentContext
-} from '@renderer/lib/environment-color'
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger
+} from '@renderer/components/ui/dropdown-menu'
+import { environmentStatusColor, hasEnvironmentContext } from '@renderer/lib/environment-color'
 import { workflowRunFolderLabel } from '@renderer/lib/resolve-connection-environment'
+import { shortcutDisplayLabel } from '@renderer/lib/shortcuts'
+import { visiblePanes } from '@renderer/lib/split-view'
+import { toastError } from '@renderer/lib/toast'
 import { cn } from '@renderer/lib/utils'
+import { useCommandPaletteStore } from '@renderer/stores/command-palette-store'
 import {
+  openLocalTerminalSession,
   type SessionTab,
   sessionKindForProtocol,
   useSessionsStore,
@@ -17,8 +24,9 @@ import {
   Database,
   FolderOpen,
   Globe,
-  LayoutGrid,
+  House,
   Monitor,
+  Plus,
   SquareTerminal,
   Workflow,
   X
@@ -53,7 +61,7 @@ function protocolIconGlyph(tab: SessionTab): React.JSX.Element {
 function ProtocolIcon({ tab }: { tab: SessionTab }): React.JSX.Element {
   const showStateDot = tab.state && tab.state !== 'connected'
   return (
-    <span className="relative inline-flex shrink-0 text-accent">
+    <span className="relative inline-flex shrink-0">
       {protocolIconGlyph(tab)}
       {showStateDot ? (
         <span
@@ -87,6 +95,7 @@ function TabButton({
   tab,
   index,
   active,
+  split,
   onActivate,
   onClose,
   onDragStart,
@@ -95,6 +104,8 @@ function TabButton({
   tab: SessionTab
   index: number
   active: boolean
+  /** Shown in the right-hand half of a split. */
+  split?: boolean
   onActivate: () => void
   onClose?: () => void
   onDragStart: (index: number) => void
@@ -122,7 +133,13 @@ function TabButton({
       role="tab"
       tabIndex={0}
       aria-selected={active}
-      title={clientLabel ? `${clientLabel} — ${tab.title}` : undefined}
+      title={
+        isWorkspace
+          ? t('sessions.homeTab')
+          : clientLabel
+            ? `${clientLabel} — ${tab.title}`
+            : tab.title
+      }
       data-testid={isWorkspace ? 'session-tab-workspace' : undefined}
       draggable={!isWorkspace}
       onDragStart={() => onDragStart(index)}
@@ -141,50 +158,40 @@ function TabButton({
         }
       }}
       className={cn(
-        'group flex h-8 max-w-[17rem] shrink-0 items-center gap-1.5 border-r border-border px-2.5 text-[12px] transition-colors motion-safe:duration-150',
-        isWorkspace && 'min-w-[7.5rem] font-medium',
+        'group relative flex h-full max-w-[15rem] shrink-0 items-center gap-2.5 border-r border-border px-3.5 text-[12px] transition-colors motion-safe:duration-150',
+        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
+        isWorkspace && 'w-[46px] justify-center px-0',
         active
-          ? accent
-            ? 'text-foreground ring-1 ring-inset'
-            : 'bg-background text-foreground'
-          : accent
-            ? 'hover:text-foreground'
-            : isWorkspace
-              ? 'bg-surface-elevated/40 text-foreground/80 hover:bg-surface-elevated/70 hover:text-foreground'
-              : 'bg-surface text-muted hover:bg-surface-elevated/50 hover:text-foreground'
+          ? 'bg-background text-foreground'
+          : split
+            ? 'bg-background/60 text-foreground'
+            : 'text-muted hover:bg-surface-elevated/40 hover:text-foreground'
       )}
-      style={
-        accent
-          ? {
-              borderColor: `${accent}40`,
-              backgroundColor: active ? `${accent}26` : `${accent}14`,
-              ...(active ? { boxShadow: `inset 0 0 0 1px ${accent}59` } : {}),
-              color: active ? undefined : `${accent}cc`
-            }
-          : undefined
-      }
+      style={accent ? { boxShadow: `inset 0 2px 0 ${accent ?? 'var(--color-accent)'}` } : undefined}
     >
       {isWorkspace ? (
-        <LayoutGrid className="size-3.5 shrink-0 text-accent" />
+        <House className="size-4 shrink-0" aria-label={t('sessions.homeTab')} />
       ) : (
-        <ProtocolIcon tab={tab} />
-      )}
-      {hasContext && tab.environmentName ? (
         <span
-          className="shrink-0 font-mono text-[10px] font-semibold uppercase tracking-wide"
-          style={{ color: accent ?? undefined }}
+          className="flex size-6 shrink-0 items-center justify-center rounded-md bg-surface-elevated"
+          style={accent ? { color: accent, backgroundColor: `${accent}1f` } : undefined}
         >
-          {environmentBadgeLabel(tab.environmentName)}
+          <ProtocolIcon tab={tab} />
         </span>
-      ) : null}
-      {clientLabel ? (
-        <span className="shrink-0 truncate text-[10px] text-muted" style={{ maxWidth: '3rem' }}>
-          {clientLabel}
-        </span>
-      ) : null}
-      <span className="min-w-0 flex-1 truncate font-medium">
-        {isWorkspace ? t('sessions.homeTab') : tab.title}
+      )}
+      <span className={cn('flex min-w-0 flex-1 flex-col leading-tight', isWorkspace && 'hidden')}>
+        <span className="truncate font-medium">{tab.title}</span>
+        {!isWorkspace && (clientLabel || (hasContext && tab.environmentName)) ? (
+          <span className="truncate text-[10.5px] text-muted">
+            {[clientLabel, hasContext && tab.environmentName ? tab.environmentName : '']
+              .filter(Boolean)
+              .join(' · ')}
+          </span>
+        ) : null}
       </span>
+      {!isWorkspace && tab.state === 'connected' ? (
+        <span className="size-1.5 shrink-0 rounded-full bg-emerald-500" />
+      ) : null}
       {!isWorkspace && onClose ? (
         <button
           type="button"
@@ -195,59 +202,104 @@ function TabButton({
             onClose()
           }}
         >
-          <X className="size-3" />
+          <X className="size-3.5" />
         </button>
       ) : null}
     </div>
   )
 }
 
+function Hint({ keys, label }: { keys: string; label: string }): React.JSX.Element {
+  return (
+    <span className="whitespace-nowrap">
+      <kbd className="rounded border border-border px-1.5 py-px font-sans text-[10.5px]">
+        {keys}
+      </kbd>{' '}
+      {label}
+    </span>
+  )
+}
+
 export function SessionTabs(): React.JSX.Element {
   const tabs = useSessionsStore((s) => s.tabs)
   const activeTabId = useSessionsStore((s) => s.activeTabId)
+  const layout = useSessionsStore((s) => s.layout)
+  const paneIds = useSessionsStore((s) => s.paneIds)
   const setActiveTab = useSessionsStore((s) => s.setActiveTab)
   const closeTab = useSessionsStore((s) => s.closeTab)
   const reorderTabs = useSessionsStore((s) => s.reorderTabs)
+  const openPalette = useCommandPaletteStore((s) => s.setOpen)
+  const { t } = useTranslation()
+  const panes = visiblePanes({ tabs, activeTabId, layout, paneIds })
   const dragFrom = useRef<number | null>(null)
   const [dragging, setDragging] = useState(false)
 
   return (
-    <div
-      role="tablist"
-      aria-label="Abas de sessão"
-      className={cn(
-        'flex h-8 shrink-0 items-stretch overflow-x-auto overflow-y-hidden border-b border-border bg-surface',
-        '[-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
-        dragging && 'cursor-grabbing'
-      )}
-    >
-      {tabs.map((tab, index) => (
-        <TabButton
-          key={tab.id}
-          tab={tab}
-          index={index}
-          active={tab.id === activeTabId}
-          onActivate={() => setActiveTab(tab.id)}
-          onClose={
-            tab.id === WORKSPACE_TAB_ID
-              ? undefined
-              : () => {
-                  void closeTab(tab.id)
-                }
-          }
-          onDragStart={(from) => {
-            dragFrom.current = from
-            setDragging(true)
-          }}
-          onDrop={(to) => {
-            const from = dragFrom.current
-            dragFrom.current = null
-            setDragging(false)
-            if (from === null || from === to) return
-            reorderTabs(from, to)
-          }}
-        />
-      ))}
+    <div className="@container flex h-[42px] shrink-0 items-stretch border-b border-border bg-deep">
+      <div
+        role="tablist"
+        aria-label={t('sessions.tabsLabel')}
+        className={cn(
+          'flex min-w-0 items-stretch overflow-x-auto overflow-y-hidden',
+          '[-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
+          dragging && 'cursor-grabbing'
+        )}
+      >
+        {tabs.map((tab, index) => (
+          <TabButton
+            key={tab.id}
+            tab={tab}
+            index={index}
+            active={tab.id === activeTabId}
+            split={panes.length > 1 && panes.includes(tab.id) && tab.id !== activeTabId}
+            onActivate={() => setActiveTab(tab.id)}
+            onClose={tab.id === WORKSPACE_TAB_ID ? undefined : () => void closeTab(tab.id)}
+            onDragStart={(from) => {
+              dragFrom.current = from
+              setDragging(true)
+            }}
+            onDrop={(to) => {
+              const from = dragFrom.current
+              dragFrom.current = null
+              setDragging(false)
+              if (from === null || from === to) return
+              reorderTabs(from, to)
+            }}
+          />
+        ))}
+      </div>
+      <DropdownMenu>
+        <DropdownMenuTrigger
+          aria-label={t('sessions.new')}
+          title={`${t('sessions.new')} (${shortcutDisplayLabel('newSession')})`}
+          data-testid="session-new"
+          className="flex w-10 shrink-0 items-center justify-center text-muted transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          <Plus className="size-4" />
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="start">
+          <DropdownMenuItem onSelect={() => openPalette(true)}>
+            {t('sessions.openItem')}
+            <span className="ml-auto pl-4 text-[11px] text-faint">
+              {shortcutDisplayLabel('commandPalette')}
+            </span>
+          </DropdownMenuItem>
+          <DropdownMenuItem
+            data-testid="rail-local-terminal"
+            onSelect={() => {
+              void openLocalTerminalSession().catch((error) => {
+                toastError(error, t('rail.localTerminalError'))
+              })
+            }}
+          >
+            {t('rail.localTerminal')}
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+      <span className="ml-auto hidden shrink-0 items-center gap-3.5 pr-4 pl-3 text-[11.5px] text-faint @3xl:flex">
+        <Hint keys={shortcutDisplayLabel('newSession')} label={t('sessions.hint.new')} />
+        <Hint keys={shortcutDisplayLabel('splitView')} label={t('sessions.hint.split')} />
+      </span>
     </div>
   )
 }

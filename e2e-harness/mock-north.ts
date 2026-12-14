@@ -97,6 +97,18 @@ const DB_CLIENT_ID = 'b1000000-0000-4000-8000-000000000001'
 const DB_ENV_ID = 'b2000000-0000-4000-8000-000000000002'
 const DB_GROUP_ID = 'b3000000-0000-4000-8000-000000000003'
 const DB_ACCESS_ID = 'b4000000-0000-4000-8000-000000000004'
+function e2eHistory(connectionId: string) {
+  return [0, 1, 3, 26, 30, 52].map((h, i) => ({
+    id: `e2e-history-${i}`,
+    connectionId,
+    accessId: null,
+    connectedAt: new Date(Date.now() - h * 3_600_000).toISOString(),
+    durationMs: i === 2 ? null : (i + 1) * 420_000,
+    success: i !== 2,
+    errorMessage: i === 2 ? 'Connection timed out' : null
+  }))
+}
+
 const DB_SSH_CONNECTION_ID = 'b5000000-0000-4000-8000-000000000005'
 const DB_API_GROUP_ID = 'b6000000-0000-4000-8000-000000000006'
 const DB_SRV_GROUP_ID = 'b7000000-0000-4000-8000-000000000007'
@@ -1577,6 +1589,12 @@ function installDatabaseMock(workflowsApi: ReturnType<typeof createWorkflowsApi>
 
   const api = {
     getVersion: async () => '0.0.0-e2e',
+    getLaunchAtLogin: async () => false,
+    setLaunchAtLogin: async (enabled: boolean) => enabled,
+    getCloseToTray: async () => ({ enabled: false, locked: false }),
+    setCloseToTray: async (enabled: boolean) => ({ enabled, locked: false }),
+    getVpnNotifications: async () => true,
+    setVpnNotifications: async (enabled: boolean) => enabled,
     getIdentity: async () => ({ osUsername: 'e2e-user' }),
     workspaces: workspacesMock,
     clients: {
@@ -1612,6 +1630,27 @@ function installDatabaseMock(workflowsApi: ReturnType<typeof createWorkflowsApi>
         throw new Error('not implemented')
       },
       delete: async () => undefined
+    },
+    history: {
+      list: async () => e2eHistory(sshConnection.id),
+      record: async (input: { connectionId: string; success: boolean }) => ({
+        id: crypto.randomUUID(),
+        connectionId: input.connectionId,
+        accessId: null,
+        connectedAt: new Date().toISOString(),
+        durationMs: null,
+        success: input.success,
+        errorMessage: null
+      })
+    },
+    stats: {
+      overview: async () => ({
+        totals: { clients: 1, connections: 3, favorites: 1 },
+        favorites: [sshConnection],
+        recent: [sshConnection],
+        mostUsed: [sshConnection],
+        activity: e2eHistory(sshConnection.id)
+      })
     },
     connections: {
       list: async (filter?: { groupId?: string }) => {
