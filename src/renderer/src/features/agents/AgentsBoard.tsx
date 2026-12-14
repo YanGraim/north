@@ -1,4 +1,5 @@
 import { ConfirmDeleteDialog } from '@renderer/components/ConfirmDeleteDialog'
+import { PageHeader } from '@renderer/components/PageHeader'
 import { Button } from '@renderer/components/ui/button'
 import { Input } from '@renderer/components/ui/input'
 import { AgentWorkspaceCard } from '@renderer/features/agents/AgentWorkspaceCard'
@@ -51,7 +52,7 @@ function Column({
     // biome-ignore lint/a11y/noStaticElementInteractions: drag-and-drop Kanban column, not a semantic list itself
     <div
       className={cn(
-        'flex min-h-0 min-w-[280px] flex-1 flex-col gap-2 rounded-lg border border-border bg-surface/40 p-3',
+        'flex min-h-0 min-w-[220px] flex-1 flex-col gap-2 rounded-xl border border-border bg-surface/40 p-3',
         dragOver && 'ring-1 ring-inset ring-accent'
       )}
       onDragOver={(event) => {
@@ -80,22 +81,10 @@ function Column({
               }}
               className="h-6 text-xs"
             />
-            <Button
-              type="button"
-              size="icon"
-              variant="ghost"
-              className="size-6"
-              onClick={saveRename}
-            >
+            <Button type="button" size="icon-xs" variant="ghost" onClick={saveRename}>
               <Check className="size-3" />
             </Button>
-            <Button
-              type="button"
-              size="icon"
-              variant="ghost"
-              className="size-6"
-              onClick={() => setRenaming(false)}
-            >
+            <Button type="button" size="icon-xs" variant="ghost" onClick={() => setRenaming(false)}>
               <X className="size-3" />
             </Button>
           </div>
@@ -123,9 +112,9 @@ function Column({
             {column ? (
               <Button
                 type="button"
-                size="icon"
+                size="icon-xs"
                 variant="ghost"
-                className="size-6 shrink-0 opacity-0 transition-opacity group-hover:opacity-100"
+                className="shrink-0 opacity-0 transition-opacity group-hover:opacity-100"
                 onClick={() => setConfirmDelete(true)}
               >
                 <Trash2 className="size-3" />
@@ -179,7 +168,7 @@ function AddColumnButton(): React.JSX.Element {
       <Button
         type="button"
         variant="outline"
-        className="h-9 min-w-[200px] shrink-0 self-start"
+        className="min-w-[150px] shrink-0 self-start"
         onClick={() => setAdding(true)}
       >
         <Plus className="size-4" />
@@ -241,21 +230,21 @@ export function AgentsBoard(): React.JSX.Element {
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <div className="flex shrink-0 items-center justify-between border-b border-border px-4 py-3">
-        <div>
-          <h1 className="text-sm font-medium text-foreground">{t('agents.title')}</h1>
-          <p className="mt-0.5 text-xs text-muted">{t('agents.subtitle')}</p>
-        </div>
-        <Button type="button" size="sm" onClick={() => setCreateOpen(true)}>
-          <Plus className="size-4" />
-          {t('agents.newWorkspace')}
-        </Button>
-      </div>
+      <PageHeader
+        title={t('agents.title')}
+        subtitle={t('agents.subtitle')}
+        actions={
+          <Button type="button" size="sm" onClick={() => setCreateOpen(true)}>
+            <Plus className="size-4" />
+            {t('agents.newWorkspace')}
+          </Button>
+        }
+      />
 
       {isLoading ? null : (
         // biome-ignore lint/a11y/noStaticElementInteractions: drag-end tracking for the whole board
         <div
-          className="flex min-h-0 flex-1 gap-3 overflow-x-auto p-4"
+          className="flex min-h-0 flex-1 gap-3 overflow-x-auto px-6 py-4"
           onDragEnd={() => setDraggingId(null)}
         >
           {columns.map((column) => (

@@ -146,6 +146,17 @@ import type {
 } from '../types'
 import type { AppIdentity } from '../types/app-identity'
 import type {
+  ContainerActionInput,
+  ContainerEngineStatus,
+  ContainerErrorCode,
+  ContainerListing,
+  ContainerLogMessage,
+  ContainerLogsOpenResult,
+  ContainerMemoryLimitInput,
+  ContainerResult,
+  ContainerStats
+} from '../types/containers'
+import type {
   CreateVpnProfileInput,
   ImportOvpnInput,
   OvpnImportResult,
@@ -913,6 +924,26 @@ export interface IpcInvokeMap {
   [IpcChannels.VPN_HELPER_INSTALL]: { args: []; result: VpnHelperStatus }
   [IpcChannels.VPN_HELPER_UNINSTALL]: { args: []; result: VpnHelperStatus }
   [IpcChannels.VPN_PREPARE_ACCESS]: { args: [accessId: string]; result: VpnState | null }
+  [IpcChannels.CONTAINERS_STATUS]: { args: []; result: ContainerEngineStatus }
+  [IpcChannels.CONTAINERS_LIST]: { args: []; result: ContainerResult<ContainerListing> }
+  [IpcChannels.CONTAINERS_STATS]: { args: []; result: ContainerResult<ContainerStats[]> }
+  [IpcChannels.CONTAINERS_ACT]: {
+    args: [input: ContainerActionInput]
+    result: ContainerResult<null>
+  }
+  [IpcChannels.CONTAINERS_SET_MEMORY_LIMIT]: {
+    args: [input: ContainerMemoryLimitInput]
+    result: ContainerResult<null>
+  }
+  [IpcChannels.CONTAINERS_REMOVE_STALE]: {
+    args: []
+    result: ContainerResult<{ removed: number; failed: number }>
+  }
+  [IpcChannels.CONTAINERS_LOGS_OPEN]: {
+    args: [containerId: string, requestId: string]
+    result: ContainerLogsOpenResult
+  }
+  [IpcChannels.CONTAINERS_LOGS_CLOSE]: { args: [streamId: string]; result: undefined }
 }
 
 /** Tray hint and the rest of the main process need the renderer's language. */
@@ -1306,5 +1337,22 @@ export interface NorthApi {
     uninstallHelper: () => Promise<VpnHelperStatus>
     /** Drop events whose `version` is lower than the last seen for that profile. */
     onStateChanged: (listener: (state: VpnState) => void) => () => void
+  }
+  containers: {
+    /** Detects the local engine and pings the daemon. */
+    status: () => Promise<ContainerEngineStatus>
+    list: () => Promise<ContainerResult<ContainerListing>>
+    stats: () => Promise<ContainerResult<ContainerStats[]>>
+    act: (input: ContainerActionInput) => Promise<ContainerResult<null>>
+    setMemoryLimit: (input: ContainerMemoryLimitInput) => Promise<ContainerResult<null>>
+    removeStale: () => Promise<ContainerResult<{ removed: number; failed: number }>>
+    /**
+     * Follows a container's logs on a dedicated MessagePort (`ContainerLogMessage`s).
+     * `close` (or closing the port) kills the underlying `docker logs -f`.
+     */
+    openLogs: (
+      containerId: string,
+      onMessage: (message: ContainerLogMessage) => void
+    ) => Promise<{ ok: true; close: () => void } | { ok: false; code: ContainerErrorCode }>
   }
 }

@@ -100,8 +100,7 @@ export function TerminalFindBar({
       <Button
         type="button"
         variant="ghost"
-        size="icon"
-        className="size-7"
+        size="icon-xs"
         aria-label="Ocorrência anterior"
         onClick={() => runFind('prev')}
       >
@@ -110,8 +109,7 @@ export function TerminalFindBar({
       <Button
         type="button"
         variant="ghost"
-        size="icon"
-        className="size-7"
+        size="icon-xs"
         aria-label="Próxima ocorrência"
         onClick={() => runFind('next')}
       >
@@ -120,8 +118,7 @@ export function TerminalFindBar({
       <Button
         type="button"
         variant="ghost"
-        size="icon"
-        className="size-7"
+        size="icon-xs"
         aria-label="Fechar busca"
         onClick={onClose}
       >

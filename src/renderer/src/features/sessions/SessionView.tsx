@@ -72,6 +72,7 @@ export function SessionView({ tab, visible }: SessionViewProps): React.JSX.Eleme
   if (sessionKind === 'api') {
     return (
       <ApiStudioView
+        clientName={tab.clientName}
         collectionId={tab.collectionId}
         environmentAccessId={tab.environmentAccessId ?? tab.accessId ?? null}
         clientId={tab.clientId}
@@ -120,6 +121,8 @@ export function SessionView({ tab, visible }: SessionViewProps): React.JSX.Eleme
         isLocalShell={tab.protocol === 'agent-workspace' || tab.protocol === 'local-shell'}
         connectionId={tab.connectionId}
         protocol={tab.protocol}
+        clientName={tab.clientName}
+        connectedAt={tab.connectedAt}
       />
     )
   }
@@ -127,6 +130,7 @@ export function SessionView({ tab, visible }: SessionViewProps): React.JSX.Eleme
   if (sessionKind === 'database') {
     return (
       <DatabaseStudioView
+        clientName={tab.clientName}
         sessionId={tab.sessionId}
         protocol={tab.protocol}
         visible={visible}

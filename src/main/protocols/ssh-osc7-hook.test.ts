@@ -63,6 +63,19 @@ describe('OSC 7 hook text', () => {
 })
 
 describe('createEchoSuppressor', () => {
+  it('drops the echo when the line editor wraps it at the terminal width', () => {
+    const suppress = createEchoSuppressor(BASH_OSC7_HOOK)
+    const wrapped = [80, 160, 240]
+      .reduce<string[]>((parts, at, n, all) => {
+        parts.push(BASH_OSC7_HOOK.slice(n === 0 ? 0 : all[n - 1], at))
+        return parts
+      }, [])
+      .join(' \r\x1b[K')
+    const echoed = `root@logsync:~# ${wrapped}\r\n${BASH_OSC7_HOOK.slice(240).replace(/^/, '')}`
+    const out = asText(suppress.push(Buffer.from(`${echoed}\r\nroot@logsync:~# `)))
+    expect(out).toBe('root@logsync:~# \r\nroot@logsync:~# ')
+  })
+
   it('drops one exact hook echo and keeps the break and the next prompt', () => {
     const suppress = createEchoSuppressor(BASH_OSC7_HOOK)
     const echoed = `${BASH_OSC7_HOOK}\r\n[root@host portal]# `

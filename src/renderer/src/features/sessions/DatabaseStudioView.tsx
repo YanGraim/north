@@ -85,6 +85,7 @@ type DatabaseStudioViewProps = {
   protocol?: string
   visible: boolean
   title?: string
+  clientName?: string | null
   username?: string | null
   host?: string | null
   environmentName?: string | null
@@ -96,6 +97,7 @@ export function DatabaseStudioView({
   protocol,
   visible,
   title,
+  clientName,
   username,
   host,
   environmentName,
@@ -677,7 +679,7 @@ export function DatabaseStudioView({
     (activeTab.kind === 'table' || activeTab.sql.trim().length > 0) &&
     runningTabId == null
 
-  const folderLabel = environmentName?.trim() || title || t('database.studio.title')
+  const sessionTitle = title || t('database.studio.title')
   const tableHasMore = activeTab?.kind === 'table' ? activeTab.hasMore : false
   const tableCapReached = activeTab?.kind === 'table' ? activeTab.browseCapReached : false
   const queryHasMore = activeTab?.kind === 'query' ? activeTab.hasMore : false
@@ -766,7 +768,8 @@ export function DatabaseStudioView({
       <SessionIdentityBar
         username={username}
         host={host}
-        folderLabel={folderLabel}
+        clientName={clientName}
+        title={sessionTitle}
         environmentName={environmentName}
         environmentColor={environmentColor}
       >
@@ -812,8 +815,8 @@ export function DatabaseStudioView({
         <Button
           type="button"
           variant="ghost"
-          size="sm"
-          className="h-7 gap-1 px-2 text-xs"
+          size="xs"
+          className="gap-1"
           disabled={loadingTree}
           onClick={() => void refreshTree()}
         >
@@ -822,18 +825,20 @@ export function DatabaseStudioView({
         </Button>
       </SessionIdentityBar>
 
-      <ResizablePanelGroup orientation="horizontal" className="min-h-0 flex-1">
+      <ResizablePanelGroup orientation="horizontal" className="min-h-0 flex-1 p-2">
         <ResizablePanel id="schema" defaultSize="22%" minSize="14%" className="min-w-0">
-          <SchemaTree
-            tree={tree}
-            loading={loadingTree}
-            selected={selectedTable}
-            onOpenTable={openTable}
-          />
+          <div className="h-full min-h-0 overflow-hidden rounded-xl border border-border bg-surface">
+            <SchemaTree
+              tree={tree}
+              loading={loadingTree}
+              selected={selectedTable}
+              onOpenTable={openTable}
+            />
+          </div>
         </ResizablePanel>
-        <ResizableHandle />
+        <ResizableHandle className="mx-1 w-1 rounded-full bg-transparent hover:bg-border" />
         <ResizablePanel id="work" defaultSize="78%" minSize="40%" className="min-w-0">
-          <div className="flex h-full min-h-0 flex-col">
+          <div className="flex h-full min-h-0 flex-col overflow-hidden rounded-xl border border-border bg-surface">
             <StudioTabBar
               tabs={tabs}
               activeId={activeTab?.id ?? null}
@@ -1246,8 +1251,8 @@ function TxActionButton({
     <Button
       type="button"
       variant="outline"
-      size="sm"
-      className="h-7 gap-1 px-2 text-xs"
+      size="xs"
+      className="gap-1"
       disabled={disabled}
       onClick={onClick}
       aria-label={label}

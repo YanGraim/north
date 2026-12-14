@@ -3,8 +3,6 @@ const ENV_ID = 'b2000000-0000-4000-8000-000000000002'
 const DB_GROUP_ID = 'b3000000-0000-4000-8000-000000000003'
 const DB_ACCESS_ID = 'b4000000-0000-4000-8000-000000000004'
 const SSH_CONNECTION_ID = 'b5000000-0000-4000-8000-000000000005'
-const API_GROUP_ID = 'b6000000-0000-4000-8000-000000000006'
-const SRV_GROUP_ID = 'b7000000-0000-4000-8000-000000000007'
 const API_ACCESS_ID = 'b8000000-0000-4000-8000-000000000008'
 
 const START_ROUTE =
@@ -14,7 +12,7 @@ const START_ROUTE =
 let renderLoopErrors: string[] = []
 
 /**
- * Runs the production AppShell (titlebar + sidebar tree + list + details + session tabs).
+ * Runs the production AppShell (rail, clients panel, client page, details and session tabs).
  * A render loop in the studio aborts React and freezes the whole workspace, so every
  * scenario also asserts that React never hit "Maximum update depth exceeded".
  */
@@ -68,20 +66,19 @@ describe('workspace stays interactive while a database session is open', () => {
     cy.get('[data-testid="session-tab-workspace"]').click()
   }
 
-  function selectGroup(groupId: string): void {
-    cy.get(`a[href*="group=${groupId}"]`).first().click()
-    cy.location('search').should('include', `group=${groupId}`)
-  }
-
   function expectAccessSelectionWorks(): void {
-    selectGroup(API_GROUP_ID)
-    cy.get(`a[href*="access=${API_ACCESS_ID}"]`).first().click()
+    // The start route opens the database details as a full page; go back to the client.
+    cy.get('[aria-label="Fechar detalhes"]').click()
+    cy.get('[data-testid="client-env-tab-all"]').click()
+    cy.get(`[data-testid="inventory-item-access-${API_ACCESS_ID}"]`).click()
     cy.get('[data-testid="access-details-panel"]').should('contain.text', 'teste')
   }
 
   function expectConnectionSelectionWorks(): void {
-    selectGroup(SRV_GROUP_ID)
-    cy.get(`a[href*="connection=${SSH_CONNECTION_ID}"]`).first().click()
+    // The start route opens the database details as a full page; go back to the client.
+    cy.get('[aria-label="Fechar detalhes"]').click()
+    cy.get('[data-testid="client-env-tab-all"]').click()
+    cy.get(`[data-testid="inventory-item-connection-${SSH_CONNECTION_ID}"]`).click()
     cy.get('[data-testid="connection-details-panel"]').should('contain.text', 'app-server')
   }
 

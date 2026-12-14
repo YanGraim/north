@@ -5,6 +5,7 @@ import agentsEn from './en/agents.md?raw'
 import apiEn from './en/api.md?raw'
 import commandPaletteEn from './en/command-palette.md?raw'
 import connectEn from './en/connect.md?raw'
+import containersEn from './en/containers.md?raw'
 import databaseEn from './en/database.md?raw'
 import gettingStartedEn from './en/getting-started.md?raw'
 import importExportEn from './en/import-export.md?raw'
@@ -20,6 +21,7 @@ import agentsEs from './es/agents.md?raw'
 import apiEs from './es/api.md?raw'
 import commandPaletteEs from './es/command-palette.md?raw'
 import connectEs from './es/connect.md?raw'
+import containersEs from './es/containers.md?raw'
 import databaseEs from './es/database.md?raw'
 import gettingStartedEs from './es/getting-started.md?raw'
 import importExportEs from './es/import-export.md?raw'
@@ -35,6 +37,7 @@ import agentsPt from './pt-BR/agents.md?raw'
 import apiPt from './pt-BR/api.md?raw'
 import commandPalettePt from './pt-BR/command-palette.md?raw'
 import connectPt from './pt-BR/connect.md?raw'
+import containersPt from './pt-BR/containers.md?raw'
 import databasePt from './pt-BR/database.md?raw'
 import gettingStartedPt from './pt-BR/getting-started.md?raw'
 import importExportPt from './pt-BR/import-export.md?raw'
@@ -58,6 +61,7 @@ export const MANUAL_CHAPTER_IDS = [
   'import-export',
   'security',
   'agents',
+  'containers',
   'vpns',
   'troubleshooting'
 ] as const
@@ -86,6 +90,7 @@ const BODIES: Record<LocaleCode, Record<ManualChapterId, string>> = {
     security: securityPt,
     agents: agentsPt,
     vpns: vpnsPt,
+    containers: containersPt,
     troubleshooting: troubleshootingPt
   },
   en: {
@@ -102,6 +107,7 @@ const BODIES: Record<LocaleCode, Record<ManualChapterId, string>> = {
     security: securityEn,
     agents: agentsEn,
     vpns: vpnsEn,
+    containers: containersEn,
     troubleshooting: troubleshootingEn
   },
   es: {
@@ -118,6 +124,7 @@ const BODIES: Record<LocaleCode, Record<ManualChapterId, string>> = {
     security: securityEs,
     agents: agentsEs,
     vpns: vpnsEs,
+    containers: containersEs,
     troubleshooting: troubleshootingEs
   }
 }

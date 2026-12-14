@@ -27,7 +27,8 @@ export function loginShell(value: string): LoginShell | null {
  * One line, appended to the existing hook. It emits OSC 7 and does not list files.
  * Bash keeps a string `PROMPT_COMMAND` or appends to the array form.
  */
-export const BASH_OSC7_HOOK = [
+/** The leading space also keeps it out of history where HISTCONTROL/HIST_IGNORE_SPACE allow. */
+export const BASH_OSC7_HOOK = ` ${[
   '__north_osc7(){ local LC_ALL=C i c o= p="$PWD";',
   // biome-ignore lint/suspicious/noTemplateCurlyInString: bash source, not a JS template
   'for ((i=0;i<${#p};i++)); do c="${p:i:1}";',
@@ -41,13 +42,16 @@ export const BASH_OSC7_HOOK = [
   'PROMPT_COMMAND+=(__north_osc7);',
   // biome-ignore lint/suspicious/noTemplateCurlyInString: bash source, not a JS template
   'else PROMPT_COMMAND="${PROMPT_COMMAND:+$PROMPT_COMMAND; }__north_osc7";',
-  'fi;; esac; __north_osc7'
-].join(' ')
+  'fi;; esac; __north_osc7;',
+  // Drop this line from history (only if it is there), so ↑ never brings it back.
+  'case "$(history 1)" in *__north_osc7*)',
+  'history -d "$(history 1 | { read -r n _; echo "$n"; })";; esac'
+].join(' ')}`
 
 /**
  * One line. `precmd_functions` is appended to, so an existing `precmd` stays.
  */
-export const ZSH_OSC7_HOOK = [
+export const ZSH_OSC7_HOOK = ` ${[
   '__north_osc7(){ emulate -L zsh; local LC_ALL=C i c o= p="$PWD";',
   // biome-ignore lint/suspicious/noTemplateCurlyInString: zsh source, not a JS template
   'for ((i=1;i<=$#p;i++)); do c="${p[i]}";',
@@ -58,7 +62,7 @@ export const ZSH_OSC7_HOOK = [
   // biome-ignore lint/suspicious/noTemplateCurlyInString: zsh source, not a JS template
   '[[ -n ${precmd_functions[(r)__north_osc7]} ]] || precmd_functions+=(__north_osc7);',
   '__north_osc7'
-].join(' ')
+].join(' ')}`
 
 export function osc7HookLine(shell: LoginShell): string {
   return shell === 'bash' ? BASH_OSC7_HOOK : ZSH_OSC7_HOOK
@@ -88,21 +92,42 @@ export function createEchoSuppressor(line: string): EchoSuppressor {
 
   let active = true
   let seen = 0
+  /** Bytes of the echo matched so far. */
+  let matched = 0
+  /** Raw bytes held while matching, wrap noise included, replayed on a mismatch. */
   let held: number[] = []
+  /** 0: none, 1: just saw ESC, 2: inside a CSI sequence. */
+  let escState = 0
+  /** A space that may be the line editor's wrap (`" \r"`), not part of the echo. */
+  let wrapSpace = false
 
-  /** Longest tail of `bytes` that is still a prefix of the echo. */
-  const keepFrom = (bytes: number[]): number => {
-    for (let k = 0; k < bytes.length; k++) {
-      let ok = true
-      for (let m = k; m < bytes.length; m++) {
-        if (bytes[m] !== expected[m - k]) {
-          ok = false
-          break
-        }
-      }
-      if (ok) return k
+  /**
+   * Once the echo has started, the line editor wraps it at the terminal width
+   * with `\r`, `\n`, `" \r"` or cursor sequences. Those are held and skipped.
+   */
+  const isWrapNoise = (byte: number): boolean => {
+    if (escState === 1) {
+      escState = byte === 0x5b ? 2 : 0
+      return true
     }
-    return bytes.length
+    if (escState === 2) {
+      if (byte >= 0x40 && byte <= 0x7e) escState = 0
+      return true
+    }
+    if (wrapSpace) {
+      wrapSpace = false
+      return byte === 0x0d
+    }
+    if (byte === 0x1b) {
+      escState = 1
+      return true
+    }
+    if (byte === 0x0d || byte === 0x0a) return true
+    if (byte === 0x20 && expected[matched] !== 0x20) {
+      wrapSpace = true
+      return true
+    }
+    return false
   }
 
   return {
@@ -111,23 +136,34 @@ export function createEchoSuppressor(line: string): EchoSuppressor {
       const out: number[] = []
       for (let i = 0; i < chunk.length; i++) {
         const byte = chunk[i] ?? 0
-        if (byte === expected[held.length]) {
+        if (byte === expected[matched] && escState === 0 && !wrapSpace) {
           held.push(byte)
-          if (held.length === expected.length) {
+          matched++
+          if (matched === expected.length) {
             active = false
             held = []
             return concat(out, chunk.subarray(i + 1))
           }
           continue
         }
+        if (matched > 0 && isWrapNoise(byte)) {
+          held.push(byte)
+          continue
+        }
+        // Mismatch: replay what was held, then see if this byte starts the echo.
+        escState = 0
+        wrapSpace = false
+        // Keep the longest tail that still starts the echo (`a___north` for `__north`).
         const candidate = [...held, byte]
-        const k = keepFrom(candidate)
+        let k = 0
+        while (k < candidate.length && !candidate.slice(k).every((b, n) => b === expected[n])) k++
         for (let n = 0; n < k; n++) out.push(candidate[n] ?? 0)
-        held = candidate.slice(k)
         seen += k
+        held = candidate.slice(k)
+        matched = held.length
         if (seen > ECHO_SEARCH_LIMIT) {
           active = false
-          const rest = [...held]
+          const rest = held
           held = []
           return concat([...out, ...rest], chunk.subarray(i + 1))
         }

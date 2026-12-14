@@ -37,9 +37,9 @@ export function IconPicker({
         <Button
           type="button"
           variant="outline"
-          size="sm"
+          size="default"
           disabled={disabled}
-          className="h-9 min-w-[7rem] justify-start gap-2.5 px-3"
+          className="min-w-[7rem] justify-start gap-2.5"
           aria-label="Escolher ícone"
         >
           {previewBrand ? (
@@ -74,8 +74,8 @@ export function IconPicker({
         <Button
           type="button"
           variant="ghost"
-          size="sm"
-          className="mt-2 h-7 w-full text-xs text-muted"
+          size="xs"
+          className="mt-2 w-full text-muted"
           onClick={() => selectIcon(null)}
         >
           {defaultBrand ? 'Usar marca da engine' : 'Limpar'}

@@ -17,7 +17,9 @@
     "settings": "Settings",
     "newClient": "New client",
     "newTag": "New tag",
-    "vpns": "VPNs"
+    "vpns": "VPNs",
+    "search": "Search clients and connections",
+    "containers": "Containers"
   },
   "settings": {
     "title": "Settings",
@@ -164,7 +166,8 @@
       "adminSees": "As an admin, you see and edit everything in the organization.",
       "memberSees_one": "You only see what was granted to you or your teams: {{count}} item (with everything under it).",
       "memberSees_other": "You only see what was granted to you or your teams: {{count}} items (with everything under them)."
-    }
+    },
+    "sectionsNav": "Settings sections"
   },
   "help": {
     "title": "Manual",
@@ -189,7 +192,8 @@
       "api": "API client",
       "agents": "Agents",
       "vpns": "VPNs",
-      "troubleshooting": "Known issues"
+      "troubleshooting": "Known issues",
+      "containers": "Containers"
     },
     "knownIssues": {
       "noticeTitle": "Guidance only",
@@ -322,7 +326,8 @@
     "details": {
       "startupDirectory": "Initial directory",
       "logFiles": "Log files",
-      "follow": "Follow"
+      "follow": "Follow",
+      "path": "Path"
     },
     "session": {
       "startupDirectoryUnavailable": "Couldn't open {{path}}. Files opened in the login directory."
@@ -788,7 +793,8 @@
       "credentials": "Credentials",
       "saved": "Saved",
       "missing": "Not saved",
-      "save": "Save"
+      "save": "Save",
+      "deleteHint": "The VPN leaves North. Sessions that relied on it stop connecting it on their own."
     },
     "logs": {
       "empty": "No logs in this North session.",
@@ -804,7 +810,14 @@
         "connected": "ok",
         "error": "failed",
         "cancelled": "cancelled"
-      }
+      },
+      "attempts": "Attempts",
+      "successRate": "Success rate",
+      "lastFailure": "Last failure",
+      "when": "When",
+      "trigger": "Trigger",
+      "resultTitle": "Result",
+      "reason": "Reason"
     },
     "secrets": {
       "title": "Credentials for {{name}}",
@@ -886,7 +899,10 @@
       "none": "VPN",
       "many": "{{count}} VPNs",
       "aria": "VPN status",
-      "empty": "No VPNs yet"
+      "empty": "No VPNs yet",
+      "activeOf_one": "{{count}} of {{total}} connected",
+      "activeOf_other": "{{count}} of {{total}} connected",
+      "noneActive": "None connected · {{total}} saved"
     },
     "toast": {
       "saved": "VPN saved",
@@ -910,7 +926,8 @@
       "replaceOvpn": "Replace .ovpn file",
       "ovpnReplaced": ".ovpn file replaced",
       "dnsDomains": "Internal domains (DNS)",
-      "dnsDomainsHint": "Names in these domains use the VPN's DNS; everything else keeps your DNS. Comma-separated. Empty: IP access only. (macOS)"
+      "dnsDomainsHint": "Names in these domains use the VPN's DNS; everything else keeps your DNS. Comma-separated. Empty: IP access only. (macOS)",
+      "connectionHint": "Where the tunnel goes and which user it signs in with."
     },
     "helper": {
       "installed": "VPNs connect without asking for the administrator password.",
@@ -951,7 +968,7 @@
   "workspaces": {
     "title": "Workspace",
     "personal": "My workspace",
-    "addOrganization": "Add organization",
+    "addOrganization": "Join an organization",
     "soon": "soon",
     "unavailable": "Organizations become available with North Server. Back to My workspace.",
     "organizations": "Organizations",
@@ -1036,10 +1053,45 @@
       "submit_one": "Copy {{count}} client",
       "submit_other": "Copy {{count}} clients",
       "progress": "Copying {{done}} of {{total}}…"
-    }
+    },
+    "list": "Workspaces",
+    "onComputer": "on this computer",
+    "current": "current",
+    "clientCount_one": "{{count}} client",
+    "clientCount_other": "{{count}} clients",
+    "copyClients": "Copy clients between workspaces"
   },
   "sessions": {
-    "homeTab": "Panel"
+    "homeTab": "Panel",
+    "split": "Split: session side by side",
+    "unsplit": "Unsplit",
+    "tabsLabel": "Session tabs",
+    "new": "New session",
+    "openItem": "Open item…",
+    "find": "Search in terminal",
+    "localShell": "Local",
+    "connectedFor": "Connected for",
+    "duplicateError": "Could not duplicate the session.",
+    "layout": {
+      "label": "Layout",
+      "single": "One session",
+      "columns": "Side by side",
+      "rows": "Stacked",
+      "grid": "Grid"
+    },
+    "broadcast": {
+      "label": "Type in all",
+      "on": "Typing in {{count}} sessions",
+      "production": "Off for safety: one of the sessions is production.",
+      "unknown": "Off: one of the sessions has no environment.",
+      "few": "Open two sessions side by side."
+    },
+    "hint": {
+      "new": "new",
+      "split": "split",
+      "pane": "switch pane",
+      "clients": "clients"
+    }
   },
   "colorPicker": {
     "choose": "Choose color",
@@ -1056,6 +1108,323 @@
     "updates": {
       "ranBy": "by {{name}}",
       "removedUser": "removed user"
+    }
+  },
+  "rail": {
+    "label": "Main navigation",
+    "home": "Home",
+    "connections": "Connections",
+    "favorites": "Favorites",
+    "vpns": "VPN",
+    "agents": "Agents",
+    "history": "History",
+    "terminal": "Terminal",
+    "localTerminal": "Open local terminal",
+    "localTerminalError": "Could not open the local terminal.",
+    "settings": "Settings",
+    "clients": "Clients",
+    "apis": "APIs",
+    "containers": "Containers"
+  },
+  "clientPage": {
+    "allEnvironments": "All",
+    "environmentsLabel": "Client environments",
+    "items": "{{count}} items",
+    "continue": "Continue",
+    "filter": "Filter in {{name}}",
+    "itemsIn_one": "{{count}} item in {{place}}",
+    "itemsIn_other": "{{count}} items in {{place}}",
+    "allGroups": "All groups",
+    "editGroup": "Edit group",
+    "newEnvironment": "New environment",
+    "newGroup": "New group",
+    "empty": "Nothing here yet.",
+    "noMatch": "Nothing matches this filter.",
+    "status": "Client status",
+    "attention": "Needs attention",
+    "down": "{{name}} is down",
+    "seeDetails": "see details",
+    "somethingDown": "Something is down",
+    "notes": "Notes",
+    "noNotes": "No notes.",
+    "activityTitle": "Activity",
+    "activity": {
+      "opened": "Connected to {{name}}",
+      "failed": "Could not connect to {{name}}",
+      "added": "{{name}} added"
+    },
+    "vpnOn": "{{name}} connected",
+    "vpnOff": "{{name}} disconnected",
+    "vpnError": "{{name}} has an error",
+    "lastConnection": "last connection {{when}}",
+    "pin": "Pin to the top of the list",
+    "unpin": "Unpin from the top"
+  },
+  "historyPage": {
+    "title": "History",
+    "subtitle": "Everything that happened across your clients, in order.",
+    "period": "Period",
+    "periods": {
+      "today": "Today",
+      "week": "7 days",
+      "month": "30 days",
+      "all": "All"
+    },
+    "removed": "Removed item",
+    "loadError": "Couldn't load history",
+    "loadErrorHint": "The access records couldn't be read.",
+    "empty": "Nothing in this period",
+    "emptyHint": "Opened sessions show up here, grouped by day.",
+    "summary_one": "{{count}} record",
+    "summary_other": "{{count}} records",
+    "failures_one": "{{count}} failure",
+    "failures_other": "{{count}} failures",
+    "sessionFor": "{{duration}} session",
+    "sessionOpened": "Session opened",
+    "failedToConnect": "Failed to connect",
+    "ok": "ok",
+    "failed": "failed"
+  },
+  "apisPage": {
+    "subtitle": "Request collections, shared or per client."
+  },
+  "clientsPanel": {
+    "search": "Search everything",
+    "shortcuts": "Shortcuts",
+    "noShortcuts": "Star an item to see it here.",
+    "inUse": "In use now",
+    "all": "All clients",
+    "createFirst": "Create the first client",
+    "sessions_one": "{{count}} session",
+    "sessions_other": "{{count}} sessions",
+    "down_one": "{{count}} down",
+    "down_other": "{{count}} down"
+  },
+  "inventory": {
+    "add": "add",
+    "addItem": "Add",
+    "count_one": "{{count}} item",
+    "count_other": "{{count}} items",
+    "createFirst": "Create the first connection",
+    "welcome": "Welcome to North",
+    "welcomeBody": "Add your first client, server or access. Client, environment and group can be created right in the form.",
+    "filterAll": "Filter by name or address",
+    "connect": "Connect",
+    "open": "Open",
+    "openError": "Could not open it. Check the details and the saved password.",
+    "favorite": "Add to favorites",
+    "unfavorite": "Remove from favorites",
+    "isFavorite": "Favorite",
+    "deleteAccess": "Delete “{{name}}”?",
+    "deleteBody": "The item and its saved password will be removed.",
+    "grid": "Grid",
+    "list": "List",
+    "groups": {
+      "servers": "Servers",
+      "databases": "Databases",
+      "apis": "APIs and portals",
+      "others": "Access and files"
+    },
+    "status": {
+      "up": "Up",
+      "down": "Down",
+      "unknown": "Not monitored"
+    },
+    "sort": {
+      "label": "Sort by",
+      "lastAccess": "Last access",
+      "name": "Name"
+    },
+    "hint": {
+      "move": "move",
+      "connect": "connect",
+      "filter": "filter"
+    },
+    "create": {
+      "connection": "Server",
+      "database": "Database",
+      "api": "API",
+      "login": "Web login",
+      "other": "Other access"
+    },
+    "empty": {
+      "all": "No items yet.",
+      "favorites": "Star items to see them here.",
+      "recents": "Recently used items show up here.",
+      "tag": "No items with this tag."
+    }
+  },
+  "containers": {
+    "title": "Containers",
+    "refresh": "Refresh",
+    "recheck": "Check again",
+    "summary": "{{running}} running · {{total}} total",
+    "engine": {
+      "colima": "Colima",
+      "orbstack": "OrbStack",
+      "docker-desktop": "Docker Desktop",
+      "docker": "Docker",
+      "wsl": "Docker in WSL",
+      "custom": "DOCKER_HOST"
+    },
+    "standalone": "Stand-alone",
+    "stale": "Stopped for more than 7 days",
+    "staleHint": "Removing frees disk space; images and volumes stay.",
+    "removeAll": "Remove all",
+    "empty": "No containers yet",
+    "emptyHint": "Containers you create with docker or compose show up here.",
+    "state": {
+      "running": "Running",
+      "exited": "Stopped",
+      "paused": "Paused",
+      "restarting": "Restarting",
+      "created": "Created",
+      "dead": "Dead",
+      "removing": "Removing"
+    },
+    "action": {
+      "start": "Start",
+      "stop": "Stop",
+      "restart": "Restart",
+      "remove": "Remove",
+      "logs": "Logs",
+      "limit": "Memory limit…",
+      "actions": "Actions"
+    },
+    "confirmRemove": {
+      "title": "Remove {{name}}?",
+      "body": "The container is deleted. Its image and named volumes stay."
+    },
+    "confirmStale": {
+      "title": "Remove {{count}} stopped containers?",
+      "body": "Containers stopped for more than 7 days are deleted. Images and named volumes stay."
+    },
+    "cancel": "Cancel",
+    "limit": {
+      "title": "Memory limit for {{name}}",
+      "label": "Limit (MiB)",
+      "save": "Apply",
+      "invalid": "Enter between 6 MiB and 1 TiB."
+    },
+    "toast": {
+      "done": "{{name}}: done",
+      "limitSet": "Memory limit applied",
+      "staleRemoved": "{{removed}} removed, {{failed}} failed",
+      "start": "{{name}} started",
+      "stop": "{{name}} stopped",
+      "restart": "{{name}} restarted",
+      "remove": "{{name}} removed"
+    },
+    "logs": {
+      "title": "Logs — {{name}}",
+      "close": "Close logs",
+      "ended": "Log stream ended.",
+      "waiting": "Waiting for output…",
+      "follow": "Follow"
+    },
+    "error": {
+      "ENGINE_NOT_FOUND": "No container engine found",
+      "COLIMA_STOPPED": "Colima is stopped",
+      "DAEMON_NOT_RUNNING": "The Docker engine is not running",
+      "PERMISSION_DENIED": "No permission to use the Docker socket",
+      "WSL_NOT_INSTALLED": "WSL is not installed",
+      "WSL_NOT_RUNNING": "WSL has no Linux distribution",
+      "TIMEOUT": "The engine took too long to answer",
+      "MALFORMED_OUTPUT": "The engine answered in an unexpected format",
+      "CONTAINER_NOT_FOUND": "Container not found (it was removed)",
+      "CONTAINER_RUNNING": "Stop the container before removing it",
+      "BUSY": "Another action is already running on this container",
+      "INVALID_INPUT": "Invalid value",
+      "UNKNOWN": "Something went wrong talking to the engine"
+    },
+    "guide": {
+      "darwin": "Install Colima (light, no Docker Desktop) with Homebrew, then start it:",
+      "linux": "Install Docker from your distribution and start the service:",
+      "win32": "Install WSL with Ubuntu, then Docker inside it:",
+      "colima": "Start Colima:",
+      "daemon": "Start your Docker engine (Docker Desktop, OrbStack or the service):",
+      "permission": "Add your user to the docker group and sign in again:",
+      "wslDistro": "Install a Linux distribution for WSL:",
+      "copy": "Copy"
+    },
+    "summaryOf": "{{running}} of {{total}} running",
+    "engineActive": "active",
+    "groupRunning": "{{running}}/{{total}} running",
+    "filterPlaceholder": "Filter containers",
+    "filter": {
+      "all": "All",
+      "running": "Running",
+      "stopped": "Stopped"
+    },
+    "detail": {
+      "tab": {
+        "usage": "Usage",
+        "logs": "Logs"
+      },
+      "memory": "Memory",
+      "cpu": "CPU",
+      "window": "last 2 min",
+      "chart": "Chart of the last 2 minutes",
+      "limit": "limit {{value}}",
+      "noLimit": "no limit",
+      "peak": "peak {{value}}",
+      "limitTitle": "Memory limit",
+      "limitHint": "Above the limit, the container is restarted and the memory goes back to the system.",
+      "change": "Change",
+      "stopped": "This container is stopped. Start it to see live usage and logs."
+    }
+  },
+  "dashboard": {
+    "goodMorning": "Good morning",
+    "goodAfternoon": "Good afternoon",
+    "goodEvening": "Good evening",
+    "subtitle": "Infrastructure workspace",
+    "openSearch": "Open search",
+    "search": "Search connections…",
+    "loadError": "Couldn't load the stats.",
+    "totals": {
+      "clients": "Clients",
+      "connections": "Connections",
+      "favorites": "Favorites"
+    },
+    "newConnection": "New connection",
+    "kind": {
+      "server": "Server",
+      "database": "Database",
+      "api": "API"
+    },
+    "newClient": "New client",
+    "viewConnections": "View connections",
+    "favorites": "Favorites",
+    "favoritesEmpty": "No favorites yet",
+    "recent": "Recent",
+    "recentEmpty": "No recent access",
+    "mostUsed": "Most used",
+    "mostUsedEmpty": "No usage stats yet",
+    "activity": "Activity",
+    "activityEmpty": "History is empty",
+    "accessCount_one": "{{count}} access",
+    "accessCount_other": "{{count}} accesses",
+    "connection": "Connection",
+    "ok": "ok",
+    "failed": "failed",
+    "health": {
+      "title": "Monitoring",
+      "downNow_one": "{{count}} down now",
+      "downNow_other": "{{count}} down now",
+      "allUp": "all up",
+      "downsToday_one": "outage today",
+      "downsToday_other": "outages today",
+      "inWeek": "this week",
+      "isUp": "is up",
+      "backUp": "is back up",
+      "wentDown": "went down"
+    },
+    "updates": {
+      "title": "Latest updates",
+      "allClients": "All clients",
+      "today": "today",
+      "thisWeek": "this week"
     }
   }
 }

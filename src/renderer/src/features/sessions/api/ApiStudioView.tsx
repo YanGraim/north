@@ -90,6 +90,7 @@ type ApiStudioViewProps = {
   clientId?: string | null
   visible: boolean
   title?: string
+  clientName?: string | null
   host?: string | null
   environmentName?: string | null
   environmentColor?: string | null
@@ -101,6 +102,7 @@ export function ApiStudioView({
   clientId,
   visible,
   title,
+  clientName,
   host,
   environmentName,
   environmentColor
@@ -461,7 +463,7 @@ export function ApiStudioView({
     window.setTimeout(releaseStaleBodyPointerEvents, 0)
   }, [visible])
 
-  const folderLabel = title || t('api.studio.title')
+  const sessionTitle = title || t('api.studio.title')
   const canSend = Boolean(activeTab && !activeTab.sending)
   const foldersByCollection = treeQuery.data?.folders ?? {}
   const requestsByCollection = treeQuery.data?.requests ?? {}
@@ -525,7 +527,8 @@ export function ApiStudioView({
     >
       <SessionIdentityBar
         host={host}
-        folderLabel={folderLabel}
+        clientName={clientName}
+        title={sessionTitle}
         environmentName={environmentName}
         environmentColor={environmentColor}
       >
@@ -566,19 +569,19 @@ export function ApiStudioView({
       <ResizablePanelGroup
         id="north-api-studio-h"
         orientation="horizontal"
-        className="min-h-0 flex-1"
+        className="min-h-0 flex-1 p-2"
         defaultLayout={defaultLayout}
         onLayoutChanged={onLayoutChanged}
       >
         <ResizablePanel id="api-tree" defaultSize="22%" minSize="14%" className="min-w-0">
-          <div className="flex h-full min-h-0 flex-col">
-            <div className="flex shrink-0 gap-0.5 border-b border-border p-0.5">
+          <div className="flex h-full min-h-0 flex-col overflow-hidden rounded-xl border border-border bg-surface">
+            <div className="flex shrink-0 gap-0.5 border-b border-border p-1">
               {(['collections', 'history', 'variables'] as const).map((pane) => (
                 <button
                   key={pane}
                   type="button"
                   className={cn(
-                    'h-5 flex-1 rounded-sm px-1 text-[10px] font-medium',
+                    'h-7 flex-1 rounded-md px-1 text-[11.5px] font-medium',
                     sidebar === pane
                       ? 'bg-surface-elevated text-foreground'
                       : 'text-muted hover:text-foreground'
@@ -605,9 +608,8 @@ export function ApiStudioView({
                     </div>
                     <Button
                       type="button"
-                      size="icon"
+                      size="icon-xs"
                       variant="ghost"
-                      className="size-7"
                       aria-label={t('api.transfer.importExport')}
                       onClick={() => setTransferOpen(true)}
                     >
@@ -617,9 +619,8 @@ export function ApiStudioView({
                       <DropdownMenuTrigger asChild>
                         <Button
                           type="button"
-                          size="icon"
+                          size="icon-xs"
                           variant="ghost"
-                          className="size-7"
                           aria-label={t('api.studio.add')}
                         >
                           <Plus className="size-3.5" />
@@ -770,71 +771,73 @@ export function ApiStudioView({
             </div>
           </div>
         </ResizablePanel>
-        <ResizableHandle />
+        <ResizableHandle className="mx-1 w-1 rounded-full bg-transparent hover:bg-border" />
         <ResizablePanel id="api-work" defaultSize="78%" minSize="40%" className="min-w-0">
-          {tabs.length === 0 ? (
-            <EmptyState icon={Globe} title={t('api.studio.empty')} />
-          ) : (
-            <div className="flex h-full min-h-0 flex-col">
-              <ApiStudioTabBar
-                tabs={tabs}
-                activeId={activeTab?.id ?? null}
-                sending={Boolean(activeTab?.sending)}
-                canSend={canSend}
-                onActivate={setActiveId}
-                onClose={requestClose}
-                onNew={() => {
-                  const next = emptyScratchTab(t('api.studio.newRequest'))
-                  setTabs((current) => [...current, next])
-                  setActiveId(next.id)
-                }}
-                onSend={() => void sendActive()}
-                onCancel={() => {
-                  if (!activeTab?.inFlightRequestId) return
-                  void window.north.api.cancel({
-                    requestId: activeTab.inFlightRequestId
-                  })
-                }}
-              />
-              {activeTab ? (
-                <ResizablePanelGroup orientation="vertical" className="h-full min-h-0 flex-1">
-                  <ResizablePanel id={`req-${activeTab.id}`} defaultSize="48%" minSize="20%">
-                    <RequestEditor
-                      method={activeTab.method}
-                      url={activeTab.url}
-                      description={activeTab.description}
-                      definition={activeTab.definition}
-                      variables={variableNames}
-                      variableValues={variableValues}
-                      urlInputRef={urlInputRef}
-                      onMethodChange={(method) =>
-                        patchTab(activeTab.id, (tab) => ({ ...tab, method, dirty: true }))
-                      }
-                      onUrlChange={(url) =>
-                        patchTab(activeTab.id, (tab) => ({ ...tab, url, dirty: true }))
-                      }
-                      onDescriptionChange={(description) =>
-                        patchTab(activeTab.id, (tab) => ({ ...tab, description, dirty: true }))
-                      }
-                      onDefinitionChange={(definition) =>
-                        patchTab(activeTab.id, (tab) => ({ ...tab, definition, dirty: true }))
-                      }
-                    />
-                  </ResizablePanel>
-                  <ResizableHandle />
-                  <ResizablePanel id={`res-${activeTab.id}`} defaultSize="52%" minSize="20%">
-                    <ResponseViewer
-                      response={activeTab.response}
-                      error={activeTab.error}
-                      sending={activeTab.sending}
-                    />
-                  </ResizablePanel>
-                </ResizablePanelGroup>
-              ) : (
-                <EmptyState icon={Globe} title={t('api.studio.empty')} />
-              )}
-            </div>
-          )}
+          <div className="h-full min-h-0 overflow-hidden rounded-xl border border-border bg-surface">
+            {tabs.length === 0 ? (
+              <EmptyState icon={Globe} title={t('api.studio.empty')} />
+            ) : (
+              <div className="flex h-full min-h-0 flex-col">
+                <ApiStudioTabBar
+                  tabs={tabs}
+                  activeId={activeTab?.id ?? null}
+                  sending={Boolean(activeTab?.sending)}
+                  canSend={canSend}
+                  onActivate={setActiveId}
+                  onClose={requestClose}
+                  onNew={() => {
+                    const next = emptyScratchTab(t('api.studio.newRequest'))
+                    setTabs((current) => [...current, next])
+                    setActiveId(next.id)
+                  }}
+                  onSend={() => void sendActive()}
+                  onCancel={() => {
+                    if (!activeTab?.inFlightRequestId) return
+                    void window.north.api.cancel({
+                      requestId: activeTab.inFlightRequestId
+                    })
+                  }}
+                />
+                {activeTab ? (
+                  <ResizablePanelGroup orientation="vertical" className="h-full min-h-0 flex-1">
+                    <ResizablePanel id={`req-${activeTab.id}`} defaultSize="48%" minSize="20%">
+                      <RequestEditor
+                        method={activeTab.method}
+                        url={activeTab.url}
+                        description={activeTab.description}
+                        definition={activeTab.definition}
+                        variables={variableNames}
+                        variableValues={variableValues}
+                        urlInputRef={urlInputRef}
+                        onMethodChange={(method) =>
+                          patchTab(activeTab.id, (tab) => ({ ...tab, method, dirty: true }))
+                        }
+                        onUrlChange={(url) =>
+                          patchTab(activeTab.id, (tab) => ({ ...tab, url, dirty: true }))
+                        }
+                        onDescriptionChange={(description) =>
+                          patchTab(activeTab.id, (tab) => ({ ...tab, description, dirty: true }))
+                        }
+                        onDefinitionChange={(definition) =>
+                          patchTab(activeTab.id, (tab) => ({ ...tab, definition, dirty: true }))
+                        }
+                      />
+                    </ResizablePanel>
+                    <ResizableHandle />
+                    <ResizablePanel id={`res-${activeTab.id}`} defaultSize="52%" minSize="20%">
+                      <ResponseViewer
+                        response={activeTab.response}
+                        error={activeTab.error}
+                        sending={activeTab.sending}
+                      />
+                    </ResizablePanel>
+                  </ResizablePanelGroup>
+                ) : (
+                  <EmptyState icon={Globe} title={t('api.studio.empty')} />
+                )}
+              </div>
+            )}
+          </div>
         </ResizablePanel>
       </ResizablePanelGroup>
 

@@ -495,7 +495,7 @@ export function ConnectionFormDialog(): React.JSX.Element | null {
                       </FormItem>
                     )}
                   />
-                  <div className="flex items-start gap-3">
+                  <div className="flex min-w-0 items-start gap-3">
                     <FormField
                       control={form.control}
                       name="icon"
@@ -512,7 +512,7 @@ export function ConnectionFormDialog(): React.JSX.Element | null {
                       control={form.control}
                       name="color"
                       render={({ field }) => (
-                        <FormItem>
+                        <FormItem className="min-w-0 flex-1">
                           <FormLabel>Cor</FormLabel>
                           <FormControl>
                             <ColorPicker value={field.value} onChange={field.onChange} />
@@ -655,8 +655,7 @@ export function ConnectionFormDialog(): React.JSX.Element | null {
                           <Button
                             type="button"
                             variant="secondary"
-                            size="sm"
-                            className="h-7"
+                            size="xs"
                             disabled={!vaultAvailable}
                             onClick={() => setPasswordMode('replace')}
                           >
@@ -665,8 +664,8 @@ export function ConnectionFormDialog(): React.JSX.Element | null {
                           <Button
                             type="button"
                             variant="ghost"
-                            size="sm"
-                            className="h-7 text-red-400"
+                            size="xs"
+                            className="text-red-400"
                             onClick={() => {
                               setRemovingSecret(true)
                               setPasswordMode('set')

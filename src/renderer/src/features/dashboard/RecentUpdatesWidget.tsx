@@ -13,6 +13,7 @@ import { useEnvironments } from '@renderer/hooks/use-environments'
 import { countSince, UpdatesChart } from '@renderer/lib/environment-updates-chart'
 import { GitBranch } from 'lucide-react'
 import { useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
 const DAY_MS = 24 * 60 * 60 * 1000
 const RECENT_LIMIT = 100
@@ -20,6 +21,7 @@ const LIST_LIMIT = 15
 const ALL_CLIENTS = '__all__'
 
 export function RecentUpdatesWidget(): React.JSX.Element | null {
+  const { t } = useTranslation()
   const { data: allUpdates = [] } = useRecentEnvironmentUpdates(RECENT_LIMIT)
   const { data: environments = [] } = useEnvironments()
   const { data: clients = [] } = useClients()
@@ -56,10 +58,12 @@ export function RecentUpdatesWidget(): React.JSX.Element | null {
   const weekCount = countSince(updates, now - 7 * DAY_MS)
 
   return (
-    <section className="flex min-h-0 flex-col overflow-hidden rounded-md border border-border bg-surface">
-      <header className="flex shrink-0 items-center gap-2 border-b border-border px-3 py-2">
+    <section className="flex min-h-0 flex-col overflow-hidden rounded-xl border border-border bg-surface">
+      <header className="flex shrink-0 items-center gap-2 border-b border-border px-4 py-2.5">
         <GitBranch className="size-3.5 text-muted" />
-        <h2 className="text-xs font-medium text-foreground">Últimas atualizações</h2>
+        <h2 className="text-[13px] font-semibold text-foreground">
+          {t('dashboard.updates.title')}
+        </h2>
         <Select value={clientFilter} onValueChange={setClientFilter}>
           <SelectTrigger
             className="ml-3 h-7 w-44 text-xs"
@@ -68,7 +72,7 @@ export function RecentUpdatesWidget(): React.JSX.Element | null {
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value={ALL_CLIENTS}>Todos os clientes</SelectItem>
+            <SelectItem value={ALL_CLIENTS}>{t('dashboard.updates.allClients')}</SelectItem>
             {clientsWithUpdates.map((client) => (
               <SelectItem key={client.id} value={client.id}>
                 {client.name}
@@ -78,10 +82,12 @@ export function RecentUpdatesWidget(): React.JSX.Element | null {
         </Select>
         <span className="ml-auto flex items-center gap-3 text-[11px] text-muted">
           <span>
-            <span className="font-medium text-foreground">{todayCount}</span> hoje
+            <span className="font-medium text-foreground">{todayCount}</span>{' '}
+            {t('dashboard.updates.today')}
           </span>
           <span>
-            <span className="font-medium text-foreground">{weekCount}</span> esta semana
+            <span className="font-medium text-foreground">{weekCount}</span>{' '}
+            {t('dashboard.updates.thisWeek')}
           </span>
         </span>
       </header>

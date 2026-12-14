@@ -68,8 +68,8 @@ export function ApiVariablesPanel({
                       <Button
                         type="button"
                         variant="ghost"
-                        size="icon"
-                        className="size-6 shrink-0 text-muted"
+                        size="icon-xs"
+                        className="shrink-0 text-muted"
                         aria-label={t('api.studio.revealSecret')}
                         disabled={revealSecret.isPending}
                         onClick={() => handleReveal(variable)}
@@ -84,8 +84,8 @@ export function ApiVariablesPanel({
                     <Button
                       type="button"
                       variant="ghost"
-                      size="icon"
-                      className="size-6 shrink-0 text-muted"
+                      size="icon-xs"
+                      className="shrink-0 text-muted"
                       aria-label={t('common.delete')}
                       onClick={() => onDelete(variable.id)}
                     >
@@ -152,8 +152,8 @@ export function ApiVariablesPanel({
           <Button
             type="button"
             variant="secondary"
-            size="sm"
-            className="h-7 gap-1 px-2 text-xs"
+            size="xs"
+            className="gap-1"
             disabled={!draftKey.trim()}
             onClick={() => {
               onSet({ key: draftKey.trim(), value: draftValue, isSecret: draftSecret })

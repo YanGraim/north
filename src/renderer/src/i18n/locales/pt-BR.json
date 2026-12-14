@@ -14,13 +14,15 @@
     "apis": "APIs",
     "agents": "Agentes",
     "tags": "Tags",
-    "settings": "Configurações",
+    "settings": "Ajustes",
     "newClient": "Novo cliente",
     "newTag": "Nova tag",
-    "vpns": "VPNs"
+    "vpns": "VPNs",
+    "search": "Buscar clientes e conexões",
+    "containers": "Containers"
   },
   "settings": {
-    "title": "Configurações",
+    "title": "Ajustes",
     "subtitle": "Preferências, inventário e atualizações",
     "profile": {
       "title": "Perfil",
@@ -164,13 +166,14 @@
       "adminSees": "Como admin, você vê e edita tudo da organização.",
       "memberSees_one": "Você vê só o que foi liberado para você ou para suas equipes: {{count}} item liberado (com tudo que está abaixo dele).",
       "memberSees_other": "Você vê só o que foi liberado para você ou para suas equipes: {{count}} itens liberados (com tudo que está abaixo deles)."
-    }
+    },
+    "sectionsNav": "Seções dos ajustes"
   },
   "help": {
     "title": "Manual",
     "subtitle": "Guia do produto, offline e no seu idioma",
     "toc": "Sumário",
-    "backToSettings": "Configurações",
+    "backToSettings": "Ajustes",
     "done": "Concluir",
     "openManual": "Abrir manual",
     "tutorialGettingStarted": "Tutorial: primeiros passos",
@@ -189,7 +192,8 @@
       "api": "Cliente API",
       "agents": "Agentes",
       "vpns": "VPNs",
-      "troubleshooting": "Problemas conhecidos"
+      "troubleshooting": "Problemas conhecidos",
+      "containers": "Containers"
     },
     "knownIssues": {
       "noticeTitle": "Só orientação",
@@ -322,7 +326,8 @@
     "details": {
       "startupDirectory": "Diretório inicial",
       "logFiles": "Arquivos de log",
-      "follow": "Acompanhar"
+      "follow": "Acompanhar",
+      "path": "Caminho"
     },
     "session": {
       "startupDirectoryUnavailable": "Não foi possível abrir {{path}}. Os arquivos abriram na pasta de login."
@@ -788,7 +793,8 @@
       "credentials": "Credenciais",
       "saved": "Salva",
       "missing": "Não salva",
-      "save": "Salvar"
+      "save": "Salvar",
+      "deleteHint": "A VPN some do North. As sessões que dependiam dela deixam de ligar sozinhas."
     },
     "logs": {
       "empty": "Sem logs nesta sessão do North.",
@@ -804,7 +810,14 @@
         "connected": "ok",
         "error": "falha",
         "cancelled": "cancelada"
-      }
+      },
+      "attempts": "Tentativas",
+      "successRate": "Taxa de sucesso",
+      "lastFailure": "Última falha",
+      "when": "Quando",
+      "trigger": "Origem",
+      "resultTitle": "Resultado",
+      "reason": "Motivo"
     },
     "secrets": {
       "title": "Credenciais de {{name}}",
@@ -886,7 +899,10 @@
       "none": "VPN",
       "many": "{{count}} VPNs",
       "aria": "Status das VPNs",
-      "empty": "Nenhuma VPN cadastrada"
+      "empty": "Nenhuma VPN cadastrada",
+      "activeOf_one": "{{count}} de {{total}} conectada",
+      "activeOf_other": "{{count}} de {{total}} conectadas",
+      "noneActive": "Nenhuma conectada · {{total}} cadastradas"
     },
     "toast": {
       "saved": "VPN salva",
@@ -910,7 +926,8 @@
       "replaceOvpn": "Substituir arquivo .ovpn",
       "ovpnReplaced": "Arquivo .ovpn substituído",
       "dnsDomains": "Domínios internos (DNS)",
-      "dnsDomainsHint": "Nomes nesses domínios usam o DNS da VPN; o resto continua no seu DNS. Separe por vírgula. Vazio: só acesso por IP. (macOS)"
+      "dnsDomainsHint": "Nomes nesses domínios usam o DNS da VPN; o resto continua no seu DNS. Separe por vírgula. Vazio: só acesso por IP. (macOS)",
+      "connectionHint": "Para onde o túnel vai e com qual usuário."
     },
     "helper": {
       "installed": "VPNs conectam sem pedir a senha do administrador.",
@@ -951,7 +968,7 @@
   "workspaces": {
     "title": "Workspace",
     "personal": "Meu workspace",
-    "addOrganization": "Adicionar organização",
+    "addOrganization": "Entrar em uma organização",
     "soon": "em breve",
     "unavailable": "Organizações ficam disponíveis com o North Server. Voltando para o Meu workspace.",
     "organizations": "Organizações",
@@ -1036,10 +1053,45 @@
       "submit_one": "Copiar {{count}} cliente",
       "submit_other": "Copiar {{count}} clientes",
       "progress": "Copiando {{done}} de {{total}}…"
-    }
+    },
+    "list": "Workspaces",
+    "onComputer": "neste computador",
+    "current": "atual",
+    "clientCount_one": "{{count}} cliente",
+    "clientCount_other": "{{count}} clientes",
+    "copyClients": "Copiar clientes entre workspaces"
   },
   "sessions": {
-    "homeTab": "Painel"
+    "homeTab": "Painel",
+    "split": "Dividir: sessão ao lado",
+    "unsplit": "Desfazer divisão",
+    "tabsLabel": "Abas de sessão",
+    "new": "Nova sessão",
+    "openItem": "Abrir item…",
+    "find": "Buscar no terminal",
+    "localShell": "Local",
+    "connectedFor": "Conectado há",
+    "duplicateError": "Não foi possível duplicar a sessão.",
+    "layout": {
+      "label": "Disposição",
+      "single": "Uma sessão",
+      "columns": "Lado a lado",
+      "rows": "Uma em cima da outra",
+      "grid": "Grade"
+    },
+    "broadcast": {
+      "label": "Digitar em todas",
+      "on": "Digitando em {{count}} sessões",
+      "production": "Desligado por segurança: uma das sessões é de produção.",
+      "unknown": "Desligado: uma das sessões não tem ambiente definido.",
+      "few": "Abra duas sessões lado a lado."
+    },
+    "hint": {
+      "new": "nova",
+      "split": "dividir",
+      "pane": "trocar painel",
+      "clients": "clientes"
+    }
   },
   "colorPicker": {
     "choose": "Escolher cor",
@@ -1056,6 +1108,323 @@
     "updates": {
       "ranBy": "por {{name}}",
       "removedUser": "pessoa removida"
+    }
+  },
+  "rail": {
+    "label": "Navegação principal",
+    "home": "Início",
+    "connections": "Conexões",
+    "favorites": "Favoritos",
+    "vpns": "VPN",
+    "agents": "Agentes",
+    "history": "Histórico",
+    "terminal": "Terminal",
+    "localTerminal": "Abrir terminal local",
+    "localTerminalError": "Não foi possível abrir o terminal local.",
+    "settings": "Ajustes",
+    "clients": "Clientes",
+    "apis": "APIs",
+    "containers": "Containers"
+  },
+  "clientPage": {
+    "allEnvironments": "Todos",
+    "environmentsLabel": "Ambientes do cliente",
+    "items": "{{count}} itens",
+    "continue": "Continuar",
+    "filter": "Filtrar em {{name}}",
+    "itemsIn_one": "{{count}} item em {{place}}",
+    "itemsIn_other": "{{count}} itens em {{place}}",
+    "allGroups": "Todos os grupos",
+    "editGroup": "Editar grupo",
+    "newEnvironment": "Novo ambiente",
+    "newGroup": "Novo grupo",
+    "empty": "Nada cadastrado aqui ainda.",
+    "noMatch": "Nada encontrado com esse filtro.",
+    "status": "Situação do cliente",
+    "attention": "Precisa de atenção",
+    "down": "{{name}} fora do ar",
+    "seeDetails": "ver detalhes",
+    "somethingDown": "Algum item fora do ar",
+    "notes": "Notas",
+    "noNotes": "Sem notas.",
+    "activityTitle": "Atividade",
+    "activity": {
+      "opened": "Conectou em {{name}}",
+      "failed": "Falha ao conectar em {{name}}",
+      "added": "{{name}} adicionado"
+    },
+    "vpnOn": "{{name}} conectada",
+    "vpnOff": "{{name}} desconectada",
+    "vpnError": "{{name}} com erro",
+    "lastConnection": "última conexão {{when}}",
+    "pin": "Fixar no topo da lista",
+    "unpin": "Tirar do topo da lista"
+  },
+  "historyPage": {
+    "title": "Histórico",
+    "subtitle": "Tudo o que aconteceu nos seus clientes, em ordem.",
+    "period": "Período",
+    "periods": {
+      "today": "Hoje",
+      "week": "7 dias",
+      "month": "30 dias",
+      "all": "Tudo"
+    },
+    "removed": "Item removido",
+    "loadError": "Falha ao carregar histórico",
+    "loadErrorHint": "Não foi possível obter os registros de acesso.",
+    "empty": "Nada neste período",
+    "emptyHint": "As sessões abertas aparecem aqui, agrupadas por dia.",
+    "summary_one": "{{count}} registro",
+    "summary_other": "{{count}} registros",
+    "failures_one": "{{count}} falha",
+    "failures_other": "{{count}} falhas",
+    "sessionFor": "Sessão de {{duration}}",
+    "sessionOpened": "Sessão aberta",
+    "failedToConnect": "Falha ao conectar",
+    "ok": "ok",
+    "failed": "falha"
+  },
+  "apisPage": {
+    "subtitle": "Coleções de requisições, gerais ou de um cliente."
+  },
+  "clientsPanel": {
+    "search": "Buscar em tudo",
+    "shortcuts": "Atalhos",
+    "noShortcuts": "Marque um item com estrela para ele aparecer aqui.",
+    "inUse": "Em uso agora",
+    "all": "Todos os clientes",
+    "createFirst": "Criar o primeiro cliente",
+    "sessions_one": "{{count}} sessão",
+    "sessions_other": "{{count}} sessões",
+    "down_one": "{{count}} fora do ar",
+    "down_other": "{{count}} fora do ar"
+  },
+  "inventory": {
+    "add": "adicionar",
+    "addItem": "Adicionar",
+    "count_one": "{{count}} item",
+    "count_other": "{{count}} itens",
+    "createFirst": "Criar primeira conexão",
+    "welcome": "Bem-vindo ao North",
+    "welcomeBody": "Cadastre o primeiro cliente, servidor ou acesso. Cliente, ambiente e grupo podem ser criados no próprio formulário.",
+    "filterAll": "Filtrar por nome ou endereço",
+    "connect": "Conectar",
+    "open": "Abrir",
+    "openError": "Não foi possível abrir. Confira os dados e a senha salva.",
+    "favorite": "Favoritar",
+    "unfavorite": "Tirar dos favoritos",
+    "isFavorite": "Favorito",
+    "deleteAccess": "Excluir “{{name}}”?",
+    "deleteBody": "O item e a senha salva serão removidos.",
+    "grid": "Grade",
+    "list": "Lista",
+    "groups": {
+      "servers": "Servidores",
+      "databases": "Bancos de dados",
+      "apis": "APIs e portais",
+      "others": "Acessos e arquivos"
+    },
+    "status": {
+      "up": "No ar",
+      "down": "Fora do ar",
+      "unknown": "Sem monitoramento"
+    },
+    "sort": {
+      "label": "Ordenar por",
+      "lastAccess": "Último acesso",
+      "name": "Nome"
+    },
+    "hint": {
+      "move": "navegar",
+      "connect": "conectar",
+      "filter": "filtrar"
+    },
+    "create": {
+      "connection": "Servidor",
+      "database": "Banco de dados",
+      "api": "API",
+      "login": "Login web",
+      "other": "Outro acesso"
+    },
+    "empty": {
+      "all": "Nenhum item cadastrado.",
+      "favorites": "Marque itens com estrela para vê-los aqui.",
+      "recents": "Itens usados recentemente aparecem aqui.",
+      "tag": "Nenhum item com esta tag."
+    }
+  },
+  "containers": {
+    "title": "Containers",
+    "refresh": "Atualizar",
+    "recheck": "Verificar de novo",
+    "summary": "{{running}} rodando · {{total}} no total",
+    "engine": {
+      "colima": "Colima",
+      "orbstack": "OrbStack",
+      "docker-desktop": "Docker Desktop",
+      "docker": "Docker",
+      "wsl": "Docker no WSL",
+      "custom": "DOCKER_HOST"
+    },
+    "standalone": "Avulsos",
+    "stale": "Parados há mais de 7 dias",
+    "staleHint": "Remover libera disco; imagens e volumes ficam.",
+    "removeAll": "Remover todos",
+    "empty": "Nenhum container ainda",
+    "emptyHint": "Containers criados com docker ou compose aparecem aqui.",
+    "state": {
+      "running": "Rodando",
+      "exited": "Parado",
+      "paused": "Pausado",
+      "restarting": "Reiniciando",
+      "created": "Criado",
+      "dead": "Morto",
+      "removing": "Removendo"
+    },
+    "action": {
+      "start": "Iniciar",
+      "stop": "Parar",
+      "restart": "Reiniciar",
+      "remove": "Remover",
+      "logs": "Logs",
+      "limit": "Limite de memória…",
+      "actions": "Ações"
+    },
+    "confirmRemove": {
+      "title": "Remover {{name}}?",
+      "body": "O container é apagado. A imagem e os volumes nomeados ficam."
+    },
+    "confirmStale": {
+      "title": "Remover {{count}} containers parados?",
+      "body": "Os containers parados há mais de 7 dias são apagados. Imagens e volumes nomeados ficam."
+    },
+    "cancel": "Cancelar",
+    "limit": {
+      "title": "Limite de memória de {{name}}",
+      "label": "Limite (MiB)",
+      "save": "Aplicar",
+      "invalid": "Informe entre 6 MiB e 1 TiB."
+    },
+    "toast": {
+      "done": "{{name}}: feito",
+      "limitSet": "Limite de memória aplicado",
+      "staleRemoved": "{{removed}} removidos, {{failed}} com falha",
+      "start": "{{name}} iniciado",
+      "stop": "{{name}} parado",
+      "restart": "{{name}} reiniciado",
+      "remove": "{{name}} removido"
+    },
+    "logs": {
+      "title": "Logs — {{name}}",
+      "close": "Fechar logs",
+      "ended": "O log terminou.",
+      "waiting": "Aguardando saída…",
+      "follow": "Acompanhar"
+    },
+    "error": {
+      "ENGINE_NOT_FOUND": "Nenhum motor de containers encontrado",
+      "COLIMA_STOPPED": "O Colima está parado",
+      "DAEMON_NOT_RUNNING": "O motor Docker não está rodando",
+      "PERMISSION_DENIED": "Sem permissão para usar o socket do Docker",
+      "WSL_NOT_INSTALLED": "O WSL não está instalado",
+      "WSL_NOT_RUNNING": "O WSL não tem distribuição Linux",
+      "TIMEOUT": "O motor demorou demais para responder",
+      "MALFORMED_OUTPUT": "O motor respondeu num formato inesperado",
+      "CONTAINER_NOT_FOUND": "Container não encontrado (foi removido)",
+      "CONTAINER_RUNNING": "Pare o container antes de remover",
+      "BUSY": "Já há uma ação em andamento neste container",
+      "INVALID_INPUT": "Valor inválido",
+      "UNKNOWN": "Algo deu errado ao falar com o motor"
+    },
+    "guide": {
+      "darwin": "Instale o Colima (leve, sem Docker Desktop) pelo Homebrew e inicie:",
+      "linux": "Instale o Docker da sua distribuição e inicie o serviço:",
+      "win32": "Instale o WSL com Ubuntu e o Docker dentro dele:",
+      "colima": "Inicie o Colima:",
+      "daemon": "Inicie seu motor Docker (Docker Desktop, OrbStack ou o serviço):",
+      "permission": "Adicione seu usuário ao grupo docker e entre de novo:",
+      "wslDistro": "Instale uma distribuição Linux para o WSL:",
+      "copy": "Copiar"
+    },
+    "summaryOf": "{{running}} de {{total}} rodando",
+    "engineActive": "ativo",
+    "groupRunning": "{{running}}/{{total}} rodando",
+    "filterPlaceholder": "Filtrar containers",
+    "filter": {
+      "all": "Todos",
+      "running": "Rodando",
+      "stopped": "Parados"
+    },
+    "detail": {
+      "tab": {
+        "usage": "Consumo",
+        "logs": "Logs"
+      },
+      "memory": "Memória",
+      "cpu": "CPU",
+      "window": "últimos 2 min",
+      "chart": "Gráfico dos últimos 2 minutos",
+      "limit": "limite {{value}}",
+      "noLimit": "sem limite",
+      "peak": "pico {{value}}",
+      "limitTitle": "Limite de memória",
+      "limitHint": "Passou do limite, o container é reiniciado e a memória volta para o sistema.",
+      "change": "Alterar",
+      "stopped": "Este container está parado. Inicie para ver o consumo e os logs ao vivo."
+    }
+  },
+  "dashboard": {
+    "goodMorning": "Bom dia",
+    "goodAfternoon": "Boa tarde",
+    "goodEvening": "Boa noite",
+    "subtitle": "Workspace de infraestrutura",
+    "openSearch": "Abrir busca",
+    "search": "Buscar conexões…",
+    "loadError": "Não foi possível carregar as estatísticas.",
+    "totals": {
+      "clients": "Clientes",
+      "connections": "Conexões",
+      "favorites": "Favoritos"
+    },
+    "newConnection": "Nova conexão",
+    "kind": {
+      "server": "Servidor",
+      "database": "Banco",
+      "api": "API"
+    },
+    "newClient": "Novo cliente",
+    "viewConnections": "Ver conexões",
+    "favorites": "Favoritos",
+    "favoritesEmpty": "Nenhum favorito ainda",
+    "recent": "Recentes",
+    "recentEmpty": "Sem acessos recentes",
+    "mostUsed": "Mais usados",
+    "mostUsedEmpty": "Ainda sem estatísticas de uso",
+    "activity": "Atividade",
+    "activityEmpty": "Histórico vazio",
+    "accessCount_one": "{{count}} acesso",
+    "accessCount_other": "{{count}} acessos",
+    "connection": "Conexão",
+    "ok": "ok",
+    "failed": "falha",
+    "health": {
+      "title": "Monitoramento",
+      "downNow_one": "{{count}} fora do ar agora",
+      "downNow_other": "{{count}} fora do ar agora",
+      "allUp": "tudo no ar",
+      "downsToday_one": "queda hoje",
+      "downsToday_other": "quedas hoje",
+      "inWeek": "na semana",
+      "isUp": "está no ar",
+      "backUp": "voltou ao ar",
+      "wentDown": "ficou indisponível"
+    },
+    "updates": {
+      "title": "Últimas atualizações",
+      "allClients": "Todos os clientes",
+      "today": "hoje",
+      "thisWeek": "esta semana"
     }
   }
 }

@@ -437,8 +437,7 @@ export function FilePane({
         <Button
           type="button"
           variant="ghost"
-          size="icon"
-          className="size-7"
+          size="icon-xs"
           aria-label="Pasta superior"
           disabled={mirror || isRootPath(path, source.sep)}
           onClick={() => changePath(parentPath(path, source.sep))}
@@ -448,8 +447,7 @@ export function FilePane({
         <Button
           type="button"
           variant="ghost"
-          size="icon"
-          className="size-7"
+          size="icon-xs"
           aria-label="Pasta inicial"
           disabled={mirror || source.home === ''}
           onClick={() => changePath(source.home)}
@@ -459,8 +457,7 @@ export function FilePane({
         <Button
           type="button"
           variant="ghost"
-          size="icon"
-          className="size-7"
+          size="icon-xs"
           aria-label="Atualizar"
           onClick={refresh}
         >
@@ -474,8 +471,7 @@ export function FilePane({
           <Button
             type="button"
             variant="ghost"
-            size="icon"
-            className="size-7"
+            size="icon-xs"
             aria-label={t('connection.terminalCwd.upload')}
             data-testid="terminal-cwd-upload"
             onClick={onUpload}
@@ -487,8 +483,7 @@ export function FilePane({
           <Button
             type="button"
             variant="ghost"
-            size="icon"
-            className="size-7"
+            size="icon-xs"
             aria-label="Nova pasta (F7)"
             onClick={() => mkdir()}
           >
@@ -499,8 +494,7 @@ export function FilePane({
           <Button
             type="button"
             variant="ghost"
-            size="icon"
-            className="size-7"
+            size="icon-xs"
             aria-label={t('connection.terminalSelection.setDirectory')}
             disabled={!query.isSuccess}
             onClick={() => paneActions.onSetStartupDirectory(path)}

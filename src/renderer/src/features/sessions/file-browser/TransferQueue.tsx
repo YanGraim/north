@@ -85,8 +85,7 @@ export function TransferQueue({
               <Button
                 type="button"
                 variant="ghost"
-                size="icon"
-                className="size-6"
+                size="icon-xs"
                 aria-label={`Cancelar ${name}`}
                 onClick={() => onCancel(t.transferId)}
               >

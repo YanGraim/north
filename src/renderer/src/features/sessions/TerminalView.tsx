@@ -8,7 +8,6 @@ import {
   AlertDialogHeader,
   AlertDialogTitle
 } from '@renderer/components/ui/alert-dialog'
-import { Button } from '@renderer/components/ui/button'
 import {
   ResizableHandle,
   ResizablePanel,
@@ -16,6 +15,7 @@ import {
 } from '@renderer/components/ui/resizable'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@renderer/components/ui/tooltip'
 import { SessionIdentityBar } from '@renderer/features/sessions/SessionIdentityBar'
+import { SessionStatusBar } from '@renderer/features/sessions/SessionStatusBar'
 import { TerminalContextMenu } from '@renderer/features/sessions/TerminalContextMenu'
 import { TerminalCwdPanel } from '@renderer/features/sessions/TerminalCwdPanel'
 import { TerminalFindBar } from '@renderer/features/sessions/TerminalFindBar'
@@ -35,9 +35,11 @@ import {
 } from '@renderer/lib/terminal/follow-output'
 import { applyTerminalLigatures } from '@renderer/lib/terminal/ligatures'
 import { terminalRightClickSelectsWord } from '@renderer/lib/terminal/middle-button'
+import { attachPromptMarks } from '@renderer/lib/terminal/prompt-marks'
 import { toastError, toastSuccess, toastWarning } from '@renderer/lib/toast'
 import { cn } from '@renderer/lib/utils'
 import { getXtermTheme } from '@renderer/lib/xterm-theme'
+import { inputTargets } from '@renderer/stores/broadcast-store'
 import { useSessionsStore } from '@renderer/stores/sessions-store'
 import { useUiStore } from '@renderer/stores/ui-store'
 import '@xterm/xterm/css/xterm.css'
@@ -54,7 +56,7 @@ import { type QueryClient, useQueryClient } from '@tanstack/react-query'
 import { FitAddon } from '@xterm/addon-fit'
 import type { SearchAddon } from '@xterm/addon-search'
 import { Terminal } from '@xterm/xterm'
-import { FolderTree, GitBranch, StickyNote } from 'lucide-react'
+import { GitBranch, Search, StickyNote } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { PanelImperativeHandle } from 'react-resizable-panels'
@@ -240,6 +242,8 @@ type TerminalViewProps = {
   connectionId?: string | null
   /** Session protocol. The cwd badge exists only for a saved SSH terminal. */
   protocol?: string | null
+  clientName?: string | null
+  connectedAt?: string | null
 }
 
 export function TerminalView({
@@ -255,7 +259,9 @@ export function TerminalView({
   agentTaskNote,
   isLocalShell,
   connectionId,
-  protocol
+  protocol,
+  clientName,
+  connectedAt
 }: TerminalViewProps): React.JSX.Element {
   const { data: claudeUsage } = useClaudeUsage(sessionId, Boolean(isLocalShell))
   const canPasteSecret = useCanRevealConnectionPassword(connectionId)
@@ -282,6 +288,9 @@ export function TerminalView({
   const [filesOpen, setFilesOpen] = useState(false)
   const [cwd, setCwd] = useState<string | null>(null)
   const [cwdEpoch, setCwdEpoch] = useState(0)
+  const [size, setSize] = useState<{ cols: number; rows: number } | null>(null)
+  /** True while a saved password is pasted: it must never reach another session. */
+  const privateInputRef = useRef(false)
   const termPanelRef = useRef<PanelImperativeHandle | null>(null)
   const showCwdFiles = Boolean(connectionId) && protocol === 'ssh'
   const resolvedTheme = useResolvedTheme()
@@ -324,6 +333,7 @@ export function TerminalView({
     fit.fit()
     termRef.current = term
     fitRef.current = fit
+    const promptMarks = attachPromptMarks(term)
     const oscHandler = term.parser.registerOscHandler(7, (data) => {
       setCwd((current) => nextOsc7Cwd(current, data))
       setCwdEpoch((epoch) => epoch + 1)
@@ -373,9 +383,12 @@ export function TerminalView({
     ]
 
     const onData = term.onData((data) => {
-      const encoded = new TextEncoder().encode(data)
-      window.north.sessions.write(sessionId, Array.from(encoded))
+      const bytes = Array.from(new TextEncoder().encode(data))
+      const targets = privateInputRef.current ? [sessionId] : inputTargets(sessionId, data)
+      for (const target of targets) window.north.sessions.write(target, bytes)
     })
+    const onResize = term.onResize(setSize)
+    setSize({ cols: term.cols, rows: term.rows })
 
     const unsubStdout = window.north.sessions.onStdout(({ sessionId: id, message }) => {
       if (id !== sessionId) return
@@ -430,10 +443,12 @@ export function TerminalView({
       container.removeEventListener('mousedown', onPointerDown)
       observer.disconnect()
       onData.dispose()
+      onResize.dispose()
       interaction.dispose()
       interactionRef.current = null
       unsubStdout()
       oscHandler.dispose()
+      promptMarks.dispose()
       ligaturesRef.current = null
       term.dispose()
       termRef.current = null
@@ -642,7 +657,7 @@ export function TerminalView({
 
   return (
     <div
-      className="flex h-full w-full flex-col overflow-hidden bg-background"
+      className="flex h-full w-full flex-col overflow-hidden bg-terminal"
       style={{ display: visible ? 'flex' : 'none' }}
       data-session-id={sessionId}
       data-testid="terminal-view"
@@ -650,25 +665,10 @@ export function TerminalView({
       <SessionIdentityBar
         username={username}
         host={host}
-        folderLabel={agentRepoName || environmentName?.trim() || title || 'session'}
+        clientName={clientName}
+        title={agentRepoName || title || 'session'}
         environmentName={environmentName}
         environmentColor={environmentColor}
-        afterEnvironment={
-          showCwdFiles ? (
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              className="h-7 gap-1.5 px-2 text-[11px] font-normal"
-              aria-pressed={filesOpen}
-              data-testid="terminal-cwd-toggle"
-              onClick={() => setFilesOpen((open) => !open)}
-            >
-              <FolderTree className="size-3.5" aria-hidden />
-              {t('connection.terminalCwd.badge')}
-            </Button>
-          ) : null
-        }
       >
         {agentBranch ? (
           <span className="inline-flex items-center gap-1.5 rounded-md bg-surface-elevated px-2 py-1 font-mono text-[11px] text-foreground">
@@ -726,8 +726,31 @@ export function TerminalView({
             </TooltipContent>
           </Tooltip>
         ) : null}
+        {showCwdFiles ? (
+          <button
+            type="button"
+            className={cn(
+              'rounded-md px-1.5 py-1 text-[12px] transition-colors hover:text-foreground',
+              filesOpen ? 'bg-surface-elevated text-foreground' : 'text-muted'
+            )}
+            aria-pressed={filesOpen}
+            data-testid="terminal-cwd-toggle"
+            onClick={() => setFilesOpen((open) => !open)}
+          >
+            {t('connection.terminalCwd.badge')}
+          </button>
+        ) : null}
+        <button
+          type="button"
+          aria-label={t('sessions.find')}
+          title={t('sessions.find')}
+          className="flex size-[26px] items-center justify-center rounded-[7px] text-muted transition-colors hover:bg-surface-elevated hover:text-foreground"
+          onClick={() => setFindOpen(true)}
+        >
+          <Search className="size-3.5" />
+        </button>
       </SessionIdentityBar>
-      <div className="min-h-0 flex-1 p-1">
+      <div className="min-h-0 flex-1 py-2 pr-1 pl-3.5">
         <ResizablePanelGroup orientation="horizontal" className="h-full min-h-0">
           <ResizablePanel
             defaultSize="100%"
@@ -761,7 +784,12 @@ export function TerminalView({
                               )
                               return
                             }
-                            interactionRef.current?.pasteText(secret)
+                            privateInputRef.current = true
+                            try {
+                              interactionRef.current?.pasteText(secret)
+                            } finally {
+                              privateInputRef.current = false
+                            }
                           } catch (error) {
                             toastError(error, 'Não foi possível colar a senha')
                           }
@@ -812,6 +840,12 @@ export function TerminalView({
           ) : null}
         </ResizablePanelGroup>
       </div>
+      <SessionStatusBar
+        cwd={cwd}
+        kind={isLocalShell ? t('sessions.localShell') : (protocol ?? '').toUpperCase()}
+        size={size}
+        connectedAt={connectedAt}
+      />
       <AlertDialog
         open={directoryConfirm !== null}
         onOpenChange={(open) => {
