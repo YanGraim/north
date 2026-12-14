@@ -65,6 +65,7 @@ import type {
   AgentBoardColumn,
   AgentWorkspace,
   AgentWorkspaceBranchStatus,
+  AgentWorkspaceDiff,
   AgentWorkspaceStats,
   ApiCollection,
   ApiCollectionExportResult,
@@ -117,6 +118,7 @@ import type {
   RevealSecretInput,
   SearchIndexItem,
   SerialPortInfo,
+  ServerMetrics,
   SetAccessTagsInput,
   SetApiVariableInput,
   SetConnectionSecretInput,
@@ -125,6 +127,8 @@ import type {
   StartWorkflowRunInput,
   StatsOverview,
   Tag,
+  TunnelSpec,
+  TunnelState,
   UpdateAccessInput,
   UpdateAgentBoardColumnInput,
   UpdateAgentWorkspaceInput,
@@ -213,6 +217,8 @@ export interface IpcInvokeMap {
   /** Absent on disk means on. Applies to connect, disconnect, and drop notices. */
   [IpcChannels.APP_GET_VPN_NOTIFICATIONS]: { args: []; result: boolean }
   [IpcChannels.APP_SET_VPN_NOTIFICATIONS]: { args: [enabled: boolean]; result: boolean }
+  [IpcChannels.APP_GET_NATIVE_TITLE_BAR]: { args: []; result: boolean }
+  [IpcChannels.APP_SET_NATIVE_TITLE_BAR]: { args: [enabled: boolean]; result: boolean }
   [IpcChannels.SETTINGS_LIST_EXTERNAL_EDITORS]: {
     args: []
     result: { editors: ExternalEditor[] }
@@ -855,6 +861,10 @@ export interface IpcInvokeMap {
     args: [id: string]
     result: AgentWorkspaceStats | null
   }
+  [IpcChannels.AGENT_WORKSPACES_DIFF]: {
+    args: [id: string]
+    result: AgentWorkspaceDiff | null
+  }
 
   [IpcChannels.AGENT_BOARD_COLUMNS_LIST]: {
     args: []
@@ -898,6 +908,13 @@ export interface IpcInvokeMap {
   [IpcChannels.CONNECTION_MONITORS_SET_ENABLED]: {
     args: [connectionId: string, enabled: boolean]
     result: ConnectionMonitor
+  }
+  [IpcChannels.TUNNELS_LIST]: { args: []; result: TunnelState[] }
+  [IpcChannels.TUNNELS_START]: { args: [spec: TunnelSpec]; result: TunnelState }
+  [IpcChannels.TUNNELS_STOP]: { args: [id: string]; result: void }
+  [IpcChannels.CONNECTION_METRICS_READ]: {
+    args: [connectionId: string]
+    result: ServerMetrics
   }
   [IpcChannels.CONNECTION_HEALTH_EVENTS_LIST]: {
     args: [connectionId: string, limit?: number]
@@ -973,6 +990,9 @@ export interface NorthApi {
   setLocale: (locale: AppLocale) => Promise<void>
   getVpnNotifications: () => Promise<boolean>
   setVpnNotifications: (enabled: boolean) => Promise<boolean>
+  /** Linux: system title bar instead of North's (takes effect after restarting). */
+  getNativeTitleBar: () => Promise<boolean>
+  setNativeTitleBar: (enabled: boolean) => Promise<boolean>
   listExternalEditors: () => Promise<{ editors: ExternalEditor[] }>
   saveExternalEditors: (input: SaveExternalEditorsInput) => Promise<SaveExternalEditorsResult>
   pickExecutable: () => Promise<string | null>
@@ -1273,6 +1293,8 @@ export interface NorthApi {
     checkBranch: (repoPath: string, branch: string) => Promise<AgentWorkspaceBranchStatus>
     /** Lines and files the task changed, and whether it already reached the base branch. Null if the worktree is gone. */
     stats: (id: string) => Promise<AgentWorkspaceStats | null>
+    /** Patch the task made against its base branch. Null if the worktree is gone. */
+    diff: (id: string) => Promise<AgentWorkspaceDiff | null>
   }
   agentBoardColumns: {
     list: () => Promise<AgentBoardColumn[]>
@@ -1299,10 +1321,19 @@ export interface NorthApi {
      */
     pasteImage: (bytes: Uint8Array, mimeType: string) => Promise<string>
   }
+  /** Local SSH port forwards (ADR 0023), listening only on 127.0.0.1. */
+  tunnels: {
+    list: () => Promise<TunnelState[]>
+    start: (spec: TunnelSpec) => Promise<TunnelState>
+    stop: (id: string) => Promise<void>
+    onChanged: (listener: () => void) => () => void
+  }
   connectionMonitors: {
     /** Every connection with monitoring configured — enabled or not. */
     list: () => Promise<ConnectionMonitor[]>
     setEnabled: (connectionId: string, enabled: boolean) => Promise<ConnectionMonitor>
+    /** Disk, memory and load of an SSH server, read now over SSH (read-only commands). */
+    readMetrics: (connectionId: string) => Promise<ServerMetrics>
     /** Status-transition history for one connection, newest first. */
     listEvents: (connectionId: string, limit?: number) => Promise<ConnectionHealthEvent[]>
     /** Global transition feed across every connection — powers the Dashboard widget. */

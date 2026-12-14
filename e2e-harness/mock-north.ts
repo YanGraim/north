@@ -1310,7 +1310,34 @@ export function installMockNorth(opts?: {
       setForAccess: async () => [],
       listForAccess: async () => []
     },
+    tunnels: {
+      list: async () => [],
+      start: async (spec: {
+        connectionId: string
+        localPort: number
+        remoteHost: string
+        remotePort: number
+      }) => ({
+        ...spec,
+        id: 't1',
+        status: 'open' as const,
+        connections: 0,
+        errorCode: null,
+        startedAt: new Date().toISOString()
+      }),
+      stop: async () => undefined,
+      onChanged: () => () => undefined
+    },
     connectionMonitors: {
+      readMetrics: async () => ({
+        measuredAt: new Date().toISOString(),
+        diskTotalBytes: 40 * 1024 ** 3,
+        diskUsedBytes: 31 * 1024 ** 3,
+        memTotalBytes: 8 * 1024 ** 3,
+        memUsedBytes: 5.2 * 1024 ** 3,
+        load1: 0.42,
+        cpus: 4
+      }),
       list: async () => [],
       setEnabled: async (connectionId: string, enabled: boolean) => ({ connectionId, enabled }),
       listEvents: async () => [],
@@ -1618,6 +1645,8 @@ function installDatabaseMock(workflowsApi: ReturnType<typeof createWorkflowsApi>
     getCloseToTray: async () => ({ enabled: false, locked: false }),
     setCloseToTray: async (enabled: boolean) => ({ enabled, locked: false }),
     getVpnNotifications: async () => true,
+    getNativeTitleBar: async () => false,
+    setNativeTitleBar: async (enabled: boolean) => enabled,
     setVpnNotifications: async (enabled: boolean) => enabled,
     getIdentity: async () => ({ osUsername: 'e2e-user' }),
     workspaces: workspacesMock,
@@ -1727,7 +1756,34 @@ function installDatabaseMock(workflowsApi: ReturnType<typeof createWorkflowsApi>
       setForAccess: async () => [],
       listForAccess: async () => []
     },
+    tunnels: {
+      list: async () => [],
+      start: async (spec: {
+        connectionId: string
+        localPort: number
+        remoteHost: string
+        remotePort: number
+      }) => ({
+        ...spec,
+        id: 't1',
+        status: 'open' as const,
+        connections: 0,
+        errorCode: null,
+        startedAt: new Date().toISOString()
+      }),
+      stop: async () => undefined,
+      onChanged: () => () => undefined
+    },
     connectionMonitors: {
+      readMetrics: async () => ({
+        measuredAt: new Date().toISOString(),
+        diskTotalBytes: 40 * 1024 ** 3,
+        diskUsedBytes: 31 * 1024 ** 3,
+        memTotalBytes: 8 * 1024 ** 3,
+        memUsedBytes: 5.2 * 1024 ** 3,
+        load1: 0.42,
+        cpus: 4
+      }),
       list: async () => [],
       setEnabled: async (connectionId: string, enabled: boolean) => ({ connectionId, enabled }),
       listEvents: async () => [],

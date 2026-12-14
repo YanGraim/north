@@ -30,6 +30,7 @@ import { registerStatsHandlers } from './stats'
 import { registerTagHandlers } from './tags'
 import { registerTerminalHandlers } from './terminal'
 import { registerThemeHandlers } from './theme'
+import { registerTunnelHandlers } from './tunnels'
 import { registerUpdateHandlers } from './updates'
 import { registerVaultHandlers } from './vault'
 import { registerVpnHandlers } from './vpn'
@@ -169,6 +170,7 @@ export function registerIpcHandlers(): void {
   registerEnvironmentUpdateHandlers(() => registry.workflows())
   registerTerminalHandlers()
   const monitor = registerConnectionHealthHandlers(repositories)
+  registerTunnelHandlers()
   // VPN profiles live on this computer; an organization only says which one (REC-023).
   registerVpnHandlers(repositories, vault, monitor, {
     link: (target, id) => registry.organizationVpnLink(target, id),

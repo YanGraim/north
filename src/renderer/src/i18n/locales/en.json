@@ -62,7 +62,9 @@
       "closeToTray": "Close to the tray",
       "closeToTrayLocked": "With a VPN saved, closing the window always keeps North in the tray.",
       "vpnNotifications": "VPN notifications",
-      "vpnNotificationsHint": "Notify when a VPN connects, disconnects, or drops."
+      "vpnNotificationsHint": "Notify when a VPN connects, disconnects, or drops.",
+      "nativeTitleBar": "Use the system title bar",
+      "nativeTitleBarHint": "Applies the next time North starts. Useful on desktops that don't draw the window buttons."
     },
     "terminal": {
       "title": "Terminal",
@@ -250,9 +252,18 @@
     "status": {
       "merged": "Merged",
       "running": "Running",
-      "idle": "Idle"
+      "idle": "Idle",
+      "waiting": "Waiting for you"
     },
-    "files": "{{count}} files changed"
+    "files": "{{count}} files changed",
+    "askedYou": "The agent asked",
+    "openTerminal": "Open terminal",
+    "showChanges": "View changes",
+    "diff": {
+      "title": "Changes on {{branch}} (against {{base}})",
+      "empty": "No changes yet.",
+      "truncated": "Very large changes: showing only the start."
+    }
   },
   "whatsNew": {
     "title": "What's new in v{{version}}",
@@ -558,7 +569,14 @@
       "exportConfirm": "Export",
       "exportDone": "{{count}} row(s) exported",
       "exportDoneTruncated": "{{count}} row(s) exported — limit reached, partial file saved",
-      "exportError": "Failed to export results"
+      "exportError": "Failed to export results",
+      "explain": "Plan",
+      "explainHint": "Shows the query plan (EXPLAIN) without running it"
+    },
+    "saved": {
+      "title": "Saved",
+      "empty": "No saved queries for this database.",
+      "saveCurrent": "Save current query…"
     }
   },
   "api": {
@@ -682,7 +700,9 @@
       "savePresetError": "Could not save the preset",
       "deletePresetError": "Could not delete the preset",
       "variableUnknown": "Variable not defined in the selected environment",
-      "variableEmpty": "(empty value)"
+      "variableEmpty": "(empty value)",
+      "timings": "Waiting for response: {{wait}} ms · Download: {{download}} ms",
+      "saveExample": "Save response"
     },
     "globals": "Globals",
     "transfer": {
@@ -724,6 +744,12 @@
       "timeout": "Timed out",
       "network": "Network error",
       "aborted": "Cancelled"
+    },
+    "code": {
+      "title": "Generate code",
+      "language": "Language",
+      "copy": "Copy",
+      "secretsHint": "Passwords and tokens are left out of the code: set API_TOKEN, API_USER, API_PASSWORD or API_KEY in the environment."
     }
   },
   "updates": {
@@ -1480,7 +1506,14 @@
       "allClients": "All clients",
       "today": "today",
       "thisWeek": "this week"
-    }
+    },
+    "summary": "{{clients}} and {{connections}} in your workspace.",
+    "continue": "Pick up where you left off",
+    "new": "New",
+    "clientsCount_one": "{{count}} client",
+    "clientsCount_other": "{{count}} clients",
+    "connectionsCount_one": "{{count}} connection",
+    "connectionsCount_other": "{{count}} connections"
   },
   "server": {
     "connection": "Connection",
@@ -1512,7 +1545,8 @@
       "accesses": "Accesses",
       "workflows": "Workflows",
       "notes": "Notes",
-      "history": "History"
+      "history": "History",
+      "tunnels": "Tunnels"
     },
     "operation": "Operation",
     "links": "Useful links",
@@ -1539,6 +1573,75 @@
       "empty": "Nothing recorded yet.",
       "okPill": "up",
       "errorPill": "failed"
+    },
+    "resources": {
+      "title": "Resources",
+      "read": "Read now",
+      "refresh": "Refresh",
+      "disk": "Disk (/)",
+      "memory": "Memory",
+      "load": "Load (1 min)",
+      "cpus_one": "{{count}} CPU",
+      "cpus_other": "{{count}} CPUs",
+      "measuredAt": "Read at {{time}}",
+      "hint": "Disk, memory and load, read now over SSH with read-only commands (df and /proc).",
+      "error": "Couldn't read the resources"
+    },
+    "secrets": {
+      "title": "Workflow credentials",
+      "description": "Optional. Used only when a workflow needs Git or sudo on this server. Kept in this computer's vault.",
+      "saved": "Saved in vault",
+      "notSet": "Not set",
+      "type": "Type to save",
+      "replace": "Type to replace",
+      "remove": "Remove {{name}}",
+      "gitUser": {
+        "label": "Git user",
+        "hint": "For git pull/clone with user and password"
+      },
+      "gitPassword": {
+        "label": "Git password or token",
+        "hint": "Pairs with the Git user above"
+      },
+      "sudo": {
+        "label": "Sudo password",
+        "hint": "For steps that run with sudo"
+      }
+    },
+    "tunnels": {
+      "title": "Tunnels",
+      "description": "Reach on your computer a port only the server can reach (like a database on the server's 127.0.0.1), same as ssh -L.",
+      "empty": "No saved tunnels for this server.",
+      "new": "New tunnel",
+      "name": "Name (optional)",
+      "localPort": "Local port",
+      "remoteHost": "Host as seen by the server",
+      "remotePort": "Remote port",
+      "add": "Add",
+      "start": "Open",
+      "stop": "Close",
+      "starting": "Opening…",
+      "stopped": "Closed",
+      "open_one": "Open · {{count}} connection",
+      "open_other": "Open · {{count}} connections",
+      "copy": "Copy local address",
+      "loopbackHint": "The tunnel listens on 127.0.0.1 only: other computers on the network can't reach it. It closes when North quits.",
+      "errors": {
+        "PORT_IN_USE": "That local port is already in use. Pick another one.",
+        "NOT_SSH": "Tunnels only work on SSH connections.",
+        "CONNECTION_NOT_FOUND": "Connection not found.",
+        "LISTEN_FAILED": "Couldn't open the local port.",
+        "SSH_FAILED": "Couldn't connect to the server to open the tunnel."
+      }
     }
+  },
+  "snippets": {
+    "title": "Snippets",
+    "new": "New",
+    "name": "Name",
+    "command": "Command",
+    "empty": "No saved commands. Use New to keep the ones you repeat.",
+    "hint": "Click pastes the command; Shift+click pastes and runs it.",
+    "noSecrets": "Saved on this computer only, as plain text. Don't keep passwords here."
   }
 }

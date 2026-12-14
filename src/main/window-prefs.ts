@@ -5,9 +5,20 @@ import { isAppLocale } from './close-to-tray'
 
 export const WINDOW_PREFS_FILE = 'window-prefs.json'
 
-type WindowPrefs = { closeToTray: boolean; locale: AppLocale; vpnNotifications: boolean }
+type WindowPrefs = {
+  closeToTray: boolean
+  locale: AppLocale
+  vpnNotifications: boolean
+  /** Linux only: the system's own title bar instead of North's. Applied on next start. */
+  nativeTitleBar: boolean
+}
 
-const DEFAULTS: WindowPrefs = { closeToTray: true, locale: 'pt-BR', vpnNotifications: true }
+const DEFAULTS: WindowPrefs = {
+  closeToTray: true,
+  locale: 'pt-BR',
+  vpnNotifications: true,
+  nativeTitleBar: false
+}
 
 export function windowPrefsPath(userData: string): string {
   return join(userData, WINDOW_PREFS_FILE)
@@ -18,7 +29,8 @@ export function parseWindowPrefs(raw: unknown): WindowPrefs {
   return {
     closeToTray: record.closeToTray === false ? false : DEFAULTS.closeToTray,
     locale: isAppLocale(record.locale) ? record.locale : DEFAULTS.locale,
-    vpnNotifications: record.vpnNotifications === false ? false : DEFAULTS.vpnNotifications
+    vpnNotifications: record.vpnNotifications === false ? false : DEFAULTS.vpnNotifications,
+    nativeTitleBar: record.nativeTitleBar === true
   }
 }
 
@@ -81,5 +93,16 @@ export function setVpnNotifications(userData: string, enabled: boolean): boolean
   if (current.vpnNotifications !== enabled) {
     writeWindowPrefs(userData, { ...current, vpnNotifications: enabled })
   }
+  return enabled
+}
+
+export function readNativeTitleBar(userData: string): boolean {
+  return readWindowPrefs(userData).nativeTitleBar
+}
+
+export function setNativeTitleBar(userData: string, enabled: boolean): boolean {
+  const current = readWindowPrefs(userData)
+  if (current.nativeTitleBar !== enabled)
+    writeWindowPrefs(userData, { ...current, nativeTitleBar: enabled })
   return enabled
 }

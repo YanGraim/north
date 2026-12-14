@@ -1,7 +1,7 @@
 import { Button } from '@renderer/components/ui/button'
 import { shortcutDisplayLabel } from '@renderer/lib/shortcuts'
 import { cn } from '@renderer/lib/utils'
-import { AlignLeft, Code2, Play, Plus, Square, Table2, X } from 'lucide-react'
+import { AlignLeft, Code2, ListTree, Play, Plus, Square, Table2, X } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import type { StudioTab } from './studio-tabs'
 
@@ -17,6 +17,10 @@ type StudioTabBarProps = {
   onRun: () => void
   onCancel: () => void
   onFormat?: () => void
+  onExplain?: () => void
+  canExplain?: boolean
+  /** Extra controls placed before Format (saved queries). */
+  extra?: React.ReactNode
 }
 
 export function StudioTabBar({
@@ -30,7 +34,10 @@ export function StudioTabBar({
   onNewQuery,
   onRun,
   onCancel,
-  onFormat
+  onFormat,
+  onExplain,
+  canExplain = false,
+  extra
 }: StudioTabBarProps): React.JSX.Element {
   const { t } = useTranslation()
 
@@ -105,6 +112,21 @@ export function StudioTabBar({
         <Plus className="size-3.5" />
       </Button>
       <div className="ml-auto flex shrink-0 items-center gap-1 border-l border-border px-1">
+        {extra}
+        {onExplain ? (
+          <Button
+            type="button"
+            variant="ghost"
+            size="xs"
+            data-testid="studio-explain"
+            disabled={!canExplain || running}
+            title={t('database.studio.explainHint')}
+            onClick={onExplain}
+          >
+            <ListTree className="size-3" />
+            {t('database.studio.explain')}
+          </Button>
+        ) : null}
         {onFormat ? (
           <Button
             type="button"

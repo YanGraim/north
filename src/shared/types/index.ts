@@ -25,6 +25,8 @@ export {
   type AgentWorkspace,
   type AgentWorkspaceBranchStatus,
   AgentWorkspaceBranchStatusSchema,
+  type AgentWorkspaceDiff,
+  AgentWorkspaceDiffSchema,
   AgentWorkspaceSchema,
   type AgentWorkspaceStats,
   AgentWorkspaceStatsSchema,
@@ -128,7 +130,9 @@ export {
   type ConnectionHealthStatus,
   ConnectionHealthStatusSchema,
   type ConnectionMonitor,
-  ConnectionMonitorSchema
+  ConnectionMonitorSchema,
+  type ServerMetrics,
+  ServerMetricsSchema
 } from './connection-health'
 export {
   type ContainerAction,
@@ -256,6 +260,7 @@ export {
   type UpdateTagInput,
   UpdateTagInputSchema
 } from './tag'
+export { type TunnelSpec, TunnelSpecSchema, type TunnelState, TunnelStateSchema } from './tunnel'
 export type { UpdateStatus } from './updates'
 export {
   type RevealSecretInput,

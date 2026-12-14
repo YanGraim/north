@@ -30,3 +30,15 @@ export function formatStudioSql(engine: SqlStudioEngine, sql: string): string {
     return sql
   }
 }
+
+/**
+ * Query plan without running the query (no ANALYZE). Null where the engine has no
+ * single-statement form (SQL Server needs a session option).
+ */
+export function explainSql(engine: string, sql: string): string | null {
+  const body = sql.trim().replace(/;+\s*$/, '')
+  if (!body) return null
+  if (engine === 'sqlite') return `EXPLAIN QUERY PLAN ${body}`
+  if (engine === 'postgres' || engine === 'mysql' || engine === 'mariadb') return `EXPLAIN ${body}`
+  return null
+}

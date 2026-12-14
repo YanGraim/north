@@ -8,7 +8,7 @@ export type GitWorktreeDeps = {
   execFile?: (
     file: string,
     args: readonly string[],
-    options?: { cwd?: string }
+    options?: { cwd?: string; maxBuffer?: number }
   ) => Promise<{ stdout: string; stderr: string }>
 }
 
@@ -208,4 +208,23 @@ export async function worktreeStats(
       .catch(() => false)
   }
   return { ...stats, ahead, base, merged }
+}
+
+const MAX_DIFF_CHARS = 400_000
+
+/** Patch of everything the task changed against its base branch, committed or not. */
+export async function worktreeDiff(
+  worktreePath: string,
+  deps: GitWorktreeDeps = {}
+): Promise<{ base: string | null; patch: string; truncated: boolean }> {
+  const run = deps.execFile ?? defaultExecFile
+  const cwd = worktreePath
+  const base = await baseBranch(cwd, run)
+  const { stdout } = await run(
+    'git',
+    ['diff', '--no-color', '--no-ext-diff', base ? `${base}...` : 'HEAD'],
+    { cwd, maxBuffer: 16 * 1024 * 1024 }
+  ).catch(() => ({ stdout: '', stderr: '' }))
+  const truncated = stdout.length > MAX_DIFF_CHARS
+  return { base, patch: truncated ? stdout.slice(0, MAX_DIFF_CHARS) : stdout, truncated }
 }

@@ -62,7 +62,9 @@
       "closeToTray": "Cerrar a la bandeja",
       "closeToTrayLocked": "Con una VPN registrada, cerrar la ventana siempre deja North en la bandeja.",
       "vpnNotifications": "Avisos de VPN",
-      "vpnNotificationsHint": "Avisa cuando una VPN se conecta, se desconecta o pierde la conexión."
+      "vpnNotificationsHint": "Avisa cuando una VPN se conecta, se desconecta o pierde la conexión.",
+      "nativeTitleBar": "Usar la barra de título del sistema",
+      "nativeTitleBarHint": "Se aplica al próximo inicio de North. Útil en escritorios que no dibujan los botones de la ventana."
     },
     "terminal": {
       "title": "Terminal",
@@ -250,9 +252,18 @@
     "status": {
       "merged": "Fusionado",
       "running": "En curso",
-      "idle": "Detenido"
+      "idle": "Detenido",
+      "waiting": "Esperándote"
     },
-    "files": "{{count}} archivos cambiados"
+    "files": "{{count}} archivos cambiados",
+    "askedYou": "El agente preguntó",
+    "openTerminal": "Abrir terminal",
+    "showChanges": "Ver cambios",
+    "diff": {
+      "title": "Cambios en {{branch}} (contra {{base}})",
+      "empty": "Aún no hay cambios.",
+      "truncated": "Cambios muy grandes: se muestra solo el inicio."
+    }
   },
   "whatsNew": {
     "title": "Novedades de la v{{version}}",
@@ -558,7 +569,14 @@
       "exportConfirm": "Exportar",
       "exportDone": "{{count}} fila(s) exportada(s)",
       "exportDoneTruncated": "{{count}} fila(s) exportada(s) — límite alcanzado, archivo parcial guardado",
-      "exportError": "Error al exportar resultados"
+      "exportError": "Error al exportar resultados",
+      "explain": "Plan",
+      "explainHint": "Muestra el plan de la consulta (EXPLAIN) sin ejecutarla"
+    },
+    "saved": {
+      "title": "Guardadas",
+      "empty": "No hay consultas guardadas en esta base.",
+      "saveCurrent": "Guardar consulta actual…"
     }
   },
   "api": {
@@ -682,7 +700,9 @@
       "savePresetError": "No se pudo guardar el preset",
       "deletePresetError": "No se pudo eliminar el preset",
       "variableUnknown": "Variable no definida en el entorno seleccionado",
-      "variableEmpty": "(valor vacío)"
+      "variableEmpty": "(valor vacío)",
+      "timings": "Esperando respuesta: {{wait}} ms · Descarga: {{download}} ms",
+      "saveExample": "Guardar respuesta"
     },
     "globals": "Globales",
     "transfer": {
@@ -724,6 +744,12 @@
       "timeout": "Tiempo agotado",
       "network": "Error de red",
       "aborted": "Cancelado"
+    },
+    "code": {
+      "title": "Generar código",
+      "language": "Lenguaje",
+      "copy": "Copiar",
+      "secretsHint": "Las contraseñas y tokens no aparecen en el código: usa las variables de entorno API_TOKEN, API_USER, API_PASSWORD o API_KEY."
     }
   },
   "updates": {
@@ -1480,7 +1506,14 @@
       "allClients": "Todos los clientes",
       "today": "hoy",
       "thisWeek": "esta semana"
-    }
+    },
+    "summary": "{{clients}} y {{connections}} en tu workspace.",
+    "continue": "Continuar donde lo dejaste",
+    "new": "Nuevo",
+    "clientsCount_one": "{{count}} cliente",
+    "clientsCount_other": "{{count}} clientes",
+    "connectionsCount_one": "{{count}} conexión",
+    "connectionsCount_other": "{{count}} conexiones"
   },
   "server": {
     "connection": "Conexión",
@@ -1512,7 +1545,8 @@
       "accesses": "Accesos",
       "workflows": "Workflows",
       "notes": "Notas",
-      "history": "Historial"
+      "history": "Historial",
+      "tunnels": "Túneles"
     },
     "operation": "Operación",
     "links": "Enlaces útiles",
@@ -1539,6 +1573,75 @@
       "empty": "Nada registrado aún.",
       "okPill": "en línea",
       "errorPill": "fallo"
+    },
+    "resources": {
+      "title": "Recursos",
+      "read": "Leer ahora",
+      "refresh": "Actualizar",
+      "disk": "Disco (/)",
+      "memory": "Memoria",
+      "load": "Carga (1 min)",
+      "cpus_one": "{{count}} CPU",
+      "cpus_other": "{{count}} CPUs",
+      "measuredAt": "Leído a las {{time}}",
+      "hint": "Disco, memoria y carga, leídos ahora por SSH con comandos de solo lectura (df y /proc).",
+      "error": "No se pudieron leer los recursos"
+    },
+    "secrets": {
+      "title": "Credenciales de los workflows",
+      "description": "Opcionales. Se usan solo cuando un workflow necesita Git o sudo en este servidor. Quedan en el cofre del equipo.",
+      "saved": "Guardado en el cofre",
+      "notSet": "Sin definir",
+      "type": "Escribe para guardar",
+      "replace": "Escribe para cambiar",
+      "remove": "Quitar {{name}}",
+      "gitUser": {
+        "label": "Usuario Git",
+        "hint": "Para git pull/clone con usuario y contraseña"
+      },
+      "gitPassword": {
+        "label": "Contraseña o token Git",
+        "hint": "Va con el usuario Git de arriba"
+      },
+      "sudo": {
+        "label": "Contraseña sudo",
+        "hint": "Para pasos que corren con sudo"
+      }
+    },
+    "tunnels": {
+      "title": "Túneles",
+      "description": "Accede desde tu equipo a un puerto que solo el servidor alcanza (como una base en 127.0.0.1 del servidor), igual que ssh -L.",
+      "empty": "No hay túneles guardados para este servidor.",
+      "new": "Nuevo túnel",
+      "name": "Nombre (opcional)",
+      "localPort": "Puerto local",
+      "remoteHost": "Host visto por el servidor",
+      "remotePort": "Puerto remoto",
+      "add": "Agregar",
+      "start": "Abrir",
+      "stop": "Cerrar",
+      "starting": "Abriendo…",
+      "stopped": "Cerrado",
+      "open_one": "Abierto · {{count}} conexión",
+      "open_other": "Abierto · {{count}} conexiones",
+      "copy": "Copiar dirección local",
+      "loopbackHint": "El túnel escucha solo en 127.0.0.1: otros equipos de la red no lo alcanzan. Se cierra al salir de North.",
+      "errors": {
+        "PORT_IN_USE": "Ese puerto local ya está en uso. Elige otro.",
+        "NOT_SSH": "Los túneles solo funcionan en conexiones SSH.",
+        "CONNECTION_NOT_FOUND": "Conexión no encontrada.",
+        "LISTEN_FAILED": "No se pudo abrir el puerto local.",
+        "SSH_FAILED": "No se pudo conectar al servidor para abrir el túnel."
+      }
     }
+  },
+  "snippets": {
+    "title": "Snippets",
+    "new": "Nuevo",
+    "name": "Nombre",
+    "command": "Comando",
+    "empty": "No hay comandos guardados. Usa Nuevo para guardar los que repites.",
+    "hint": "Clic pega el comando; Shift+clic lo pega y lo ejecuta.",
+    "noSecrets": "Se guarda solo en este equipo, en texto. No guardes contraseñas aquí."
   }
 }

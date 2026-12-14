@@ -36,4 +36,6 @@ El **Historial** muestra todo lo que pasó, agrupado por día: sesiones, workflo
 
 En **Ajustes**, el menú de la izquierda lleva directo a cada sección (Perfil, Apariencia, Terminal, Actualizaciones…). En **Apariencia** eliges el color de acento, la densidad (**Compacta** muestra más filas), la franja roja en sesiones de producción y si el panel de clientes queda oculto durante las sesiones.
 
-En **Agentes**, cada tarea muestra si está **En curso**, **Detenida** o ya **Fusionada**, y cuántas líneas cambiaron (+/−).
+En **Agentes**, cada tarea muestra si está **En curso**, **Detenida** o ya **Fusionada**, y cuántas líneas cambiaron (+/−). Cuando el agente se detiene y espera, la tarea muestra **Esperándote** con las últimas líneas que escribió (su pregunta), y **Ver cambios** abre el diff de la tarea contra la rama base.
+
+En Linux, **Ajustes → Inicio → Usar la barra de título del sistema** cambia la barra de North por la de tu escritorio (se aplica al próximo inicio).

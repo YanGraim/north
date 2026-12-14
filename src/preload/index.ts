@@ -152,6 +152,8 @@ const api: NorthApi = {
   getVpnNotifications: () => ipcRenderer.invoke(IpcChannels.APP_GET_VPN_NOTIFICATIONS),
   setVpnNotifications: (enabled) =>
     ipcRenderer.invoke(IpcChannels.APP_SET_VPN_NOTIFICATIONS, enabled),
+  getNativeTitleBar: () => ipcRenderer.invoke(IpcChannels.APP_GET_NATIVE_TITLE_BAR),
+  setNativeTitleBar: (enabled) => ipcRenderer.invoke(IpcChannels.APP_SET_NATIVE_TITLE_BAR, enabled),
   listExternalEditors: () => ipcRenderer.invoke(IpcChannels.SETTINGS_LIST_EXTERNAL_EDITORS),
   saveExternalEditors: (input) =>
     ipcRenderer.invoke(IpcChannels.SETTINGS_SAVE_EXTERNAL_EDITORS, input),
@@ -517,7 +519,8 @@ const api: NorthApi = {
     pickRepo: () => ipcRenderer.invoke(IpcChannels.AGENT_WORKSPACES_PICK_REPO),
     checkBranch: (repoPath, branch) =>
       ipcRenderer.invoke(IpcChannels.AGENT_WORKSPACES_CHECK_BRANCH, repoPath, branch),
-    stats: (id) => ipcRenderer.invoke(IpcChannels.AGENT_WORKSPACES_STATS, id)
+    stats: (id) => ipcRenderer.invoke(IpcChannels.AGENT_WORKSPACES_STATS, id),
+    diff: (id) => ipcRenderer.invoke(IpcChannels.AGENT_WORKSPACES_DIFF, id)
   },
   agentBoardColumns: {
     list: () => ipcRenderer.invoke(IpcChannels.AGENT_BOARD_COLUMNS_LIST),
@@ -536,10 +539,22 @@ const api: NorthApi = {
     pasteImage: (bytes, mimeType) =>
       ipcRenderer.invoke(IpcChannels.TERMINAL_PASTE_IMAGE, bytes, mimeType)
   },
+  tunnels: {
+    list: () => ipcRenderer.invoke(IpcChannels.TUNNELS_LIST),
+    start: (spec) => ipcRenderer.invoke(IpcChannels.TUNNELS_START, spec),
+    stop: (id) => ipcRenderer.invoke(IpcChannels.TUNNELS_STOP, id),
+    onChanged: (listener) => {
+      const handler = (): void => listener()
+      ipcRenderer.on(IpcChannels.TUNNELS_CHANGED, handler)
+      return () => ipcRenderer.removeListener(IpcChannels.TUNNELS_CHANGED, handler)
+    }
+  },
   connectionMonitors: {
     list: () => ipcRenderer.invoke(IpcChannels.CONNECTION_MONITORS_LIST),
     setEnabled: (connectionId, enabled) =>
       ipcRenderer.invoke(IpcChannels.CONNECTION_MONITORS_SET_ENABLED, connectionId, enabled),
+    readMetrics: (connectionId) =>
+      ipcRenderer.invoke(IpcChannels.CONNECTION_METRICS_READ, connectionId),
     listEvents: (connectionId, limit) =>
       ipcRenderer.invoke(IpcChannels.CONNECTION_HEALTH_EVENTS_LIST, connectionId, limit),
     listRecentEvents: (limit) =>

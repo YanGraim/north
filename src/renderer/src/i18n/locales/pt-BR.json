@@ -62,7 +62,9 @@
       "closeToTray": "Fechar para a bandeja",
       "closeToTrayLocked": "Com uma VPN cadastrada, fechar a janela sempre deixa o North na bandeja.",
       "vpnNotifications": "Avisos de VPN",
-      "vpnNotificationsHint": "Avisa quando uma VPN conecta, desconecta ou perde a conexão."
+      "vpnNotificationsHint": "Avisa quando uma VPN conecta, desconecta ou perde a conexão.",
+      "nativeTitleBar": "Usar a barra de título do sistema",
+      "nativeTitleBarHint": "Vale no próximo início do North. Útil em ambientes que não desenham os botões da janela."
     },
     "terminal": {
       "title": "Terminal",
@@ -250,9 +252,18 @@
     "status": {
       "merged": "Mesclado",
       "running": "Rodando",
-      "idle": "Parado"
+      "idle": "Parado",
+      "waiting": "Esperando você"
     },
-    "files": "{{count}} arquivos alterados"
+    "files": "{{count}} arquivos alterados",
+    "askedYou": "O agente perguntou",
+    "openTerminal": "Abrir terminal",
+    "showChanges": "Ver mudanças",
+    "diff": {
+      "title": "Mudanças em {{branch}} (contra {{base}})",
+      "empty": "Nenhuma mudança ainda.",
+      "truncated": "Mudanças muito grandes: mostrando só o começo."
+    }
   },
   "whatsNew": {
     "title": "Novidades da v{{version}}",
@@ -558,7 +569,14 @@
       "exportConfirm": "Exportar",
       "exportDone": "{{count}} linha(s) exportada(s)",
       "exportDoneTruncated": "{{count}} linha(s) exportada(s) — limite atingido, arquivo parcial gravado",
-      "exportError": "Falha ao exportar resultados"
+      "exportError": "Falha ao exportar resultados",
+      "explain": "Plano",
+      "explainHint": "Mostra o plano da consulta (EXPLAIN), sem executá-la"
+    },
+    "saved": {
+      "title": "Salvas",
+      "empty": "Nenhuma consulta salva neste banco.",
+      "saveCurrent": "Salvar consulta atual…"
     }
   },
   "api": {
@@ -682,7 +700,9 @@
       "savePresetError": "Não foi possível salvar o preset",
       "deletePresetError": "Não foi possível excluir o preset",
       "variableUnknown": "Variável não definida no ambiente selecionado",
-      "variableEmpty": "(valor vazio)"
+      "variableEmpty": "(valor vazio)",
+      "timings": "Esperando resposta: {{wait}} ms · Download: {{download}} ms",
+      "saveExample": "Salvar resposta"
     },
     "globals": "Globais",
     "transfer": {
@@ -724,6 +744,12 @@
       "timeout": "Tempo esgotado",
       "network": "Erro de rede",
       "aborted": "Cancelado"
+    },
+    "code": {
+      "title": "Gerar código",
+      "language": "Linguagem",
+      "copy": "Copiar",
+      "secretsHint": "Senhas e tokens não aparecem no código: use as variáveis de ambiente API_TOKEN, API_USER, API_PASSWORD ou API_KEY."
     }
   },
   "updates": {
@@ -1480,7 +1506,14 @@
       "allClients": "Todos os clientes",
       "today": "hoje",
       "thisWeek": "esta semana"
-    }
+    },
+    "summary": "{{clients}} e {{connections}} no seu workspace.",
+    "continue": "Continuar de onde parou",
+    "new": "Novo",
+    "clientsCount_one": "{{count}} cliente",
+    "clientsCount_other": "{{count}} clientes",
+    "connectionsCount_one": "{{count}} conexão",
+    "connectionsCount_other": "{{count}} conexões"
   },
   "server": {
     "connection": "Conexão",
@@ -1512,7 +1545,8 @@
       "accesses": "Acessos",
       "workflows": "Workflows",
       "notes": "Notas",
-      "history": "Histórico"
+      "history": "Histórico",
+      "tunnels": "Túneis"
     },
     "operation": "Operação",
     "links": "Links úteis",
@@ -1539,6 +1573,75 @@
       "empty": "Nada registrado ainda.",
       "okPill": "no ar",
       "errorPill": "falha"
+    },
+    "resources": {
+      "title": "Recursos",
+      "read": "Ler agora",
+      "refresh": "Atualizar",
+      "disk": "Disco (/)",
+      "memory": "Memória",
+      "load": "Carga (1 min)",
+      "cpus_one": "{{count}} CPU",
+      "cpus_other": "{{count}} CPUs",
+      "measuredAt": "Lido às {{time}}",
+      "hint": "Disco, memória e carga, lidos agora pelo SSH com comandos só de leitura (df e /proc).",
+      "error": "Não foi possível ler os recursos"
+    },
+    "secrets": {
+      "title": "Credenciais dos workflows",
+      "description": "Opcionais. Usadas só quando um workflow pede Git ou sudo neste servidor. Ficam no cofre do computador.",
+      "saved": "Salvo no cofre",
+      "notSet": "Não definido",
+      "type": "Digite para salvar",
+      "replace": "Digite para trocar",
+      "remove": "Remover {{name}}",
+      "gitUser": {
+        "label": "Usuário Git",
+        "hint": "Para git pull/clone com usuário e senha"
+      },
+      "gitPassword": {
+        "label": "Senha ou token Git",
+        "hint": "Par do usuário Git acima"
+      },
+      "sudo": {
+        "label": "Senha sudo",
+        "hint": "Para passos que rodam com sudo"
+      }
+    },
+    "tunnels": {
+      "title": "Túneis",
+      "description": "Acesse no seu computador uma porta que só o servidor alcança (como um banco em 127.0.0.1 do servidor), igual a ssh -L.",
+      "empty": "Nenhum túnel salvo para este servidor.",
+      "new": "Novo túnel",
+      "name": "Nome (opcional)",
+      "localPort": "Porta local",
+      "remoteHost": "Host visto pelo servidor",
+      "remotePort": "Porta remota",
+      "add": "Adicionar",
+      "start": "Abrir",
+      "stop": "Fechar",
+      "starting": "Abrindo…",
+      "stopped": "Fechado",
+      "open_one": "Aberto · {{count}} conexão",
+      "open_other": "Aberto · {{count}} conexões",
+      "copy": "Copiar endereço local",
+      "loopbackHint": "O túnel escuta só em 127.0.0.1: outros computadores da rede não o alcançam. Fecha sozinho ao sair do North.",
+      "errors": {
+        "PORT_IN_USE": "Essa porta local já está em uso. Escolha outra.",
+        "NOT_SSH": "Túneis só funcionam em conexões SSH.",
+        "CONNECTION_NOT_FOUND": "Conexão não encontrada.",
+        "LISTEN_FAILED": "Não foi possível abrir a porta local.",
+        "SSH_FAILED": "Não foi possível conectar ao servidor para abrir o túnel."
+      }
     }
+  },
+  "snippets": {
+    "title": "Snippets",
+    "new": "Novo",
+    "name": "Nome",
+    "command": "Comando",
+    "empty": "Nenhum comando salvo. Use Novo para guardar os que você repete.",
+    "hint": "Clique cola o comando; Shift+clique cola e executa.",
+    "noSecrets": "Fica salvo só neste computador, em texto. Não guarde senhas aqui."
   }
 }

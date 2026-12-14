@@ -39,6 +39,10 @@ export const ApiSendResultSchema = z.object({
   bodyText: z.string(),
   truncated: z.boolean(),
   durationMs: z.number().nonnegative(),
+  /** Time until the response headers arrived, and the rest spent reading the body. */
+  timings: z
+    .object({ waitMs: z.number().nonnegative(), downloadMs: z.number().nonnegative() })
+    .optional(),
   sizeBytes: z.number().int().nonnegative(),
   errorKind: ApiErrorKindSchema.nullable(),
   errorMessage: z.string().nullable(),

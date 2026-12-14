@@ -57,6 +57,8 @@ import { useQueryClient } from '@tanstack/react-query'
 import { ChevronDown, FolderOpen, MoreHorizontal, MousePointerClick, Star, X } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { ResourcesCard } from './ResourcesCard'
+import { TunnelsTab } from './TunnelsTab'
 
 export function ConnectionDetailsPanel(): React.JSX.Element {
   const { t } = useTranslation()
@@ -78,9 +80,9 @@ export function ConnectionDetailsPanel(): React.JSX.Element {
   const [hubOpen, setHubOpen] = useState(false)
   const [pendingWorkflow, setPendingWorkflow] = useState<Workflow | null>(null)
   const { data: groupWorkflows = [] } = useWorkflows(connection?.groupId)
-  const [tab, setTab] = useState<'overview' | 'accesses' | 'workflows' | 'notes' | 'history'>(
-    'overview'
-  )
+  const [tab, setTab] = useState<
+    'overview' | 'accesses' | 'workflows' | 'tunnels' | 'notes' | 'history'
+  >('overview')
   const monitor = useConnectionMonitor(connectionId ?? undefined)
   const { data: linkedAccesses = [] } = useAccesses(
     connection?.groupId ? { groupId: connection.groupId } : undefined
@@ -400,28 +402,31 @@ export function ConnectionDetailsPanel(): React.JSX.Element {
                   ['overview', t('server.tab.overview'), null],
                   ['accesses', t('server.tab.accesses'), linkedAccesses.length],
                   ['workflows', t('server.tab.workflows'), groupWorkflows.length],
+                  ['tunnels', t('server.tab.tunnels'), null],
                   ['notes', t('server.tab.notes'), null],
                   ['history', t('server.tab.history'), null]
                 ] as const
-              ).map(([id, label, count]) => (
-                <button
-                  key={id}
-                  type="button"
-                  role="tab"
-                  aria-selected={tab === id}
-                  onClick={() => setTab(id)}
-                  data-testid={`server-tab-${id}`}
-                  className={cn(
-                    '-mb-px border-b-2 pb-2.5 text-[13px] transition-colors',
-                    tab === id
-                      ? 'border-accent font-semibold text-foreground'
-                      : 'border-transparent text-muted hover:text-foreground'
-                  )}
-                >
-                  {label}
-                  {count ? <span className="ml-1.5 font-normal text-faint">{count}</span> : null}
-                </button>
-              ))}
+              )
+                .filter(([id]) => id !== 'tunnels' || connection.protocol === 'ssh')
+                .map(([id, label, count]) => (
+                  <button
+                    key={id}
+                    type="button"
+                    role="tab"
+                    aria-selected={tab === id}
+                    onClick={() => setTab(id)}
+                    data-testid={`server-tab-${id}`}
+                    className={cn(
+                      '-mb-px border-b-2 pb-2.5 text-[13px] transition-colors',
+                      tab === id
+                        ? 'border-accent font-semibold text-foreground'
+                        : 'border-transparent text-muted hover:text-foreground'
+                    )}
+                  >
+                    {label}
+                    {count ? <span className="ml-1.5 font-normal text-faint">{count}</span> : null}
+                  </button>
+                ))}
             </div>
           </header>
 
@@ -429,54 +434,59 @@ export function ConnectionDetailsPanel(): React.JSX.Element {
             <div className="flex min-w-0 flex-col gap-4 px-8 pt-5 pb-6" role="tabpanel">
               {tab === 'overview' ? (
                 <>
-                  <div className="grid items-start gap-4 @3xl:grid-cols-2 @6xl:grid-cols-3">
-                    <ConnectionCard
-                      connection={connection}
-                      clientId={org.client?.id}
-                      onEdit={
-                        canEdit
-                          ? () =>
-                              openDialog({ type: 'connection', mode: 'edit', id: connection.id })
-                          : undefined
-                      }
-                    />
-                    <LinkedCard connection={connection} clientId={org.client?.id} />
-                    <HealthCard connectionId={connection.id} />
-                  </div>
-                  <div className="grid items-start gap-4 @6xl:grid-cols-3">
-                    <div className="@6xl:col-span-2">
+                  <div className="flex flex-col items-start gap-4 @5xl:flex-row">
+                    <div className="flex w-full min-w-0 flex-1 flex-col gap-4">
+                      <ConnectionCard
+                        connection={connection}
+                        clientId={org.client?.id}
+                        onEdit={
+                          canEdit
+                            ? () =>
+                                openDialog({ type: 'connection', mode: 'edit', id: connection.id })
+                            : undefined
+                        }
+                      />
                       <WorkflowSection
                         groupId={connection.groupId}
                         connectionId={connection.id}
                         connectionProtocol={connection.protocol}
                       />
+                      {connection.links.length > 0 ||
+                      connection.checklist.length > 0 ||
+                      connection.logFiles.length > 0 ? (
+                        <OperationCard connection={connection} />
+                      ) : null}
+                      <EnvironmentUpdatesSection environmentId={org.environment?.id ?? null} />
                     </div>
-                    <ServerCard
-                      title={t('server.events.title')}
-                      action={
-                        <button
-                          type="button"
-                          className="text-xs text-accent hover:underline"
-                          onClick={() => setTab('history')}
-                        >
-                          {t('server.events.all')}
-                        </button>
-                      }
-                    >
-                      <EventsList events={recentEvents} />
-                    </ServerCard>
+                    <aside className="flex w-full shrink-0 flex-col gap-4 @5xl:w-[22rem]">
+                      <HealthCard connectionId={connection.id} />
+                      {connection.protocol === 'ssh' ? (
+                        <ResourcesCard connectionId={connection.id} />
+                      ) : null}
+                      <LinkedCard connection={connection} clientId={org.client?.id} />
+                      <ServerCard
+                        title={t('server.events.title')}
+                        action={
+                          <button
+                            type="button"
+                            className="text-xs text-accent hover:underline"
+                            onClick={() => setTab('history')}
+                          >
+                            {t('server.events.all')}
+                          </button>
+                        }
+                      >
+                        <EventsList events={recentEvents} />
+                      </ServerCard>
+                    </aside>
                   </div>
-                  {connection.links.length > 0 ||
-                  connection.checklist.length > 0 ||
-                  connection.logFiles.length > 0 ? (
-                    <OperationCard connection={connection} />
-                  ) : null}
-                  <EnvironmentUpdatesSection environmentId={org.environment?.id ?? null} />
                 </>
               ) : null}
 
+              {tab === 'tunnels' ? <TunnelsTab connectionId={connection.id} /> : null}
+
               {tab === 'accesses' ? (
-                <div className="grid items-start gap-4 @3xl:grid-cols-2">
+                <div className="flex flex-col gap-4">
                   <LinkedCard connection={connection} clientId={org.client?.id} />
                   <ConnectionSecretsSection connectionId={connection.id} />
                 </div>

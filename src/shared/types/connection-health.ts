@@ -24,3 +24,15 @@ export const ConnectionHealthEventSchema = z.object({
   errorMessage: z.string().nullable()
 })
 export type ConnectionHealthEvent = z.infer<typeof ConnectionHealthEventSchema>
+
+/** Disk of `/`, memory and load read from a server over SSH, on request. */
+export const ServerMetricsSchema = z.object({
+  measuredAt: IsoDateSchema,
+  diskTotalBytes: z.number().nullable(),
+  diskUsedBytes: z.number().nullable(),
+  memTotalBytes: z.number().nullable(),
+  memUsedBytes: z.number().nullable(),
+  load1: z.number().nullable(),
+  cpus: z.number().nullable()
+})
+export type ServerMetrics = z.infer<typeof ServerMetricsSchema>
