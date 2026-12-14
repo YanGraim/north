@@ -88,3 +88,5 @@ En un servidor SSH, la tarjeta **Recursos** lee disco, memoria y carga al hacer 
 La pestaña **Túneles** guarda reenvíos de puerto: elige un puerto local, el host y el puerto vistos por el servidor, y haz clic en **Abrir**. Usa `127.0.0.1:<puerto local>` en tu equipo. El túnel escucha solo en tu equipo y se cierra al salir de North.
 
 En la terminal, el botón **Snippets** guarda comandos frecuentes; Shift+clic los ejecuta. No guardes contraseñas en snippets.
+
+En la lista del cliente, los logins web tienen el botón **Abrir portal**: un clic conecta la VPN del cliente si hace falta y abre el portal en el navegador.

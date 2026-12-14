@@ -1333,7 +1333,8 @@
       "favorites": "Star items to see them here.",
       "recents": "Recently used items show up here.",
       "tag": "No items with this tag."
-    }
+    },
+    "web": "Open portal"
   },
   "containers": {
     "title": "Containers",

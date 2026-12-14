@@ -88,3 +88,5 @@ No servidor SSH, o cartão **Recursos** lê disco, memória e carga quando você
 A aba **Túneis** guarda encaminhamentos de porta: escolha uma porta local, o host e a porta vistos pelo servidor, e clique em **Abrir**. Use `127.0.0.1:<porta local>` no seu computador. O túnel escuta só no seu computador e fecha ao sair do North.
 
 No terminal, o botão **Snippets** guarda comandos frequentes; Shift+clique já executa. Não guarde senhas em snippets.
+
+Na lista do cliente, logins web têm o botão **Abrir portal**: um clique liga a VPN do cliente, se precisar, e abre o portal no navegador.
