@@ -79,3 +79,12 @@ Today only Connections (SSH/RDP/VNC/FTP/SFTP/Telnet) can be monitored — databa
 - Star connections as favorites for quick access.
 - Multiple tabs can stay open; close with the close-tab shortcut.
 - Duplicating a tab reopens the same connection in parallel.
+
+
+## Resources and tunnels
+
+On an SSH server, the **Resources** card reads disk, memory and load when you click **Read now** (only `df` and `/proc`, nothing is changed).
+
+The **Tunnels** tab keeps port forwards: pick a local port, the host and port as seen by the server, and click **Open**. Use `127.0.0.1:<local port>` on your computer. The tunnel listens on your computer only and closes when North quits.
+
+In the terminal, the **Snippets** button keeps frequent commands; Shift+click runs them. Don't store passwords in snippets.
