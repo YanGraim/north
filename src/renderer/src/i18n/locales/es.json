@@ -1551,5 +1551,14 @@
       "okPill": "en línea",
       "errorPill": "fallo"
     }
+  },
+  "snippets": {
+    "title": "Snippets",
+    "new": "Nuevo",
+    "name": "Nombre",
+    "command": "Comando",
+    "empty": "No hay comandos guardados. Usa Nuevo para guardar los que repites.",
+    "hint": "Clic pega el comando; Shift+clic lo pega y lo ejecuta.",
+    "noSecrets": "Se guarda solo en este equipo, en texto. No guardes contraseñas aquí."
   }
 }

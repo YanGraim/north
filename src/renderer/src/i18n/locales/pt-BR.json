@@ -1551,5 +1551,14 @@
       "okPill": "no ar",
       "errorPill": "falha"
     }
+  },
+  "snippets": {
+    "title": "Snippets",
+    "new": "Novo",
+    "name": "Nome",
+    "command": "Comando",
+    "empty": "Nenhum comando salvo. Use Novo para guardar os que você repete.",
+    "hint": "Clique cola o comando; Shift+clique cola e executa.",
+    "noSecrets": "Fica salvo só neste computador, em texto. Não guarde senhas aqui."
   }
 }

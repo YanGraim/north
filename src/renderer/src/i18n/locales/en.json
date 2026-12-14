@@ -1551,5 +1551,14 @@
       "okPill": "up",
       "errorPill": "failed"
     }
+  },
+  "snippets": {
+    "title": "Snippets",
+    "new": "New",
+    "name": "Name",
+    "command": "Command",
+    "empty": "No saved commands. Use New to keep the ones you repeat.",
+    "hint": "Click pastes the command; Shift+click pastes and runs it.",
+    "noSecrets": "Saved on this computer only, as plain text. Don't keep passwords here."
   }
 }

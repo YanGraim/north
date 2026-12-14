@@ -19,6 +19,7 @@ import { SessionStatusBar } from '@renderer/features/sessions/SessionStatusBar'
 import { TerminalContextMenu } from '@renderer/features/sessions/TerminalContextMenu'
 import { TerminalCwdPanel } from '@renderer/features/sessions/TerminalCwdPanel'
 import { TerminalFindBar } from '@renderer/features/sessions/TerminalFindBar'
+import { SnippetsMenu } from '@renderer/features/snippets/SnippetsMenu'
 import { useClaudeUsage } from '@renderer/hooks/use-claude-usage'
 import { useConnection } from '@renderer/hooks/use-connections'
 import { useCanRevealConnectionPassword } from '@renderer/hooks/use-permissions'
@@ -741,6 +742,14 @@ export function TerminalView({
           >
             {t('connection.terminalCwd.badge')}
           </button>
+        ) : null}
+        {sessionId ? (
+          <SnippetsMenu
+            onInsert={(command, run) => {
+              const text = command.replace(/\r?\n/g, '\r')
+              writeSessionCommand(sessionId, run ? `${text}\r` : text)
+            }}
+          />
         ) : null}
         <button
           type="button"
