@@ -186,8 +186,7 @@ function ContainerRow({
         <DropdownMenuTrigger asChild>
           <Button
             variant="ghost"
-            size="icon"
-            className="size-7"
+            size="icon-xs"
             disabled={busy}
             aria-label={t('containers.action.actions')}
             data-testid="container-actions"
@@ -643,8 +642,8 @@ export function ContainersPage(): React.JSX.Element {
             ) : null}
             <Button
               variant="ghost"
-              size="icon"
-              className="ml-auto size-7"
+              size="icon-xs"
+              className="ml-auto"
               aria-label={t('containers.refresh')}
               onClick={refresh}
               disabled={fetching}
@@ -741,8 +740,7 @@ export function ContainersPage(): React.JSX.Element {
                 </span>
                 <Button
                   variant="ghost"
-                  size="sm"
-                  className="h-6 px-2 text-[11px]"
+                  size="xs"
                   disabled={removeStale.isPending}
                   onClick={() => setConfirm({ kind: 'stale', count: list.data?.stale.length ?? 0 })}
                   data-testid="container-stale-remove"

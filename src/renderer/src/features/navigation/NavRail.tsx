@@ -4,7 +4,16 @@ import { cn } from '@renderer/lib/utils'
 import { useSessionsStore, WORKSPACE_TAB_ID } from '@renderer/stores/sessions-store'
 import { useUiStore } from '@renderer/stores/ui-store'
 import northIcon from '@resources/icon.png'
-import { Bot, Braces, History, type LucideIcon, Settings, ShieldCheck, Users } from 'lucide-react'
+import {
+  Bot,
+  Box,
+  Braces,
+  History,
+  type LucideIcon,
+  Settings,
+  ShieldCheck,
+  Users
+} from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation } from 'react-router-dom'
 
@@ -19,6 +28,7 @@ const CLIENTS: RailRoute = {
 
 const TOP: RailRoute[] = [
   CLIENTS,
+  { to: '/containers', labelKey: 'rail.containers', icon: Box, match: /\/containers(\/|$)/ },
   { to: '/apis', labelKey: 'rail.apis', icon: Braces, match: /\/apis(\/|$)/ },
   { to: '/vpns', labelKey: 'rail.vpns', icon: ShieldCheck, match: /\/vpns(\/|$)/ },
   { to: '/agents', labelKey: 'rail.agents', icon: Bot, match: /\/agents(\/|$)/ },
