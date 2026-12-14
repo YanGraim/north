@@ -237,16 +237,18 @@ export function DashboardPage(): React.JSX.Element {
                 {data.activity.length === 0 ? (
                   <p className="text-sm text-muted">{t('dashboard.activityEmpty')}</p>
                 ) : (
-                  <ol className="relative -mr-2 flex max-h-72 flex-col overflow-y-auto border-l border-border pr-2 pl-4">
-                    {data.activity.slice(0, ACTIVITY_LIMIT).map((entry) => (
-                      <ActivityRow
-                        key={entry.id}
-                        entry={entry}
-                        overview={data}
-                        accesses={accesses}
-                      />
-                    ))}
-                  </ol>
+                  <div className="-ml-2 max-h-72 overflow-y-auto pr-2 pl-2">
+                    <ol className="relative flex flex-col border-l border-border pl-4">
+                      {data.activity.slice(0, ACTIVITY_LIMIT).map((entry) => (
+                        <ActivityRow
+                          key={entry.id}
+                          entry={entry}
+                          overview={data}
+                          accesses={accesses}
+                        />
+                      ))}
+                    </ol>
+                  </div>
                 )}
               </section>
             </div>
