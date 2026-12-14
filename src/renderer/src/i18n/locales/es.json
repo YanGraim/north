@@ -1333,7 +1333,8 @@
       "favorites": "Marca elementos con estrella para verlos aquí.",
       "recents": "Los elementos usados recientemente aparecen aquí.",
       "tag": "No hay elementos con esta etiqueta."
-    }
+    },
+    "web": "Abrir portal"
   },
   "containers": {
     "title": "Contenedores",

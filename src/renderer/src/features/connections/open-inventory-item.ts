@@ -9,10 +9,11 @@ import {
 } from '@renderer/stores/sessions-store'
 
 /** What the main button does; null when the item only has details (logins, notes). */
-export function itemAction(item: InventoryListItem): 'connect' | 'open' | null {
+export function itemAction(item: InventoryListItem): 'connect' | 'open' | 'web' | null {
   if (item.kind === 'connection') {
     return sessionKindForProtocol(item.connection.protocol) ? 'connect' : null
   }
+  if (item.access.type === 'login') return item.access.url ? 'web' : null
   return supportsSqlStudio(item.access) || item.access.type === 'api' ? 'open' : null
 }
 
@@ -34,6 +35,12 @@ export async function openInventoryItem(
       return
     }
     const { access } = item
+    if (access.type === 'login' && access.url) {
+      // the portal may only answer inside the client's VPN
+      await window.north.vpn.prepareAccess(access.id)
+      window.open(access.url, '_blank', 'noreferrer')
+      return
+    }
     const isApi = access.type === 'api'
     if (isApi ? !apiReady(access) : !sqlStudioReady(access)) {
       useInventoryDialogsStore.getState().open({ type: 'access', mode: 'edit', id: itemId(item) })
