@@ -1,6 +1,6 @@
 # Recursos
 
-- **Última atualização:** 2026-11-15
+- **Última atualização:** 2026-12-11
 
 Índice dos recursos promovidos a partir de [ideias](../ideias.md). Cada recurso tem um diretório `rec-xxx-<nome>/` com:
 
@@ -53,3 +53,4 @@ Fluxo e templates: skill `ciclo-vida-recursos`. Pausar, despromover ou abandonar
 | REC-025 | [VPN por pessoa na organização](./rec-025-vpn-por-pessoa-na-organizacao/especificacao.md) | 🧪 Em testes | — | 🧠 High | `fix/org-openvpn` | 2026-11-06 | — | [0018](../adr/0018-north-server-workspaces.md) |
 | REC-026 | [Melhorias no auto-update](./rec-026-melhorias-auto-update/especificacao.md) | 🔄 Em desenvolvimento | IDEIA-024 | ⚡ Low | `fix/updates-single-check` | 2026-11-15 | — | — |
 | REC-027 | [Nova interface — fase 1](./rec-027-nova-interface/especificacao.md) | 🔄 Em desenvolvimento | — | 🧠 High | `feature/ui-redesign` | 2026-12-11 | — | — |
+| REC-028 | [Painel de containers](./rec-028-painel-containers/especificacao.md) | 🔄 Em desenvolvimento | IDEIA-026 | 🧠 High | `feature/containers` | 2026-12-11 | — | [0022](../adr/0022-painel-containers-motor-local.md) |

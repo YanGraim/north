@@ -54,6 +54,7 @@ import type { SearchIndexItem, SearchIndexKind, Workflow } from '@shared/types'
 import { useQueryClient } from '@tanstack/react-query'
 import {
   BookOpen,
+  Box,
   Building2,
   Clock3,
   Database,
@@ -483,6 +484,16 @@ export function CommandPalette(): React.JSX.Element {
                     >
                       <Clock3 className="size-4 text-muted" />
                       Ir para Histórico
+                    </CommandItem>
+                    <CommandItem
+                      value="action-containers"
+                      onSelect={() => {
+                        close()
+                        navigate('/containers')
+                      }}
+                    >
+                      <Box className="size-4 text-muted" />
+                      {t('nav.containers')}
                     </CommandItem>
                     <CommandItem
                       value="action-settings"

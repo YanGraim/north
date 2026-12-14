@@ -2,6 +2,7 @@ import { AgentsBoard } from '@renderer/features/agents/AgentsBoard'
 import { ApisPage } from '@renderer/features/apis/ApisPage'
 import { ClientPage } from '@renderer/features/connections/ClientPage'
 import { ConnectionListPage } from '@renderer/features/connections/ConnectionListPage'
+import { ContainersPage } from '@renderer/features/containers/ContainersPage'
 import { DashboardPage } from '@renderer/features/dashboard/DashboardPage'
 import { ManualPage } from '@renderer/features/help/ManualPage'
 import { HistoryPage } from '@renderer/features/history/HistoryPage'
@@ -30,6 +31,7 @@ function App(): React.JSX.Element {
         <Route path="apis" element={<ApisPage />} />
         <Route path="history" element={<HistoryPage />} />
         <Route path="vpns" element={<VpnsPage />} />
+        <Route path="containers" element={<ContainersPage />} />
         <Route path="agents" element={<AgentsBoard />} />
         <Route path="settings" element={<SettingsPage />} />
         <Route path="settings/manual" element={<ManualPage />} />

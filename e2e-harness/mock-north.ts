@@ -34,6 +34,7 @@ import {
   normalizeWorkflowName
 } from '@shared/types'
 
+import { createContainersMock } from './mock-containers'
 import { createVpnMock } from './mock-vpn'
 
 type RunListener = (payload: { runId: string; event: WorkflowRunEvent }) => void
@@ -1828,6 +1829,7 @@ function installDatabaseMock(workflowsApi: ReturnType<typeof createWorkflowsApi>
     workflows: workflowsApi,
     api: createApiClientStub(),
     vpn: createVpnMock(),
+    containers: createContainersMock(),
     logFollows: logFollowsMock()
   }
 

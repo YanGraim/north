@@ -12,8 +12,15 @@
 
 - **Prompt destacado no terminal:** cada linha como `root@servidor:~#` ganha uma faixa colorida, para achar onde começa cada comando no meio de muita saída
 
+- **Containers renovado:** lista com filtro Rodando/Parados e, ao lado, gráficos de memória e CPU, limite e logs do container escolhido
 - **VPN em um clique:** cada VPN da lista mostra o estado e tem Conectar/Desligar na própria linha
 
 - **Interface padronizada:** botões com tamanhos fixos, destaque ao passar o mouse em todos os menus e itens clicáveis, e as telas de configuração (como a da VPN) em cartões organizados
 
 Veja o capítulo [Visão geral](overview) no manual.
+
+## Containers
+
+- **Tela Containers:** veja e controle os containers Docker da sua máquina (Colima, OrbStack, Docker Desktop, Docker nativo ou no WSL) agrupados por projeto Compose, com CPU/memória ao vivo, logs, limite de memória e limpeza dos parados há mais de 7 dias
+
+Veja o capítulo [Containers](containers) no manual.

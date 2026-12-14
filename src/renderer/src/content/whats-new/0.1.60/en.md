@@ -12,8 +12,15 @@
 
 - **Highlighted prompt in the terminal:** every line like `root@server:~#` gets a colored band, so you can find where each command starts amid long output
 
+- **Containers redesigned:** list with a Running/Stopped filter and, beside it, memory and CPU charts, limit and logs for the chosen container
 - **One-click VPN:** each VPN in the list shows its state and has Connect/Disconnect on its own row
 
 - **Consistent interface:** buttons in fixed sizes, a hover highlight on every menu and clickable item, and settings screens (like the VPN one) in tidy cards
 
 See the [Overview](overview) chapter in the manual.
+
+## Containers
+
+- **Containers screen:** see and control the Docker containers on your machine (Colima, OrbStack, Docker Desktop, native Docker or Docker in WSL) grouped by Compose project, with live CPU/memory, logs, memory limits and cleanup of containers stopped for more than 7 days
+
+See the [Containers](containers) chapter in the manual.
