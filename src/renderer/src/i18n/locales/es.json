@@ -165,7 +165,8 @@
       "adminSees": "Como admin, ves y editas todo en la organización.",
       "memberSees_one": "Solo ves lo que se concedió a ti o a tus equipos: {{count}} elemento (con todo lo que está debajo).",
       "memberSees_other": "Solo ves lo que se concedió a ti o a tus equipos: {{count}} elementos (con todo lo que está debajo)."
-    }
+    },
+    "sectionsNav": "Secciones de ajustes"
   },
   "help": {
     "title": "Manual",
@@ -1158,7 +1159,28 @@
   },
   "historyPage": {
     "title": "Historial",
-    "subtitle": "Accesos recientes agrupados por día"
+    "subtitle": "Todo lo que pasó en tus clientes, en orden.",
+    "period": "Período",
+    "periods": {
+      "today": "Hoy",
+      "week": "7 días",
+      "month": "30 días",
+      "all": "Todo"
+    },
+    "removed": "Elemento eliminado",
+    "loadError": "No se pudo cargar el historial",
+    "loadErrorHint": "No se pudieron leer los registros de acceso.",
+    "empty": "Nada en este período",
+    "emptyHint": "Las sesiones abiertas aparecen aquí, agrupadas por día.",
+    "summary_one": "{{count}} registro",
+    "summary_other": "{{count}} registros",
+    "failures_one": "{{count}} fallo",
+    "failures_other": "{{count}} fallos",
+    "sessionFor": "Sesión de {{duration}}",
+    "sessionOpened": "Sesión abierta",
+    "failedToConnect": "Fallo al conectar",
+    "ok": "ok",
+    "failed": "fallo"
   },
   "apisPage": {
     "subtitle": "Colecciones de peticiones, generales o de un cliente."

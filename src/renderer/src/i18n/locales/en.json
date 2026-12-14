@@ -165,7 +165,8 @@
       "adminSees": "As an admin, you see and edit everything in the organization.",
       "memberSees_one": "You only see what was granted to you or your teams: {{count}} item (with everything under it).",
       "memberSees_other": "You only see what was granted to you or your teams: {{count}} items (with everything under them)."
-    }
+    },
+    "sectionsNav": "Settings sections"
   },
   "help": {
     "title": "Manual",
@@ -1158,7 +1159,28 @@
   },
   "historyPage": {
     "title": "History",
-    "subtitle": "Recent access grouped by day"
+    "subtitle": "Everything that happened across your clients, in order.",
+    "period": "Period",
+    "periods": {
+      "today": "Today",
+      "week": "7 days",
+      "month": "30 days",
+      "all": "All"
+    },
+    "removed": "Removed item",
+    "loadError": "Couldn't load history",
+    "loadErrorHint": "The access records couldn't be read.",
+    "empty": "Nothing in this period",
+    "emptyHint": "Opened sessions show up here, grouped by day.",
+    "summary_one": "{{count}} record",
+    "summary_other": "{{count}} records",
+    "failures_one": "{{count}} failure",
+    "failures_other": "{{count}} failures",
+    "sessionFor": "{{duration}} session",
+    "sessionOpened": "Session opened",
+    "failedToConnect": "Failed to connect",
+    "ok": "ok",
+    "failed": "failed"
   },
   "apisPage": {
     "subtitle": "Request collections, shared or per client."

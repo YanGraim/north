@@ -1,5 +1,7 @@
 ## Nueva interfaz
 
+- **Historial nuevo:** cada fila muestra hora, cliente, elemento, qué pasó y el resultado, con filtro **Hoy / 7 días / 30 días / Todo**
+- **Ajustes con menú de secciones:** el menú de la izquierda lleva directo a Perfil, Apariencia, Terminal, Actualizaciones y las demás
 - **Pantallas más ordenadas:** detalles de conexión y de acceso, VPN, Inicio, Historial y Ajustes usan todo el ancho con tarjetas alineadas; ok y fallo se ven igual en toda la app; el menú de VPN en la barra superior muestra cuántas están conectadas y la dirección de cada una
 - **Panel de clientes:** workspace arriba, buscar en todo, **Atajos** con **⌘1** a **⌘9**, **En uso ahora** con los clientes que tienen sesiones abiertas y la VPN conectada al pie
 - **Página del cliente:** pestañas por ambiente, **Continuar** con los últimos elementos, una tabla separada en servidores, bases de datos, APIs y accesos, y al lado lo que requiere atención, las notas y la actividad

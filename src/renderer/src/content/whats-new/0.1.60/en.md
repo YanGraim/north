@@ -1,5 +1,7 @@
 ## New interface
 
+- **New History:** each row shows time, client, item, what happened and the result, with a **Today / 7 days / 30 days / All** filter
+- **Settings with a sections menu:** the menu on the left jumps straight to Profile, Appearance, Terminal, Updates and the rest
 - **Tidier screens:** connection and access details, VPN, Home, History and Settings use the full width with aligned cards; ok and failure look the same everywhere; the VPN menu in the title bar shows how many are connected and each address
 - **Clients panel:** workspace at the top, search everything, **Shortcuts** with **⌘1** to **⌘9**, **In use now** with the clients that have open sessions, and the connected VPN at the bottom
 - **Client page:** environment tabs, **Continue** with the latest items, a table split into servers, databases, APIs and access, and on the side what needs attention, notes and activity

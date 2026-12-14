@@ -14,14 +14,14 @@
     "apis": "APIs",
     "agents": "Agentes",
     "tags": "Tags",
-    "settings": "Configurações",
+    "settings": "Ajustes",
     "newClient": "Novo cliente",
     "newTag": "Nova tag",
     "vpns": "VPNs",
     "search": "Buscar clientes e conexões"
   },
   "settings": {
-    "title": "Configurações",
+    "title": "Ajustes",
     "subtitle": "Preferências, inventário e atualizações",
     "profile": {
       "title": "Perfil",
@@ -165,13 +165,14 @@
       "adminSees": "Como admin, você vê e edita tudo da organização.",
       "memberSees_one": "Você vê só o que foi liberado para você ou para suas equipes: {{count}} item liberado (com tudo que está abaixo dele).",
       "memberSees_other": "Você vê só o que foi liberado para você ou para suas equipes: {{count}} itens liberados (com tudo que está abaixo deles)."
-    }
+    },
+    "sectionsNav": "Seções dos ajustes"
   },
   "help": {
     "title": "Manual",
     "subtitle": "Guia do produto, offline e no seu idioma",
     "toc": "Sumário",
-    "backToSettings": "Configurações",
+    "backToSettings": "Ajustes",
     "done": "Concluir",
     "openManual": "Abrir manual",
     "tutorialGettingStarted": "Tutorial: primeiros passos",
@@ -1158,7 +1159,28 @@
   },
   "historyPage": {
     "title": "Histórico",
-    "subtitle": "Acessos recentes agrupados por dia"
+    "subtitle": "Tudo o que aconteceu nos seus clientes, em ordem.",
+    "period": "Período",
+    "periods": {
+      "today": "Hoje",
+      "week": "7 dias",
+      "month": "30 dias",
+      "all": "Tudo"
+    },
+    "removed": "Item removido",
+    "loadError": "Falha ao carregar histórico",
+    "loadErrorHint": "Não foi possível obter os registros de acesso.",
+    "empty": "Nada neste período",
+    "emptyHint": "As sessões abertas aparecem aqui, agrupadas por dia.",
+    "summary_one": "{{count}} registro",
+    "summary_other": "{{count}} registros",
+    "failures_one": "{{count}} falha",
+    "failures_other": "{{count}} falhas",
+    "sessionFor": "Sessão de {{duration}}",
+    "sessionOpened": "Sessão aberta",
+    "failedToConnect": "Falha ao conectar",
+    "ok": "ok",
+    "failed": "falha"
   },
   "apisPage": {
     "subtitle": "Coleções de requisições, gerais ou de um cliente."

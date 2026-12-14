@@ -492,7 +492,7 @@ export function CommandPalette(): React.JSX.Element {
                       }}
                     >
                       <Settings className="size-4 text-muted" />
-                      Ir para Configurações
+                      Ir para Ajustes
                     </CommandItem>
                     <CommandItem
                       value="action-manual Abrir manual help tutorial guia"

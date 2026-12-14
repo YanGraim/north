@@ -2,7 +2,7 @@
 
 ## Inventário em JSON
 
-Em **Configurações → Inventário**:
+Em **Ajustes → Inventário**:
 
 - **Exportar JSON** — backup do inventário: clientes → ambientes → grupos → conexões e accesses, com os **workflows** e as **variáveis** de cada grupo, as tags e as **VPNs FortiGate** (SSL-VPN e IPsec), incluindo qual VPN cada cliente, ambiente e conexão usa
 - **Importar JSON** — traz um JSON exportado (de qualquer versão do North) para este North. O que já existe com o mesmo nome fica como está; só entra o que falta
@@ -20,7 +20,7 @@ Se o CSV tiver senhas, a UI pede confirmação explícita antes de gravá-las no
 
 ## Atualizações
 
-Em **Configurações → Atualizações**, verifique novas versões via GitHub Releases. Em builds de desenvolvimento o updater costuma ficar desligado.
+Em **Ajustes → Atualizações**, verifique novas versões via GitHub Releases. Em builds de desenvolvimento o updater costuma ficar desligado.
 
 **macOS — primeira instalação:** o `.dmg` não é da Apple; o Gatekeeper pode pedir clique direito → Abrir. Copie o North para **Aplicativos** antes de usar atualizações in-app.
 
