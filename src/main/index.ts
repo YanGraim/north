@@ -13,7 +13,12 @@ import { disposeVpn, hasActiveVpnTunnels, hasVpnProfiles } from './ipc/vpn'
 import { closeAllLogFollowWindows } from './log-follow-windows'
 import { setMainWindowFocuser } from './main-window'
 import { createTray } from './tray'
-import { pinCloseToTrayOn, readAppLocale, readWindowPrefs } from './window-prefs'
+import {
+  pinCloseToTrayOn,
+  readAppLocale,
+  readNativeTitleBar,
+  readWindowPrefs
+} from './window-prefs'
 import { markTitleBarOverlay } from './window-theme'
 
 // Must run before any app.getPath('userData') / DB access so paths match productName.
@@ -58,6 +63,7 @@ function hintTray(): void {
 
 function createWindow(): void {
   const isMac = process.platform === 'darwin'
+  const nativeFrame = process.platform === 'linux' && readNativeTitleBar(app.getPath('userData'))
   const window = new BrowserWindow({
     width: 1280,
     height: 800,
@@ -65,19 +71,21 @@ function createWindow(): void {
     minHeight: 640,
     show: false,
     autoHideMenuBar: true,
-    ...(isMac
-      ? {
-          titleBarStyle: 'hiddenInset' as const,
-          trafficLightPosition: { x: 16, y: 16 }
-        }
-      : {
-          titleBarStyle: 'hidden' as const,
-          titleBarOverlay: {
-            color: NATIVE_CHROME.dark.overlayColor,
-            symbolColor: NATIVE_CHROME.dark.overlaySymbol,
-            height: TITLEBAR_OVERLAY_HEIGHT
+    ...(nativeFrame
+      ? {}
+      : isMac
+        ? {
+            titleBarStyle: 'hiddenInset' as const,
+            trafficLightPosition: { x: 16, y: 16 }
           }
-        }),
+        : {
+            titleBarStyle: 'hidden' as const,
+            titleBarOverlay: {
+              color: NATIVE_CHROME.dark.overlayColor,
+              symbolColor: NATIVE_CHROME.dark.overlaySymbol,
+              height: TITLEBAR_OVERLAY_HEIGHT
+            }
+          }),
     backgroundColor: NATIVE_CHROME.dark.background,
     ...(process.platform === 'linux' ? { icon } : {}),
     webPreferences: {

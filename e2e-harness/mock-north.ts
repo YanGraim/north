@@ -1618,6 +1618,8 @@ function installDatabaseMock(workflowsApi: ReturnType<typeof createWorkflowsApi>
     getCloseToTray: async () => ({ enabled: false, locked: false }),
     setCloseToTray: async (enabled: boolean) => ({ enabled, locked: false }),
     getVpnNotifications: async () => true,
+    getNativeTitleBar: async () => false,
+    setNativeTitleBar: async (enabled: boolean) => enabled,
     setVpnNotifications: async (enabled: boolean) => enabled,
     getIdentity: async () => ({ osUsername: 'e2e-user' }),
     workspaces: workspacesMock,

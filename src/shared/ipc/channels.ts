@@ -13,6 +13,8 @@ export const IpcChannels = {
   APP_SET_LOCALE: 'app:set-locale',
   APP_GET_VPN_NOTIFICATIONS: 'app:get-vpn-notifications',
   APP_SET_VPN_NOTIFICATIONS: 'app:set-vpn-notifications',
+  APP_GET_NATIVE_TITLE_BAR: 'app:get-native-title-bar',
+  APP_SET_NATIVE_TITLE_BAR: 'app:set-native-title-bar',
   SETTINGS_LIST_EXTERNAL_EDITORS: 'settings:list-external-editors',
   SETTINGS_SAVE_EXTERNAL_EDITORS: 'settings:save-external-editors',
   SETTINGS_PICK_EXECUTABLE: 'settings:pick-executable',

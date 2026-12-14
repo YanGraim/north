@@ -62,7 +62,9 @@
       "closeToTray": "Cerrar a la bandeja",
       "closeToTrayLocked": "Con una VPN registrada, cerrar la ventana siempre deja North en la bandeja.",
       "vpnNotifications": "Avisos de VPN",
-      "vpnNotificationsHint": "Avisa cuando una VPN se conecta, se desconecta o pierde la conexión."
+      "vpnNotificationsHint": "Avisa cuando una VPN se conecta, se desconecta o pierde la conexión.",
+      "nativeTitleBar": "Usar la barra de título del sistema",
+      "nativeTitleBarHint": "Se aplica al próximo inicio de North. Útil en escritorios que no dibujan los botones de la ventana."
     },
     "terminal": {
       "title": "Terminal",

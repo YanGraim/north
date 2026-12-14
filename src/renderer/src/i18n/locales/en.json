@@ -62,7 +62,9 @@
       "closeToTray": "Close to the tray",
       "closeToTrayLocked": "With a VPN saved, closing the window always keeps North in the tray.",
       "vpnNotifications": "VPN notifications",
-      "vpnNotificationsHint": "Notify when a VPN connects, disconnects, or drops."
+      "vpnNotificationsHint": "Notify when a VPN connects, disconnects, or drops.",
+      "nativeTitleBar": "Use the system title bar",
+      "nativeTitleBarHint": "Applies the next time North starts. Useful on desktops that don't draw the window buttons."
     },
     "terminal": {
       "title": "Terminal",

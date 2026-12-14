@@ -152,6 +152,8 @@ const api: NorthApi = {
   getVpnNotifications: () => ipcRenderer.invoke(IpcChannels.APP_GET_VPN_NOTIFICATIONS),
   setVpnNotifications: (enabled) =>
     ipcRenderer.invoke(IpcChannels.APP_SET_VPN_NOTIFICATIONS, enabled),
+  getNativeTitleBar: () => ipcRenderer.invoke(IpcChannels.APP_GET_NATIVE_TITLE_BAR),
+  setNativeTitleBar: (enabled) => ipcRenderer.invoke(IpcChannels.APP_SET_NATIVE_TITLE_BAR, enabled),
   listExternalEditors: () => ipcRenderer.invoke(IpcChannels.SETTINGS_LIST_EXTERNAL_EDITORS),
   saveExternalEditors: (input) =>
     ipcRenderer.invoke(IpcChannels.SETTINGS_SAVE_EXTERNAL_EDITORS, input),

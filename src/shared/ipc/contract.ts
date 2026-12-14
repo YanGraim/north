@@ -214,6 +214,8 @@ export interface IpcInvokeMap {
   /** Absent on disk means on. Applies to connect, disconnect, and drop notices. */
   [IpcChannels.APP_GET_VPN_NOTIFICATIONS]: { args: []; result: boolean }
   [IpcChannels.APP_SET_VPN_NOTIFICATIONS]: { args: [enabled: boolean]; result: boolean }
+  [IpcChannels.APP_GET_NATIVE_TITLE_BAR]: { args: []; result: boolean }
+  [IpcChannels.APP_SET_NATIVE_TITLE_BAR]: { args: [enabled: boolean]; result: boolean }
   [IpcChannels.SETTINGS_LIST_EXTERNAL_EDITORS]: {
     args: []
     result: { editors: ExternalEditor[] }
@@ -978,6 +980,9 @@ export interface NorthApi {
   setLocale: (locale: AppLocale) => Promise<void>
   getVpnNotifications: () => Promise<boolean>
   setVpnNotifications: (enabled: boolean) => Promise<boolean>
+  /** Linux: system title bar instead of North's (takes effect after restarting). */
+  getNativeTitleBar: () => Promise<boolean>
+  setNativeTitleBar: (enabled: boolean) => Promise<boolean>
   listExternalEditors: () => Promise<{ editors: ExternalEditor[] }>
   saveExternalEditors: (input: SaveExternalEditorsInput) => Promise<SaveExternalEditorsResult>
   pickExecutable: () => Promise<string | null>
