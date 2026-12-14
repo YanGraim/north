@@ -42,6 +42,7 @@ import { ChevronDown, Star } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useParams } from 'react-router-dom'
+import { ItemTypeIcon } from './ItemTypeIcon'
 
 /** `?env=all` means "Todos"; no parameter means the first environment with items. */
 const ALL = 'all'
@@ -72,6 +73,7 @@ function ContinueCard({
         className="w-[3px] self-stretch rounded-sm bg-border-strong"
         style={{ backgroundColor: color }}
       />
+      <ItemTypeIcon item={item} />
       <div className="min-w-0 flex-1">
         <div className="truncate text-[12px] text-muted">
           {kindLabel(item)}
@@ -551,7 +553,9 @@ export function ClientPage(): React.JSX.Element {
                     key={index}
                     className="flex gap-3 border-b border-line py-2 text-[13px]"
                   >
-                    <span className="w-11 shrink-0 text-[12px] text-faint">{when(entry.at)}</span>
+                    <span className="w-[4.5rem] shrink-0 truncate text-[12px] text-faint">
+                      {when(entry.at)}
+                    </span>
                     <span className="min-w-0 text-foreground/80">{entry.text}</span>
                   </div>
                 ))}

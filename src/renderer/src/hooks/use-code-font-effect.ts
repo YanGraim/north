@@ -11,6 +11,8 @@ export function useCodeFontEffect(): void {
   const appFontFamily = useUiStore((s) => s.appFontFamily)
   const monoFontFamily = useUiStore((s) => s.monoFontFamily)
   const ligatures = useUiStore((s) => s.monoLigatures)
+  const accent = useUiStore((s) => s.accentColor)
+  const density = useUiStore((s) => s.density)
 
   useEffect(() => {
     const root = document.documentElement
@@ -26,6 +28,12 @@ export function useCodeFontEffect(): void {
     root.style.fontVariantLigatures = ''
     // Scaled relative to the default so untouched installs keep the original 16px root size;
     // every rem-based size in the app (buttons, text, spacing) scales with it.
-    root.style.fontSize = `${(BASE_ROOT_FONT_SIZE_PX * fontSize) / DEFAULT_MONO_FONT_SIZE}px`
-  }, [fontSize, appFontFamily, monoFontFamily, ligatures])
+    // Compact density shrinks every rem-based size a little, so more rows fit.
+    const densityScale = density === 'compact' ? 0.92 : 1
+    root.style.fontSize = `${(BASE_ROOT_FONT_SIZE_PX * fontSize * densityScale) / DEFAULT_MONO_FONT_SIZE}px`
+    root.dataset.density = density
+    // The default blue keeps the theme's own value (light theme uses a darker blue).
+    if (accent === '#3d8bfd') root.style.removeProperty('--color-accent')
+    else root.style.setProperty('--color-accent', accent)
+  }, [fontSize, appFontFamily, monoFontFamily, ligatures, accent, density])
 }

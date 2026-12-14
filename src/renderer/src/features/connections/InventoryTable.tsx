@@ -22,6 +22,8 @@ import type { AccessType, ConnectionHealthStatus } from '@shared/types'
 import { Braces, Database, LockKeyhole, type LucideIcon, Server, Star } from 'lucide-react'
 import { useRef } from 'react'
 import { useTranslation } from 'react-i18next'
+import { ITEM_GROUP_TINT, ItemTypeIcon } from './ItemTypeIcon'
+import { itemGroup } from './inventory-items'
 
 const GROUP_ICON: Record<InventoryGroupId, LucideIcon> = {
   servers: Server,
@@ -238,6 +240,7 @@ export function InventoryTable({
                         >
                           {dot(item)}
                           <span className="flex min-w-0 items-center gap-2">
+                            <ItemTypeIcon item={item} size="sm" />
                             {name(item)}
                             {favorite(item)}
                             {where ? (
@@ -296,7 +299,10 @@ export function InventoryTable({
                       <ItemMenu item={item}>
                         <div className="relative flex items-center gap-3 rounded-[10px] border border-border bg-background p-3 transition-colors hover:border-border-strong has-[[data-row-focus]:focus-visible]:border-accent">
                           <span
-                            className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-surface-elevated text-muted"
+                            className={cn(
+                              'flex size-8 shrink-0 items-center justify-center rounded-lg',
+                              ITEM_GROUP_TINT[itemGroup(item)]
+                            )}
                             style={source.color ? { color: source.color } : undefined}
                           >
                             <InventoryIcon

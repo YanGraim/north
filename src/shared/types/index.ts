@@ -26,6 +26,8 @@ export {
   type AgentWorkspaceBranchStatus,
   AgentWorkspaceBranchStatusSchema,
   AgentWorkspaceSchema,
+  type AgentWorkspaceStats,
+  AgentWorkspaceStatsSchema,
   type CreateAgentBoardColumnInput,
   CreateAgentBoardColumnInputSchema,
   type CreateAgentWorkspaceInput,

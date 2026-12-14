@@ -1,5 +1,10 @@
-import { environmentStatusColor, hasEnvironmentContext } from '@renderer/lib/environment-color'
+import {
+  environmentStatusColor,
+  hasEnvironmentContext,
+  isProductionEnvironment
+} from '@renderer/lib/environment-color'
 import { cn } from '@renderer/lib/utils'
+import { useUiStore } from '@renderer/stores/ui-store'
 
 type SessionIdentityBarProps = {
   clientName?: string | null
@@ -30,14 +35,18 @@ export function SessionIdentityBar({
   const identity = username && host ? `${username}@${host}` : host || username || null
   const hasContext = Boolean(environmentName && hasEnvironmentContext(environmentName))
   const accent = hasContext ? environmentStatusColor(environmentName ?? '', environmentColor) : null
+  const productionBand = useUiStore((s) => s.productionBand)
+  const production = productionBand && isProductionEnvironment(environmentName ?? '')
 
   return (
     <div
       className={cn(
         '@container flex h-10 shrink-0 items-center gap-2.5 border-b border-border bg-deep px-3.5 text-[13px]',
+        production && 'border-b-red-500/60 bg-red-500/10 shadow-[inset_0_2px_0_#ef4444]',
         className
       )}
       data-testid="session-identity-bar"
+      data-production={production || undefined}
     >
       <span
         aria-hidden

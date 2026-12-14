@@ -65,6 +65,7 @@ import type {
   AgentBoardColumn,
   AgentWorkspace,
   AgentWorkspaceBranchStatus,
+  AgentWorkspaceStats,
   ApiCollection,
   ApiCollectionExportResult,
   ApiCollectionImportInput,
@@ -850,6 +851,10 @@ export interface IpcInvokeMap {
     args: [repoPath: string, branch: string]
     result: AgentWorkspaceBranchStatus
   }
+  [IpcChannels.AGENT_WORKSPACES_STATS]: {
+    args: [id: string]
+    result: AgentWorkspaceStats | null
+  }
 
   [IpcChannels.AGENT_BOARD_COLUMNS_LIST]: {
     args: []
@@ -1266,6 +1271,8 @@ export interface NorthApi {
      * fail. Used to warn before creating instead of only after git refuses.
      */
     checkBranch: (repoPath: string, branch: string) => Promise<AgentWorkspaceBranchStatus>
+    /** Lines and files the task changed, and whether it already reached the base branch. Null if the worktree is gone. */
+    stats: (id: string) => Promise<AgentWorkspaceStats | null>
   }
   agentBoardColumns: {
     list: () => Promise<AgentBoardColumn[]>

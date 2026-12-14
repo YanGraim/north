@@ -29,6 +29,17 @@ export type ListSort = 'name' | 'lastAccess'
 /** Original default size (px); the whole app's rem-based scale is relative to this baseline. */
 export const DEFAULT_MONO_FONT_SIZE = 12.5
 
+export const ACCENT_COLORS = [
+  '#3d8bfd',
+  '#8b5cf6',
+  '#10b981',
+  '#f59e0b',
+  '#ec4899',
+  '#06b6d4'
+] as const
+export type AccentColor = (typeof ACCENT_COLORS)[number]
+export type Density = 'comfortable' | 'compact'
+
 interface UiState {
   sidebarCollapsed: boolean
   expandedTreeNodes: Record<string, boolean>
@@ -69,6 +80,18 @@ interface UiState {
   fileBrowserLocalPath: string | null
   /** Free colors shown in every color picker on this computer. */
   favoriteColors: string[]
+  /** Color of the main action on each screen. */
+  accentColor: AccentColor
+  /** Compact shows more rows per screen. */
+  density: Density
+  /** Red band on every production session. On by default. */
+  productionBand: boolean
+  /** Clients panel stays hidden while a session is in front (⌘B shows it). On by default. */
+  hideClientsInSessions: boolean
+  setAccentColor: (color: AccentColor) => void
+  setDensity: (density: Density) => void
+  setProductionBand: (enabled: boolean) => void
+  setHideClientsInSessions: (enabled: boolean) => void
   setFileBrowserLocalPath: (path: string) => void
   rememberFavoriteColor: (color: string) => void
   removeFavoriteColor: (color: string) => void
@@ -123,6 +146,10 @@ export const useUiStore = create<UiState>()(
       lastClientId: null,
       sessionPanelOpen: false,
       theme: 'dark',
+      accentColor: '#3d8bfd',
+      density: 'comfortable',
+      productionBand: true,
+      hideClientsInSessions: true,
       automaticThemeTick: 0,
       locale: 'pt-BR',
       displayName: '',
@@ -178,6 +205,13 @@ export const useUiStore = create<UiState>()(
         })),
       setLastClientId: (id) => set({ lastClientId: id }),
       setSessionPanelOpen: (open) => set({ sessionPanelOpen: open }),
+      setAccentColor: (color) =>
+        set({
+          accentColor: (ACCENT_COLORS as readonly string[]).includes(color) ? color : '#3d8bfd'
+        }),
+      setDensity: (density) => set({ density: density === 'compact' ? 'compact' : 'comfortable' }),
+      setProductionBand: (enabled) => set({ productionBand: enabled }),
+      setHideClientsInSessions: (enabled) => set({ hideClientsInSessions: enabled }),
       setTheme: (theme) => {
         if (!isThemePreference(theme)) return
         set({ theme })
@@ -214,7 +248,13 @@ export const useUiStore = create<UiState>()(
           appFontFamily: sanitizeAppFontFamily(persisted.appFontFamily),
           monoFontFamily: sanitizeMonoFontFamily(persisted.monoFontFamily),
           monoLigatures: sanitizeMonoLigatures(persisted.monoLigatures),
-          terminalRightButtonCopies: persisted.terminalRightButtonCopies === true
+          terminalRightButtonCopies: persisted.terminalRightButtonCopies === true,
+          accentColor: (ACCENT_COLORS as readonly string[]).includes(persisted.accentColor ?? '')
+            ? (persisted.accentColor as AccentColor)
+            : '#3d8bfd',
+          density: persisted.density === 'compact' ? 'compact' : 'comfortable',
+          productionBand: persisted.productionBand !== false,
+          hideClientsInSessions: persisted.hideClientsInSessions !== false
         }
       },
       partialize: (state) => ({
@@ -225,6 +265,10 @@ export const useUiStore = create<UiState>()(
         pinnedClients: state.pinnedClients,
         lastClientId: state.lastClientId,
         theme: state.theme,
+        accentColor: state.accentColor,
+        density: state.density,
+        productionBand: state.productionBand,
+        hideClientsInSessions: state.hideClientsInSessions,
         locale: state.locale,
         displayName: state.displayName,
         profileEmail: state.profileEmail,

@@ -13,7 +13,8 @@ import {
   findBranchWorktreePath,
   removeWorktree,
   repoNameFromPath,
-  worktreePathFor
+  worktreePathFor,
+  worktreeStats
 } from '../lib/git-worktree'
 import type { Repositories } from '../repositories'
 
@@ -87,6 +88,16 @@ export function registerAgentWorkspaceHandlers(repos: Repositories): void {
       return { exists, inUseAt }
     }
   )
+
+  ipcMain.handle(IpcChannels.AGENT_WORKSPACES_STATS, async (_event, id: unknown) => {
+    const workspace = repos.agentWorkspaces.get(IdSchema.parse(id))
+    if (!workspace) return null
+    try {
+      return await worktreeStats(workspace.worktreePath, workspace.createdAt)
+    } catch {
+      return null
+    }
+  })
 
   ipcMain.handle(IpcChannels.AGENT_BOARD_COLUMNS_LIST, () => {
     return repos.agentBoardColumns.list()

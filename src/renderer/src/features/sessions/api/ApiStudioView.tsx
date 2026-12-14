@@ -961,7 +961,6 @@ export function ApiStudioView({
             <Button
               type="button"
               variant="outline"
-              size="sm"
               onClick={() => {
                 if (pendingCloseId) closeTab(pendingCloseId)
                 setPendingCloseId(null)

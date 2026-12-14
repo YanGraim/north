@@ -46,7 +46,7 @@ import {
   updatesLikelyDisabledInDev
 } from '@renderer/lib/update-actions'
 import { cn } from '@renderer/lib/utils'
-import { type LocaleCode, useUiStore } from '@renderer/stores/ui-store'
+import { ACCENT_COLORS, type LocaleCode, useUiStore } from '@renderer/stores/ui-store'
 import { useWhatsNewStore } from '@renderer/stores/whats-new-store'
 import type { CloseToTrayState } from '@shared/ipc'
 import { isThemePreference } from '@shared/lib/theme'
@@ -132,6 +132,14 @@ export function SettingsPage(): React.JSX.Element {
   const navigate = useWorkspaceNavigate()
   const location = useLocation()
   const { data: version, isLoading: versionLoading } = useAppVersion()
+  const accentColor = useUiStore((s) => s.accentColor)
+  const setAccentColor = useUiStore((s) => s.setAccentColor)
+  const density = useUiStore((s) => s.density)
+  const setDensity = useUiStore((s) => s.setDensity)
+  const productionBand = useUiStore((s) => s.productionBand)
+  const setProductionBand = useUiStore((s) => s.setProductionBand)
+  const hideClientsInSessions = useUiStore((s) => s.hideClientsInSessions)
+  const setHideClientsInSessions = useUiStore((s) => s.setHideClientsInSessions)
   const [activeSection, setActiveSection] = useState<string>(SETTINGS_SECTIONS[0])
   const jumpingUntil = useRef(0)
   const onSectionsScroll = (event: React.UIEvent<HTMLElement>): void => {
@@ -402,6 +410,70 @@ export function SettingsPage(): React.JSX.Element {
                     <SelectItem value="automatic">{t('settings.appearance.automatic')}</SelectItem>
                   </SelectContent>
                 </Select>
+              </Row>
+              <Row label={t('settings.appearance.accent')}>
+                <fieldset
+                  className="m-0 flex gap-1.5 border-0 p-0"
+                  aria-label={t('settings.appearance.accent')}
+                >
+                  {ACCENT_COLORS.map((color) => (
+                    <button
+                      key={color}
+                      type="button"
+                      aria-pressed={accentColor === color}
+                      aria-label={color}
+                      onClick={() => setAccentColor(color)}
+                      data-testid="settings-accent"
+                      className={cn(
+                        'size-6 rounded-full ring-offset-2 ring-offset-surface transition-shadow',
+                        accentColor === color
+                          ? 'ring-2 ring-foreground'
+                          : 'hover:ring-2 hover:ring-border-strong'
+                      )}
+                      style={{ backgroundColor: color }}
+                    />
+                  ))}
+                </fieldset>
+              </Row>
+              <Row label={t('settings.appearance.density')}>
+                <fieldset
+                  aria-label={t('settings.appearance.density')}
+                  className="m-0 flex gap-0.5 rounded-lg border border-border bg-background p-0.5"
+                >
+                  {(['comfortable', 'compact'] as const).map((id) => (
+                    <button
+                      key={id}
+                      type="button"
+                      aria-pressed={density === id}
+                      onClick={() => setDensity(id)}
+                      data-testid={`settings-density-${id}`}
+                      className={cn(
+                        'h-7 rounded-md px-3 text-xs',
+                        density === id
+                          ? 'bg-surface-elevated text-foreground'
+                          : 'text-muted hover:text-foreground'
+                      )}
+                    >
+                      {t(`settings.appearance.densities.${id}`)}
+                    </button>
+                  ))}
+                </fieldset>
+              </Row>
+              <Row label={t('settings.appearance.productionBand')}>
+                <Switch
+                  checked={productionBand}
+                  onCheckedChange={setProductionBand}
+                  aria-label={t('settings.appearance.productionBand')}
+                  data-testid="settings-production-band"
+                />
+              </Row>
+              <Row label={t('settings.appearance.hideClients')}>
+                <Switch
+                  checked={hideClientsInSessions}
+                  onCheckedChange={setHideClientsInSessions}
+                  aria-label={t('settings.appearance.hideClients')}
+                  data-testid="settings-hide-clients"
+                />
               </Row>
             </SettingsSection>
 
@@ -690,11 +762,12 @@ export function SettingsPage(): React.JSX.Element {
                   </AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter className="flex-col gap-2 sm:flex-row sm:justify-end">
-                  <AlertDialogCancel disabled={busy !== null}>Cancelar</AlertDialogCancel>
+                  <AlertDialogCancel disabled={busy !== null}>
+                    {t('common.cancel')}
+                  </AlertDialogCancel>
                   <Button
                     type="button"
                     variant="outline"
-                    size="sm"
                     disabled={busy !== null}
                     onClick={() => void onImportCsv(false)}
                   >

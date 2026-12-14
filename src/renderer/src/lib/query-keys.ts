@@ -73,7 +73,8 @@ export const queryKeys = {
     presets: () => ['api', 'presets'] as const
   },
   agentWorkspaces: {
-    list: () => ['agent-workspaces'] as const
+    list: () => ['agent-workspaces'] as const,
+    stats: (id: string) => ['agent-workspaces', 'stats', id] as const
   },
   agentBoardColumns: {
     list: () => ['agent-board-columns'] as const

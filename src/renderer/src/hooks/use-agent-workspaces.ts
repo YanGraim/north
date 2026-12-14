@@ -3,6 +3,7 @@ import { toastError } from '@renderer/lib/toast'
 import type {
   AgentWorkspace,
   AgentWorkspaceBranchStatus,
+  AgentWorkspaceStats,
   CreateAgentWorkspaceInput,
   UpdateAgentWorkspaceInput
 } from '@shared/types'
@@ -74,4 +75,13 @@ export async function checkAgentWorkspaceBranchExists(
   branch: string
 ): Promise<AgentWorkspaceBranchStatus> {
   return window.north.agentWorkspaces.checkBranch(repoPath, branch)
+}
+
+/** Lines changed and merge state of a task's worktree; refreshed every 30 s. */
+export function useAgentWorkspaceStats(id: string): UseQueryResult<AgentWorkspaceStats | null> {
+  return useQuery({
+    queryKey: queryKeys.agentWorkspaces.stats(id),
+    queryFn: () => window.north.agentWorkspaces.stats(id),
+    refetchInterval: 30_000
+  })
 }
