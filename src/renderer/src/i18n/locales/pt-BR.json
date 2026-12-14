@@ -1426,5 +1426,64 @@
       "today": "hoje",
       "thisWeek": "esta semana"
     }
+  },
+  "server": {
+    "connection": "Conexão",
+    "edit": "Editar",
+    "user": "Usuário",
+    "auth": "Autenticação",
+    "vault": "cofre",
+    "port": "Porta",
+    "system": "Sistema",
+    "vpnAuto": "{{name}} (automática)",
+    "vpnRequired": "Obrigatória",
+    "vpnNone": "Não necessária",
+    "command": "Comando",
+    "copy": "Copiar",
+    "linked": "Ligado a este servidor",
+    "sameGroup": "mesmo grupo",
+    "sameClient": "mesmo cliente",
+    "vpnStartsAlone": "Sobe sozinha ao conectar",
+    "linkedEmpty": "Nenhum banco, acesso ou VPN deste cliente.",
+    "up": "no ar",
+    "down": "fora do ar",
+    "viaVpn": "via {{name}}",
+    "files": "Arquivos",
+    "connecting": "Conectando…",
+    "connectAs": "Conectar {{protocol}}",
+    "tabs": "Seções do servidor",
+    "tab": {
+      "overview": "Visão geral",
+      "accesses": "Acessos",
+      "workflows": "Workflows",
+      "notes": "Notas",
+      "history": "Histórico"
+    },
+    "operation": "Operação",
+    "links": "Links úteis",
+    "checklist": "Checklist",
+    "health": {
+      "title": "Saúde",
+      "monitor": "Monitorar",
+      "off": "Desligado. Ligue para checar se o servidor responde e ser avisado se ele cair.",
+      "latency": "latência",
+      "down": "fora",
+      "now": "agora",
+      "upFor": "sem cair",
+      "weekDowns": "quedas em 7 dias",
+      "lastError": "Última queda {{when}}: {{error}}"
+    },
+    "events": {
+      "title": "Últimos acontecimentos",
+      "all": "Ver tudo",
+      "sessionFor": "Sessão de {{duration}}",
+      "session": "Sessão aberta",
+      "failed": "Falha ao conectar {{error}}",
+      "up": "Voltou a responder",
+      "down": "Parou de responder",
+      "empty": "Nada registrado ainda.",
+      "okPill": "no ar",
+      "errorPill": "falha"
+    }
   }
 }

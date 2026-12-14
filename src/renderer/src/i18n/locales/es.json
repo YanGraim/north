@@ -1426,5 +1426,64 @@
       "today": "hoy",
       "thisWeek": "esta semana"
     }
+  },
+  "server": {
+    "connection": "Conexión",
+    "edit": "Editar",
+    "user": "Usuario",
+    "auth": "Autenticación",
+    "vault": "bóveda",
+    "port": "Puerto",
+    "system": "Sistema",
+    "vpnAuto": "{{name}} (automática)",
+    "vpnRequired": "Obligatoria",
+    "vpnNone": "No necesaria",
+    "command": "Comando",
+    "copy": "Copiar",
+    "linked": "Vinculado a este servidor",
+    "sameGroup": "mismo grupo",
+    "sameClient": "mismo cliente",
+    "vpnStartsAlone": "Se activa sola al conectar",
+    "linkedEmpty": "Ninguna base, acceso o VPN de este cliente.",
+    "up": "en línea",
+    "down": "caído",
+    "viaVpn": "vía {{name}}",
+    "files": "Archivos",
+    "connecting": "Conectando…",
+    "connectAs": "Conectar {{protocol}}",
+    "tabs": "Secciones del servidor",
+    "tab": {
+      "overview": "Resumen",
+      "accesses": "Accesos",
+      "workflows": "Workflows",
+      "notes": "Notas",
+      "history": "Historial"
+    },
+    "operation": "Operación",
+    "links": "Enlaces útiles",
+    "checklist": "Checklist",
+    "health": {
+      "title": "Salud",
+      "monitor": "Monitorear",
+      "off": "Apagado. Actívalo para comprobar que el servidor responde y recibir un aviso si se cae.",
+      "latency": "latencia",
+      "down": "caído",
+      "now": "ahora",
+      "upFor": "sin caerse",
+      "weekDowns": "caídas en 7 días",
+      "lastError": "Última caída {{when}}: {{error}}"
+    },
+    "events": {
+      "title": "Últimos eventos",
+      "all": "Ver todo",
+      "sessionFor": "Sesión de {{duration}}",
+      "session": "Sesión abierta",
+      "failed": "Fallo al conectar {{error}}",
+      "up": "Volvió a responder",
+      "down": "Dejó de responder",
+      "empty": "Nada registrado aún.",
+      "okPill": "en línea",
+      "errorPill": "fallo"
+    }
   }
 }

@@ -1426,5 +1426,64 @@
       "today": "today",
       "thisWeek": "this week"
     }
+  },
+  "server": {
+    "connection": "Connection",
+    "edit": "Edit",
+    "user": "User",
+    "auth": "Authentication",
+    "vault": "vault",
+    "port": "Port",
+    "system": "System",
+    "vpnAuto": "{{name}} (automatic)",
+    "vpnRequired": "Required",
+    "vpnNone": "Not needed",
+    "command": "Command",
+    "copy": "Copy",
+    "linked": "Linked to this server",
+    "sameGroup": "same group",
+    "sameClient": "same client",
+    "vpnStartsAlone": "Starts on its own when you connect",
+    "linkedEmpty": "No database, access or VPN for this client.",
+    "up": "up",
+    "down": "down",
+    "viaVpn": "via {{name}}",
+    "files": "Files",
+    "connecting": "Connecting…",
+    "connectAs": "Connect {{protocol}}",
+    "tabs": "Server sections",
+    "tab": {
+      "overview": "Overview",
+      "accesses": "Accesses",
+      "workflows": "Workflows",
+      "notes": "Notes",
+      "history": "History"
+    },
+    "operation": "Operation",
+    "links": "Useful links",
+    "checklist": "Checklist",
+    "health": {
+      "title": "Health",
+      "monitor": "Monitor",
+      "off": "Off. Turn it on to check that the server answers and get warned if it goes down.",
+      "latency": "latency",
+      "down": "down",
+      "now": "now",
+      "upFor": "up for",
+      "weekDowns": "outages in 7 days",
+      "lastError": "Last outage {{when}}: {{error}}"
+    },
+    "events": {
+      "title": "Latest events",
+      "all": "See all",
+      "sessionFor": "{{duration}} session",
+      "session": "Session opened",
+      "failed": "Failed to connect {{error}}",
+      "up": "Answering again",
+      "down": "Stopped answering",
+      "empty": "Nothing recorded yet.",
+      "okPill": "up",
+      "errorPill": "failed"
+    }
   }
 }
