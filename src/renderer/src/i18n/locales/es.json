@@ -1585,6 +1585,27 @@
       "measuredAt": "Leído a las {{time}}",
       "hint": "Disco, memoria y carga, leídos ahora por SSH con comandos de solo lectura (df y /proc).",
       "error": "No se pudieron leer los recursos"
+    },
+    "secrets": {
+      "title": "Credenciales de los workflows",
+      "description": "Opcionales. Se usan solo cuando un workflow necesita Git o sudo en este servidor. Quedan en el cofre del equipo.",
+      "saved": "Guardado en el cofre",
+      "notSet": "Sin definir",
+      "type": "Escribe para guardar",
+      "replace": "Escribe para cambiar",
+      "remove": "Quitar {{name}}",
+      "gitUser": {
+        "label": "Usuario Git",
+        "hint": "Para git pull/clone con usuario y contraseña"
+      },
+      "gitPassword": {
+        "label": "Contraseña o token Git",
+        "hint": "Va con el usuario Git de arriba"
+      },
+      "sudo": {
+        "label": "Contraseña sudo",
+        "hint": "Para pasos que corren con sudo"
+      }
     }
   },
   "snippets": {

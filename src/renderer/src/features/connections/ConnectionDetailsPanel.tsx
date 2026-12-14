@@ -482,7 +482,7 @@ export function ConnectionDetailsPanel(): React.JSX.Element {
               ) : null}
 
               {tab === 'accesses' ? (
-                <div className="grid items-start gap-4 @3xl:grid-cols-2">
+                <div className="flex flex-col gap-4">
                   <LinkedCard connection={connection} clientId={org.client?.id} />
                   <ConnectionSecretsSection connectionId={connection.id} />
                 </div>

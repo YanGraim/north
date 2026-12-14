@@ -1585,6 +1585,27 @@
       "measuredAt": "Read at {{time}}",
       "hint": "Disk, memory and load, read now over SSH with read-only commands (df and /proc).",
       "error": "Couldn't read the resources"
+    },
+    "secrets": {
+      "title": "Workflow credentials",
+      "description": "Optional. Used only when a workflow needs Git or sudo on this server. Kept in this computer's vault.",
+      "saved": "Saved in vault",
+      "notSet": "Not set",
+      "type": "Type to save",
+      "replace": "Type to replace",
+      "remove": "Remove {{name}}",
+      "gitUser": {
+        "label": "Git user",
+        "hint": "For git pull/clone with user and password"
+      },
+      "gitPassword": {
+        "label": "Git password or token",
+        "hint": "Pairs with the Git user above"
+      },
+      "sudo": {
+        "label": "Sudo password",
+        "hint": "For steps that run with sudo"
+      }
     }
   },
   "snippets": {
