@@ -132,11 +132,43 @@ export function ResponseViewer({
             <Badge variant={statusVariant(response.status)} data-testid="api-status">
               {response.status ?? '—'} {response.statusText}
             </Badge>
-            <span className="text-[11px] text-muted">
+            <span
+              className="text-[11px] text-muted"
+              data-testid="api-timings"
+              title={
+                response.timings
+                  ? t('api.studio.timings', {
+                      wait: Math.round(response.timings.waitMs),
+                      download: Math.round(response.timings.downloadMs)
+                    })
+                  : undefined
+              }
+            >
               {Math.round(response.durationMs)} ms · {response.sizeBytes} B
               {response.truncated ? ` · ${t('api.studio.truncated')}` : ''}
             </span>
             <div className="ml-auto flex items-center gap-1.5">
+              <Button
+                type="button"
+                variant="ghost"
+                size="xs"
+                data-testid="api-save-example"
+                disabled={!response.bodyText}
+                onClick={() => {
+                  const json = prettyJson(response.bodyText)
+                  const blob = new Blob([json ?? response.bodyText], {
+                    type: json ? 'application/json' : 'text/plain'
+                  })
+                  const url = URL.createObjectURL(blob)
+                  const a = document.createElement('a')
+                  a.href = url
+                  a.download = `resposta-${response.status ?? 'erro'}.${json ? 'json' : 'txt'}`
+                  a.click()
+                  URL.revokeObjectURL(url)
+                }}
+              >
+                {t('api.studio.saveExample')}
+              </Button>
               {!canPretty ? (
                 <span
                   className="text-[11px] text-muted"

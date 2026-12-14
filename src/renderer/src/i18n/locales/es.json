@@ -700,7 +700,9 @@
       "savePresetError": "No se pudo guardar el preset",
       "deletePresetError": "No se pudo eliminar el preset",
       "variableUnknown": "Variable no definida en el entorno seleccionado",
-      "variableEmpty": "(valor vacío)"
+      "variableEmpty": "(valor vacío)",
+      "timings": "Esperando respuesta: {{wait}} ms · Descarga: {{download}} ms",
+      "saveExample": "Guardar respuesta"
     },
     "globals": "Globales",
     "transfer": {
@@ -742,6 +744,12 @@
       "timeout": "Tiempo agotado",
       "network": "Error de red",
       "aborted": "Cancelado"
+    },
+    "code": {
+      "title": "Generar código",
+      "language": "Lenguaje",
+      "copy": "Copiar",
+      "secretsHint": "Las contraseñas y tokens no aparecen en el código: usa las variables de entorno API_TOKEN, API_USER, API_PASSWORD o API_KEY."
     }
   },
   "updates": {

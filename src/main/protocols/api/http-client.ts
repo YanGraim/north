@@ -106,7 +106,9 @@ export async function executeHttpRequest(opts: {
       signal: controller.signal,
       dispatcher
     })
+    const headersAt = Date.now()
     const { text, size, truncated } = await readCappedBody(response)
+    const finished = Date.now()
     const headers: Array<{ key: string; value: string }> = []
     response.headers.forEach((value, key) => {
       headers.push({ key, value })
@@ -118,7 +120,8 @@ export async function executeHttpRequest(opts: {
       headers,
       bodyText: text,
       truncated,
-      durationMs: Date.now() - started,
+      durationMs: finished - started,
+      timings: { waitMs: headersAt - started, downloadMs: finished - headersAt },
       sizeBytes: size,
       errorKind: null,
       errorMessage: null,

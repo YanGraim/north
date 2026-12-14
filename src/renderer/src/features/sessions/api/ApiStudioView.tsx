@@ -70,6 +70,7 @@ import { type ApiStudioTab, emptyScratchTab, neighborTabId } from '../api-studio
 import { ApiHistoryPanel } from './ApiHistoryPanel'
 import { ApiStudioTabBar } from './ApiStudioTabBar'
 import { ApiVariablesPanel } from './ApiVariablesPanel'
+import { CodeSnippetDialog } from './CodeSnippetDialog'
 import { CollectionsTree } from './CollectionsTree'
 import {
   autoSelectAccessId,
@@ -221,6 +222,7 @@ export function ApiStudioView({
   const [sidebar, setSidebar] = useState<SidebarPane>('collections')
   const [collectionQuery, setCollectionQuery] = useState('')
   const [pendingCloseId, setPendingCloseId] = useState<string | null>(null)
+  const [codeOpen, setCodeOpen] = useState(false)
   const tabsRef = useRef(tabs)
   const urlInputRef = useRef<VariableInputHandle>(null)
   const { defaultLayout, onLayoutChanged } = useDefaultLayout({
@@ -791,6 +793,19 @@ export function ApiStudioView({
                     setActiveId(next.id)
                   }}
                   onSend={() => void sendActive()}
+                  extra={
+                    activeTab ? (
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="xs"
+                        data-testid="api-generate-code"
+                        onClick={() => setCodeOpen(true)}
+                      >
+                        {t('api.code.title')}
+                      </Button>
+                    ) : null
+                  }
                   onCancel={() => {
                     if (!activeTab?.inFlightRequestId) return
                     void window.north.api.cancel({
@@ -968,6 +983,15 @@ export function ApiStudioView({
             >
               {t('api.dialogs.discard')}
             </Button>
+            {activeTab ? (
+              <CodeSnippetDialog
+                open={codeOpen}
+                onOpenChange={setCodeOpen}
+                method={activeTab.method}
+                url={activeTab.url}
+                definition={activeTab.definition}
+              />
+            ) : null}
             <AlertDialogAction
               className={buttonVariants({ variant: 'default' })}
               onClick={(event) => {
