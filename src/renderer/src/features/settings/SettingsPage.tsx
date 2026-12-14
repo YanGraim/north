@@ -762,11 +762,12 @@ export function SettingsPage(): React.JSX.Element {
                   </AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter className="flex-col gap-2 sm:flex-row sm:justify-end">
-                  <AlertDialogCancel disabled={busy !== null}>Cancelar</AlertDialogCancel>
+                  <AlertDialogCancel disabled={busy !== null}>
+                    {t('common.cancel')}
+                  </AlertDialogCancel>
                   <Button
                     type="button"
                     variant="outline"
-                    size="sm"
                     disabled={busy !== null}
                     onClick={() => void onImportCsv(false)}
                   >

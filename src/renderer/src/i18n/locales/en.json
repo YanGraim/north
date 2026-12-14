@@ -1239,7 +1239,9 @@
     }
   },
   "apisPage": {
-    "subtitle": "Request collections, shared or per client."
+    "subtitle": "Request collections, shared or per client.",
+    "empty": "No collections yet",
+    "emptyHint": "Create a collection to keep requests, general or for a client."
   },
   "clientsPanel": {
     "search": "Search everything",

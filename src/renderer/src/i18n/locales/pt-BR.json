@@ -1239,7 +1239,9 @@
     }
   },
   "apisPage": {
-    "subtitle": "Coleções de requisições, gerais ou de um cliente."
+    "subtitle": "Coleções de requisições, gerais ou de um cliente.",
+    "empty": "Nenhuma coleção ainda",
+    "emptyHint": "Crie uma coleção para guardar requisições, geral ou de um cliente."
   },
   "clientsPanel": {
     "search": "Buscar em tudo",

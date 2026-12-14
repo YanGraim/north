@@ -1,4 +1,5 @@
 import { ConfirmDeleteDialog } from '@renderer/components/ConfirmDeleteDialog'
+import { EmptyState } from '@renderer/components/EmptyState'
 import { NameDialog } from '@renderer/components/NameDialog'
 import {
   ContextMenu,
@@ -28,11 +29,18 @@ type NameTarget = { kind: 'rename'; collection: ApiCollection }
 
 type ApisTreeProps = {
   collapsed: boolean
+  /** Page layout: one section per client with a grid of collection cards. */
+  cards?: boolean
   onCreate: () => void
   onImport: () => void
 }
 
-export function ApisTree({ collapsed, onCreate, onImport }: ApisTreeProps): React.JSX.Element {
+export function ApisTree({
+  collapsed,
+  cards = false,
+  onCreate,
+  onImport
+}: ApisTreeProps): React.JSX.Element {
   const { t } = useTranslation()
   const queryClient = useQueryClient()
   const { data: collections = [], isLoading, isError, error } = useApiCollections()
@@ -115,7 +123,7 @@ export function ApisTree({ collapsed, onCreate, onImport }: ApisTreeProps): Reac
     <>
       <ContextMenu>
         <ContextMenuTrigger asChild>
-          <div className="flex flex-col gap-0.5">
+          <div className={cn('flex flex-col', cards ? 'gap-6' : 'gap-0.5')}>
             {isError ? <p className="px-2 py-1.5 text-xs text-muted">{error.message}</p> : null}
             {globals.length > 0 ? (
               <TreeGroup
@@ -130,6 +138,7 @@ export function ApisTree({ collapsed, onCreate, onImport }: ApisTreeProps): Reac
                 onDuplicate={(collection) => void handleDuplicate(collection)}
                 onRename={(collection) => setNameTarget({ kind: 'rename', collection })}
                 onDelete={setPendingDelete}
+                cards={cards}
               />
             ) : null}
             {byClient.map(({ client, collections: clientCollections }) => {
@@ -146,10 +155,20 @@ export function ApisTree({ collapsed, onCreate, onImport }: ApisTreeProps): Reac
                   onDuplicate={(collection) => void handleDuplicate(collection)}
                   onRename={(collection) => setNameTarget({ kind: 'rename', collection })}
                   onDelete={setPendingDelete}
+                  cards={cards}
                 />
               )
             })}
-            {collections.length === 0 ? (
+            {collections.length === 0 && cards ? (
+              <EmptyState
+                icon={Globe}
+                title={t('apisPage.empty')}
+                description={t('apisPage.emptyHint')}
+                actionLabel={t('api.studio.newCollection')}
+                onAction={onCreate}
+              />
+            ) : null}
+            {collections.length === 0 && !cards ? (
               <button type="button" className={cn(ROW, ROW_IDLE)} onClick={onCreate}>
                 <FolderPlus className="size-3.5 shrink-0" />
                 <span className="truncate">{t('api.studio.newCollection')}</span>
@@ -210,6 +229,7 @@ type TreeGroupProps = {
   onDuplicate: (collection: ApiCollection) => void
   onRename: (collection: ApiCollection) => void
   onDelete: (collection: ApiCollection) => void
+  cards?: boolean
 }
 
 function TreeGroup({
@@ -221,9 +241,64 @@ function TreeGroup({
   onExport,
   onDuplicate,
   onRename,
-  onDelete
+  onDelete,
+  cards = false
 }: TreeGroupProps): React.JSX.Element {
   const { t } = useTranslation()
+  const menu = (collection: ApiCollection): React.JSX.Element => (
+    <ContextMenuContent>
+      <ContextMenuItem onSelect={() => onOpen(collection)}>{t('api.studio.open')}</ContextMenuItem>
+      <ContextMenuItem onSelect={() => onExport(collection)}>
+        {t('api.studio.export')}
+      </ContextMenuItem>
+      <ContextMenuItem onSelect={() => onDuplicate(collection)}>
+        {t('api.studio.duplicate')}
+      </ContextMenuItem>
+      <ContextMenuItem onSelect={() => onRename(collection)}>{t('common.edit')}</ContextMenuItem>
+      <ContextMenuSeparator />
+      <ContextMenuItem variant="destructive" onSelect={() => onDelete(collection)}>
+        {t('common.delete')}
+      </ContextMenuItem>
+    </ContextMenuContent>
+  )
+  if (cards) {
+    return (
+      <section>
+        <h2 className="mb-2 text-[13px] font-semibold text-muted">
+          {label} <span className="font-normal text-faint">{collections.length}</span>
+        </h2>
+        <ul className="grid grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-3">
+          {collections.map((collection) => (
+            <li key={collection.id}>
+              <ContextMenu>
+                <ContextMenuTrigger asChild>
+                  <button
+                    type="button"
+                    onClick={() => onOpen(collection)}
+                    data-testid="api-collection-card"
+                    className="flex h-full w-full items-start gap-3 rounded-xl border border-border bg-surface p-4 text-left transition-colors hover:border-border-strong hover:bg-surface-elevated/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-violet-500/15 text-violet-400">
+                      <Globe className="size-[18px]" />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-sm font-semibold text-foreground">
+                        {collection.name}
+                      </span>
+                      <span className="mt-0.5 line-clamp-2 block text-xs text-muted">
+                        {collection.description || t('api.studio.open')}
+                      </span>
+                    </span>
+                  </button>
+                </ContextMenuTrigger>
+                {menu(collection)}
+              </ContextMenu>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
   return (
     <div>
       <button type="button" className={cn(ROW, ROW_IDLE)} onClick={onToggle}>

@@ -1239,7 +1239,9 @@
     }
   },
   "apisPage": {
-    "subtitle": "Colecciones de peticiones, generales o de un cliente."
+    "subtitle": "Colecciones de peticiones, generales o de un cliente.",
+    "empty": "Aún no hay colecciones",
+    "emptyHint": "Crea una colección para guardar solicitudes, general o de un cliente."
   },
   "clientsPanel": {
     "search": "Buscar en todo",
