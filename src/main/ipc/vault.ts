@@ -70,11 +70,14 @@ export function registerVaultHandlers(
         return ref ? store.resolve(ref, 'paste') : null
       }
       // sudo first (what "Colar senha" is usually for), fall back to the login password.
-      const entry =
-        repos.connectionSecrets.getByKind(id, 'sudo') ??
-        repos.connectionSecrets.getByKind(id, 'password')
-      if (!entry || !vault.hasSecret(entry.credentialRef)) return null
-      return vault.resolveSecret(entry.credentialRef)
+      // The login password lives on the connection itself, not in the secrets bag.
+      const refs = [
+        repos.connectionSecrets.getByKind(id, 'sudo')?.credentialRef,
+        repos.connectionSecrets.getByKind(id, 'password')?.credentialRef,
+        (await inventory().connections.get(id))?.credentialRef
+      ]
+      const ref = refs.find((r): r is string => Boolean(r) && vault.hasSecret(r as string))
+      return ref ? vault.resolveSecret(ref) : null
     }
   )
 }
