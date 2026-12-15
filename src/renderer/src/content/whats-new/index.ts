@@ -130,6 +130,9 @@ import notes062Pt from './0.1.62/pt-BR.md?raw'
 import notes063En from './0.1.63/en.md?raw'
 import notes063Es from './0.1.63/es.md?raw'
 import notes063Pt from './0.1.63/pt-BR.md?raw'
+import notes064En from './0.1.64/en.md?raw'
+import notes064Es from './0.1.64/es.md?raw'
+import notes064Pt from './0.1.64/pt-BR.md?raw'
 import { filterWhatsNewEntries } from './filter'
 
 export type WhatsNewEntry = {
@@ -483,6 +486,10 @@ export const WHATS_NEW_ENTRIES: readonly WhatsNewEntry[] = [
     version: '0.1.63',
     chapter: 'connect',
     bodies: { 'pt-BR': notes063Pt, en: notes063En, es: notes063Es }
+  },
+  {
+    version: '0.1.64',
+    bodies: { 'pt-BR': notes064Pt, en: notes064En, es: notes064Es }
   }
 ]
 

@@ -42,7 +42,7 @@ const GROUP_CREATE: Record<InventoryGroupId, 'connection' | AccessType> = {
 
 const FOCUS = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
 const ROW =
-  'grid grid-cols-[14px_minmax(0,1fr)_84px] items-center gap-3 @md:grid-cols-[14px_minmax(0,1fr)_minmax(0,1.3fr)_84px] @2xl:grid-cols-[14px_minmax(0,1fr)_minmax(0,1.3fr)_64px_100px_84px]'
+  'grid grid-cols-[14px_minmax(0,1fr)_112px] items-center gap-3 @md:grid-cols-[14px_minmax(0,1fr)_minmax(0,1.3fr)_112px] @2xl:grid-cols-[14px_minmax(0,1fr)_minmax(0,1.3fr)_64px_100px_112px]'
 
 function protocolLabel(item: InventoryListItem): string {
   if (item.kind === 'connection') return item.connection.protocol.toUpperCase()
@@ -170,7 +170,7 @@ export function InventoryTable({
         tabIndex={-1}
         onClick={() => open(item)}
         className={cn(
-          'relative z-10 h-7 items-center justify-center rounded-[7px] bg-accent/20 px-3 text-[12px] font-semibold text-link transition-colors hover:bg-accent/30',
+          'relative z-10 h-7 items-center justify-center rounded-[7px] bg-accent/20 px-3 whitespace-nowrap text-[12px] font-semibold text-link transition-colors hover:bg-accent/30',
           className
         )}
       >
