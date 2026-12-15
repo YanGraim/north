@@ -91,7 +91,7 @@ function ContinueCard({
           type="button"
           onClick={() => void openInventoryItem(item, t('inventory.openError'))}
           className={cn(
-            'h-8 shrink-0 rounded-lg px-3.5 text-[13px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+            'h-8 shrink-0 whitespace-nowrap rounded-lg px-3.5 text-[13px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
             primary
               ? 'bg-accent font-semibold text-accent-foreground hover:bg-accent/90'
               : 'bg-surface-elevated font-medium text-foreground hover:bg-border'
