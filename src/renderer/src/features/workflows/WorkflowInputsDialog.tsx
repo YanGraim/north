@@ -67,7 +67,7 @@ export function WorkflowInputsDialog({
         return next
       })
       window.north.workflows
-        .listGitTags(connectionId, repositoryPath)
+        .listGitTags(connectionId, repositoryPath, workflow.id)
         .then((tags) => {
           setLiveOptions((prev) => ({
             ...prev,

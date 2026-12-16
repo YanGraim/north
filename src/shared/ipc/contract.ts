@@ -726,7 +726,7 @@ export interface IpcInvokeMap {
     result: undefined
   }
   [IpcChannels.WORKFLOWS_LIST_GIT_TAGS]: {
-    args: [connectionId: string, repositoryPath: string]
+    args: [connectionId: string, repositoryPath: string, workflowId?: string]
     result: string[]
   }
 
@@ -1266,7 +1266,12 @@ export interface NorthApi {
     setConnectionSecret: (input: SetConnectionSecretInput) => Promise<ConnectionSecret>
     deleteConnectionSecret: (connectionId: string, kind: string) => Promise<void>
     /** Ad-hoc `git fetch --tags` + list on the connection's host — powers a select input's live tag dropdown. */
-    listGitTags: (connectionId: string, repositoryPath: string) => Promise<string[]>
+    /** `workflowId` resolves `{{VARS}}` in the path (workflow defaults + group variables). */
+    listGitTags: (
+      connectionId: string,
+      repositoryPath: string,
+      workflowId?: string
+    ) => Promise<string[]>
     onRunEvent: (
       listener: (payload: { runId: string; event: WorkflowRunEvent }) => void
     ) => () => void

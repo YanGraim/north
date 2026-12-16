@@ -1608,7 +1608,15 @@
       },
       "sudo": {
         "label": "Senha sudo",
-        "hint": "Para passos que rodam com sudo"
+        "hint": "Deixe vazio se o sudo não pede senha (comum em servidores com chave): o North detecta sozinho."
+      },
+      "gitKey": {
+        "label": "Chave SSH do Git",
+        "hint": "Deploy key para git pull/fetch por SSH. Se existir, é usada no lugar de usuário e senha.",
+        "choose": "Enviar arquivo da chave…",
+        "replace": "Trocar arquivo da chave…",
+        "invalid": "Esse arquivo não é uma chave privada (procure o arquivo sem .pub).",
+        "saved": "Chave do Git salva"
       }
     },
     "tunnels": {

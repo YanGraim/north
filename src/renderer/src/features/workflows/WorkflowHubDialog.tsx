@@ -44,6 +44,12 @@ import {
 import { useEffect, useRef, useState } from 'react'
 import { WorkflowGroupTargetsPicker } from './WorkflowGroupTargetsPicker'
 import { WorkflowInputsEditor } from './WorkflowInputsEditor'
+import {
+  rowsFromVariables,
+  type VariableRow,
+  variablesFromRows,
+  WorkflowVariablesEditor
+} from './WorkflowVariablesEditor'
 
 type WorkflowHubDialogProps = {
   groupId: string
@@ -97,6 +103,7 @@ function editorFieldsFromWorkflow(workflow: Workflow): {
   trackingRepositoryPath: string
   trackingBranch: string
   inputs: WorkflowInput[]
+  variables: VariableRow[]
 } {
   const steps: EditableStep[] = []
   for (const step of workflow.definition.steps) {
@@ -120,7 +127,8 @@ function editorFieldsFromWorkflow(workflow: Workflow): {
     trackingEnabled: Boolean(tracking),
     trackingRepositoryPath: tracking?.repositoryPath ?? '',
     trackingBranch: tracking?.branch ?? '',
-    inputs: workflow.definition.inputs
+    inputs: workflow.definition.inputs,
+    variables: rowsFromVariables(workflow.definition.variables)
   }
 }
 
@@ -207,6 +215,7 @@ export function WorkflowHubDialog({
   const [trackingRepositoryPath, setTrackingRepositoryPath] = useState('')
   const [trackingBranch, setTrackingBranch] = useState('')
   const [inputs, setInputs] = useState<WorkflowInput[]>([])
+  const [workflowVars, setWorkflowVars] = useState<VariableRow[]>([])
   const [activeStepId, setActiveStepId] = useState<string | null>(null)
   const [alsoCreateInGroupIds, setAlsoCreateInGroupIds] = useState<string[]>([])
   const [copyPanelOpen, setCopyPanelOpen] = useState(false)
@@ -228,6 +237,7 @@ export function WorkflowHubDialog({
     trackingRepositoryPath: string
     trackingBranch: string
     inputs: WorkflowInput[]
+    variables: VariableRow[]
   }): void {
     setName(fields.name)
     setSteps(fields.steps)
@@ -236,6 +246,7 @@ export function WorkflowHubDialog({
     setTrackingRepositoryPath(fields.trackingRepositoryPath)
     setTrackingBranch(fields.trackingBranch)
     setInputs(fields.inputs)
+    setWorkflowVars(fields.variables)
   }
 
   function resetCreateEditor(): void {
@@ -252,6 +263,7 @@ export function WorkflowHubDialog({
     setTrackingRepositoryPath('')
     setTrackingBranch('')
     setInputs([])
+    setWorkflowVars([])
   }
 
   function changeViewMode(next: ViewMode): void {
@@ -397,6 +409,11 @@ export function WorkflowHubDialog({
     return definition
   }
 
+  function applyVariables(definition: WorkflowDefinition): WorkflowDefinition {
+    definition.variables = variablesFromRows(workflowVars)
+    return definition
+  }
+
   function applyTracking(definition: WorkflowDefinition): WorkflowDefinition {
     const path = trackingRepositoryPath.trim()
     definition.tracking =
@@ -417,10 +434,10 @@ export function WorkflowHubDialog({
           name: first.name.trim() || 'Exec'
         }
       ])
-      return applyInputs(applyTracking(definition))
+      return applyVariables(applyInputs(applyTracking(definition)))
     }
     definition.steps = toDefinitionSteps(steps)
-    return applyInputs(applyTracking(definition))
+    return applyVariables(applyInputs(applyTracking(definition)))
   }
 
   async function handleSave(): Promise<void> {
@@ -705,6 +722,8 @@ export function WorkflowHubDialog({
                       </div>
                     ) : null}
                   </fieldset>
+
+                  <WorkflowVariablesEditor rows={workflowVars} onChange={setWorkflowVars} />
 
                   <WorkflowInputsEditor
                     inputs={inputs}

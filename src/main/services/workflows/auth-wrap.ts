@@ -5,10 +5,13 @@ export type AuthCredentials = {
   sudo?: string
   gitUsername?: string
   gitPassword?: string
+  /** Private key (deploy key) for Git over SSH; wins over username/password. */
+  gitKey?: string
 }
 
 const GIT_HTTPS_HOSTS = ['bitbucket.org', 'github.com', 'gitlab.com'] as const
 export const ASKPASS_PLACEHOLDER = '__NORTH_ASKPASS__'
+export const GIT_KEY_PLACEHOLDER = '__NORTH_GIT_KEY__'
 
 /** POSIX single-quote escape for embedding values in remote shell commands. */
 export function shellSingleQuote(value: string): string {
@@ -25,13 +28,49 @@ export function escapeForDoubleQuotes(value: string): string {
 }
 
 /**
- * Produce `"part"$ASKPASS"part"` so the writer shell expands $ASKPASS into the runner file.
+ * Produce `"part"$ASKPASS"part"` so the writer shell expands $ASKPASS (and
+ * $NORTH_GIT_KEY) into the runner file.
  */
 export function remoteDoubleQuotedWithAskpass(script: string): string {
   return script
     .split(ASKPASS_PLACEHOLDER)
-    .map((part) => `"${escapeForDoubleQuotes(part)}"`)
+    .map((part) =>
+      part
+        .split(GIT_KEY_PLACEHOLDER)
+        .map((piece) => `"${escapeForDoubleQuotes(piece)}"`)
+        .join('$NORTH_GIT_KEY')
+    )
     .join('$ASKPASS')
+}
+
+/** Rewrites https remotes of the usual hosts to SSH, so a deploy key works on https clones too. */
+function gitSshInsteadFlags(): string {
+  return GIT_HTTPS_HOSTS.map(
+    (host) => `-c ${shellSingleQuote(`url.git@${host}:.insteadOf=https://${host}/`)}`
+  ).join(' ')
+}
+
+/**
+ * `git` / `sudo git` → git over SSH with the key file. The env goes on the
+ * sudo command line (sudo clears the environment).
+ */
+export function injectGitKeyIntoCommand(command: string): string {
+  const ssh = `ssh -i ${GIT_KEY_PLACEHOLDER} -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new -o BatchMode=yes`
+  const env = `GIT_SSH_COMMAND=${shellSingleQuote(ssh)} GIT_TERMINAL_PROMPT=0`
+  const flags = gitSshInsteadFlags()
+  return command.replace(/(^|[\s;|&])(?:sudo\s+)?git\b/g, (match, prefix: string) => {
+    const withSudo = /sudo\s+git/.test(match)
+    return `${prefix}${withSudo ? `sudo ${env} git ${flags}` : `${env} git ${flags}`}`
+  })
+}
+
+function writeKeyFile(key: string): string[] {
+  const body = key.endsWith('\n') ? key : `${key}\n`
+  return [
+    'NORTH_GIT_KEY=$(mktemp)',
+    'chmod 600 "$NORTH_GIT_KEY"',
+    `printf '%s' ${shellSingleQuote(body)} > "$NORTH_GIT_KEY"`
+  ]
 }
 
 /** url.insteadOf + Basic header flags (no TTY). */
@@ -93,11 +132,14 @@ export function wrapCommandForAuth(
 ): string {
   if (hints.length === 0) return command
 
-  const wantGit = hints.includes('git') && creds.gitPassword !== undefined
+  const wantKey = hints.includes('git') && Boolean(creds.gitKey)
+  const wantGit = !wantKey && hints.includes('git') && creds.gitPassword !== undefined
   const wantSudo = hints.includes('sudo') && creds.sudo !== undefined
 
   let userCmd = command
-  if (wantGit) {
+  if (wantKey) {
+    userCmd = injectGitKeyIntoCommand(command)
+  } else if (wantGit) {
     userCmd = injectGitAuthIntoCommand(
       command,
       creds.gitUsername ?? '',
@@ -110,11 +152,14 @@ export function wrapCommandForAuth(
   if (wantGit) {
     lines.push(...writeAskpassScript(creds.gitUsername ?? '', creds.gitPassword as string))
   }
+  if (wantKey) {
+    lines.push(...writeKeyFile(creds.gitKey as string))
+  }
 
   lines.push('NORTH_RUN=$(mktemp)')
   lines.push(`printf '%s\\n' 'export GIT_TERMINAL_PROMPT=0' > "$NORTH_RUN"`)
 
-  if (wantGit) {
+  if (wantGit || wantKey) {
     lines.push(`printf '%s\\n' ${remoteDoubleQuotedWithAskpass(userCmd)} >> "$NORTH_RUN"`)
   } else {
     lines.push(`printf '%s\\n' "${escapeForDoubleQuotes(userCmd)}" >> "$NORTH_RUN"`)
@@ -136,6 +181,9 @@ export function wrapCommandForAuth(
   lines.push('rm -f "$NORTH_RUN"')
   if (wantGit) {
     lines.push('rm -f "$ASKPASS"')
+  }
+  if (wantKey) {
+    lines.push('rm -f "$NORTH_GIT_KEY"')
   }
   lines.push('exit "$NORTH_RC"')
 

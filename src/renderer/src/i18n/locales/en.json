@@ -1608,7 +1608,15 @@
       },
       "sudo": {
         "label": "Sudo password",
-        "hint": "For steps that run with sudo"
+        "hint": "Leave empty if sudo asks no password (common on key-based servers): North detects it."
+      },
+      "gitKey": {
+        "label": "Git SSH key",
+        "hint": "Deploy key for git pull/fetch over SSH. When set, it is used instead of user and password.",
+        "choose": "Upload key file…",
+        "replace": "Replace key file…",
+        "invalid": "This file is not a private key (pick the one without .pub).",
+        "saved": "Git key saved"
       }
     },
     "tunnels": {

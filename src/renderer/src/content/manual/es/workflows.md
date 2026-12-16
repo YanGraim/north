@@ -22,6 +22,16 @@ La ejecución abre una **pestaña de run** con timeline, progreso y log por paso
 
 Contraseñas y claves viven en la **bolsa de secretos de la conexión**, nunca en la definition del workflow ni en las variables del grupo. North puede pedirlas y ofrecer guardarlas en el vault cuando el paso necesite autenticarse.
 
+## Variables del workflow
+
+En el editor, **Variables del workflow** guarda valores por defecto, como `API_DIR=/var/www/html/wms-api` y `API_CONTAINER=wms-api-php-wms-1`. Usa `{{API_DIR}}` en los comandos, en la ruta del seguimiento Git y en la ruta de los tags. Cuando un cliente es distinto (por ejemplo, la carpeta `wmsapi`), crea en su grupo una variable con la misma clave: reemplaza el valor por defecto solo allí. En una organización, los valores por defecto quedan en el workflow, en el servidor, para todos.
+
+## Git con clave y sudo sin contraseña
+
+En **Credenciales de los workflows**, en la conexión, puedes subir el archivo de la **Clave SSH de Git** (deploy key). Con ella, `git pull`/`fetch` usa SSH con esa clave en lugar de usuario y contraseña, también en remotes `https://` de GitHub, Bitbucket y GitLab. La clave queda en el cofre de este equipo y solo llega al servidor en un archivo temporal, borrado al terminar el paso.
+
+Los servidores con acceso por clave suelen tener sudo sin contraseña. Deja **Contraseña sudo** vacía: North lo detecta y usa sudo sin pedir nada. Si la carpeta `.git` es de otro usuario, la lista de tags intenta sudo sin contraseña y, si no funciona, lee los tags directo del remote, sin escribir nada en el servidor.
+
 ## Inputs (parámetros pedidos antes de ejecutar)
 
 Un workflow puede pedir valores en el momento del run — por ejemplo, qué **tag** desplegar. En el editor, sección **Inputs**, cada input tiene clave, etiqueta, tipo (texto, lista/dropdown, sí-no) y si es obligatorio; en el comando, referencia el valor como `{{clave}}`.

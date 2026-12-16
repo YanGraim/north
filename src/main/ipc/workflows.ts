@@ -151,10 +151,11 @@ export function registerWorkflowHandlers(scope: () => WorkflowScope, vault: Cred
 
   ipcMain.handle(
     IpcChannels.WORKFLOWS_LIST_GIT_TAGS,
-    (_e, connectionId: unknown, repositoryPath: unknown) => {
+    (_e, connectionId: unknown, repositoryPath: unknown, workflowId: unknown) => {
       return service.listGitTags(
         IdSchema.parse(connectionId),
-        z.string().min(1).parse(repositoryPath)
+        z.string().min(1).parse(repositoryPath),
+        workflowId == null ? undefined : IdSchema.parse(workflowId)
       )
     }
   )

@@ -1,6 +1,6 @@
 # Correções (bugs)
 
-- **Última atualização:** 2026-12-03
+- **Última atualização:** 2026-12-16
 
 Registro de defeitos, regressões e comportamentos inesperados em funcionalidades existentes, da abertura à correção. Procedimento: skill `ciclo-vida-recursos` (Fase 5). Commits de correção usam `fix(scope): ...` com o trailer `Refs: BUG-XXX`.
 
@@ -31,6 +31,7 @@ Registro de defeitos, regressões e comportamentos inesperados em funcionalidade
 | BUG-005 | Gancho OSC 7 aparece cortado no terminal ao conectar | REC-010 | Baixa | todas | ✅ Corrigido | 2026-11-04 | 2026-11-04 |
 | BUG-006 | Parâmetro "Tag de deploy" não lista tags no workflow da organização | REC-024 | Alta | todas | ✅ Corrigido | 2026-11-12 | 2026-11-15 (0.1.56) |
 | BUG-007 | Organização cujo servidor não existe mais não pode ser removida | REC-022 | Média | todas | ✅ Corrigido | 2026-12-03 | 2026-12-03 |
+| BUG-008 | "Tag de deploy" falha com erro gigante quando o `.git` do servidor é de outro usuário | REC-024 | Alta | todas | ✅ Corrigido | 2026-12-16 | 2026-12-16 |
 
 ## Detalhamento
 
@@ -189,6 +190,27 @@ Os erros de listagem passam a ocultar senha Git, `user:senha@` da URL, token Bas
 **Solução:** cada organização da lista ganha um ícone de saída que abre a mesma confirmação, sem ativar a organização. No main, o `logout` no servidor virou melhor esforço e não é aguardado: a organização é esquecida (token local apagado do vault) mesmo com o servidor fora do ar. Manual (visão geral) atualizado nos 3 idiomas.
 **Arquivos:** `src/main/workspaces/workspace-registry.ts`, `src/main/workspaces/workspace-registry.test.ts`, `src/renderer/src/features/workspaces/WorkspaceSwitcher.tsx`, `src/renderer/src/i18n/locales/{pt-BR,en,es}.json`, `src/renderer/src/content/manual/{pt-BR,en,es}/overview.md`, `playwright/workspaces.spec.ts`
 **Corrigido em:** 2026-12-03
+
+### BUG-008 — "Tag de deploy" falha com erro gigante quando o `.git` do servidor é de outro usuário
+
+- **Área / Recurso:** workflows (REC-024)
+- **Severidade:** Alta (não dá para escolher a tag e rodar o deploy de produção)
+- **Plataforma:** todas
+- **Status:** ✅ Corrigido
+- **Reportado em:** 2026-12-16
+
+**Passos para reproduzir:**
+1. Num servidor que entra por chave (`ubuntu`, sem senha de sudo), deixar a pasta `.git` do deploy com dono `root` (acontece depois de um `sudo git pull`).
+2. Rodar um workflow com o parâmetro "Tag de deploy" (tags do Git ao vivo).
+
+**Esperado:** a lista de tags aparecer.
+**Atual:** o `git fetch --tags` falha com "cannot lock ref … Permission denied" uma vez por branch remota. O diálogo e o toast mostram o erro inteiro, que ocupa a tela, e pedem a "Senha sudo", que esse servidor não tem.
+
+**Causa raiz:** a listagem precisava gravar refs no `.git`, só tentava sudo com senha cadastrada e mostrava o stderr cru.
+
+**Solução:** quando o fetch falha por permissão, o North tenta `sudo` sem senha (`sudo -n true` para detectar NOPASSWD) e, se não der, lista com `git ls-remote --tags`, que não grava nada. O erro restante vira um resumo ("Sem permissão para gravar em …/.git (N refs)"). Junto: chave SSH do Git (deploy key) nas credenciais da conexão e variáveis do workflow com valor padrão (`{{API_DIR}}`), que o grupo pode trocar.
+**Arquivos:** `src/main/services/workflows/list-git-tags-service.ts`, `src/main/services/workflows/auth-wrap.ts`, `src/main/services/workflows/step-registry.ts`, `src/main/services/workflows/workflow-service.ts`, `src/renderer/src/features/workflows/ConnectionSecretsSection.tsx`, `src/renderer/src/features/workflows/WorkflowVariablesEditor.tsx`
+**Corrigido em:** 2026-12-16
 
 <!--
 ### BUG-XXX — <Título>

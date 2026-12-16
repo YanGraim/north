@@ -182,3 +182,49 @@ describe('listGitTags', () => {
     expect((error as Error).message).not.toContain('hunter2-sudo')
   })
 })
+
+describe('listGitTags when .git belongs to another user', () => {
+  const LOCK = [
+    "error: cannot lock ref 'refs/remotes/origin/a': Unable to create '/srv/app/.git/refs/remotes/origin/a.lock': Permission denied",
+    "error: cannot lock ref 'refs/remotes/origin/b': Unable to create '/srv/app/.git/refs/remotes/origin/b.lock': Permission denied"
+  ].join('\n')
+
+  it('retries with passwordless sudo', async () => {
+    const { exec, calls } = fakeExecSequence([
+      { exitCode: 1, stdout: '', stderr: LOCK }, // fetch
+      { exitCode: 0, stdout: '' }, // sudo -n true
+      { exitCode: 0, stdout: '' }, // fetch with sudo
+      { exitCode: 0, stdout: 'v2\nv1\n' } // tag list
+    ])
+    expect(await listGitTags(exec, '/srv/app')).toEqual(['v2', 'v1'])
+    expect(calls[1]).toBe('sudo -n true')
+    expect(calls[2]).toContain('sudo -S')
+  })
+
+  it('falls back to ls-remote, which writes nothing', async () => {
+    const { exec, calls } = fakeExecSequence([
+      { exitCode: 1, stdout: '', stderr: LOCK }, // fetch
+      { exitCode: 1, stdout: '', stderr: 'sudo: a password is required' }, // sudo -n true
+      {
+        exitCode: 0,
+        stdout:
+          'aaa\trefs/tags/prod-acme-4.12.009\nbbb\trefs/tags/prod-acme-4.12.010\nccc\trefs/tags/prod-acme-4.9.001\n'
+      }
+    ])
+    expect(await listGitTags(exec, '/srv/app')).toEqual([
+      'prod-acme-4.12.010',
+      'prod-acme-4.12.009',
+      'prod-acme-4.9.001'
+    ])
+    expect(calls[2]).toBe("git -C '/srv/app' ls-remote --tags --refs origin")
+  })
+
+  it('summarizes the lock errors instead of one line per branch', async () => {
+    const { exec } = fakeExec({ exitCode: 1, stdout: '', stderr: LOCK })
+    const error = await listGitTags(exec, '/srv/app').catch((e: Error) => e)
+    expect((error as Error).message).toContain(
+      'Sem permissão para gravar em /srv/app/.git (2 refs)'
+    )
+    expect((error as Error).message).not.toContain('cannot lock ref')
+  })
+})
