@@ -14,6 +14,7 @@ import {
 } from '@shared/types'
 import { BrowserWindow, ipcMain, Notification } from 'electron'
 import { readAppVersion } from '../services/pipelines/app-version-reader'
+import type { ConnectionCredentials } from '../services/pipelines/pipeline-auth'
 import { PipelineService, resolveTarget } from '../services/pipelines/pipeline-service'
 import { remoteExecService } from '../services/workflows/remote-exec-service'
 import type { PipelineStore } from '../workspaces/pipeline-store'
@@ -74,11 +75,13 @@ export async function refreshAppVersions(
 export function registerPipelineHandlers(
   store: () => PipelineStore,
   connections: () => Promise<Connection[]>,
-  groupVariables?: (groupId: string) => Promise<Record<string, string>>
+  groupVariables?: (groupId: string) => Promise<Record<string, string>>,
+  credentials?: (connectionId: string) => Promise<ConnectionCredentials>
 ): PipelineService {
   service = new PipelineService({
     store,
     groupVariables,
+    credentials,
     targets: {
       connections,
       open: openTarget,

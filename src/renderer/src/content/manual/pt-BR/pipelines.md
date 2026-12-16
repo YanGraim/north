@@ -70,6 +70,21 @@ Em **Novo**, escolha um ponto de partida:
 
 Ajuste os caminhos, os containers e os nomes das conexões no `env` e no `runs-on`. Os valores do `env` são o padrão: se um cliente for diferente (por exemplo, a API em `/var/www/html/wmsapi`), crie no grupo do servidor dele uma variável com a mesma chave (`API_DIR`). Ela troca o padrão só nos jobs que rodam nesse servidor. Criar tags pelo servidor exige que ele tenha permissão de push no repositório (o encaminhamento do agente SSH, como nos workflows, já resolve).
 
+## Senha sudo e chave do Git
+
+Num step, `auth` usa as credenciais já cadastradas na conexão do `runs-on`, as mesmas dos workflows:
+
+```yaml
+- name: Migrations
+  run: docker exec wms-api-php-wms-1 php artisan migrate --force
+  auth: sudo        # Senha sudo da conexão, ou sudo sem senha nos servidores por chave
+- name: Atualizar código
+  run: git fetch --tags && git checkout "$TAG"
+  auth: git         # Chave SSH do Git, ou usuário e senha do Git
+```
+
+Nada disso fica escrito no YAML nem aparece no log. Com `auth: sudo`, o step inteiro roda como root: deixe o git num step separado, senão a pasta `.git` passa a ser do root. Se o servidor já faz sudo sem senha, escrever `sudo docker ...` no comando também funciona.
+
 ## Secrets
 
 Use `${{ secrets.NOME }}` no YAML e cadastre o valor na aba **Secrets**. Os valores ficam no cofre deste computador e nunca aparecem em claro: nos logs, viram `***`.

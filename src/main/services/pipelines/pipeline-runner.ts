@@ -23,6 +23,16 @@ export type RunnerDeps = {
    * the target connection's group. Only keys the YAML declares in `env` apply.
    */
   targetEnv?: (target: string) => Record<string, string>
+  /**
+   * Wraps a step that has `auth` with the `runs-on` connection's credentials
+   * (sudo password or passwordless sudo, Git key or user/password).
+   */
+  authScript?: (
+    session: RemoteExecSession,
+    target: string,
+    hints: Array<'sudo' | 'git'>,
+    script: string
+  ) => Promise<{ script: string; secrets: string[] }>
   /** Resolves true to run the job, false to cancel the run. Missing = always approved. */
   approve?: (
     job: PipelineJobDef,
@@ -185,6 +195,19 @@ export class PipelineRunner {
     return all.includes('failed') ? 'failed' : 'success'
   }
 
+  /** Wraps a step with `auth`; the credentials it used are masked from then on. */
+  private async withAuth(
+    session: RemoteExecSession,
+    target: string,
+    hints: Array<'sudo' | 'git'>,
+    script: string
+  ): Promise<string> {
+    if (!this.deps.authScript) throw new Error('auth: indisponível aqui')
+    const out = await this.deps.authScript(session, target, hints, script)
+    for (const v of out.secrets) if (v && !this.secretValues.includes(v)) this.secretValues.push(v)
+    return out.script
+  }
+
   private context(env: Record<string, string>, jobId?: string) {
     return {
       secrets: this.deps.secrets,
@@ -296,7 +319,8 @@ export class PipelineRunner {
           .map(([k, v]) => `export ${k}=${shellQuote(expandPipelineExpressions(v, ctx))}`)
           .join('\n')
         const outFile = `/tmp/north-output-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`
-        const script = `set -e\nexport NORTH_OUTPUT=${outFile}\n: > "$NORTH_OUTPUT"\n${exports}\n${expandPipelineExpressions(step.run, ctx)}`
+        // Readable/removable afterwards even when the step ran as root (auth: sudo).
+        let script = `set -e\nexport NORTH_OUTPUT=${outFile}\n: > "$NORTH_OUTPUT"\ntrap 'chmod 666 "$NORTH_OUTPUT" 2>/dev/null' EXIT\n${exports}\n${expandPipelineExpressions(step.run, ctx)}`
         let timeoutMs = step.timeoutMinutes ? step.timeoutMinutes * 60_000 : undefined
         if (jobDeadline) {
           const left = Math.max(1000, jobDeadline - Date.now())
@@ -306,6 +330,7 @@ export class PipelineRunner {
         let status: PipelineRunStatus
         try {
           const s = await ensureSession()
+          if (step.auth.length > 0) script = await this.withAuth(s, target, step.auth, script)
           const res = await s.exec(script, {
             timeoutMs,
             onStdout: (c) => buffer.push(c),

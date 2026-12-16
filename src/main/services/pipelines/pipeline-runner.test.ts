@@ -253,3 +253,47 @@ describe('env defaults per server', () => {
     expect(scripts['acme-prod']).toContain("export API_DIR='/var/www/html/wms-api'")
   })
 })
+
+describe('auth on a step', () => {
+  it('parses auth and rejects unknown values', () => {
+    const def = parse(
+      'name: x\njobs:\n  a:\n    runs-on: s\n    steps:\n      - run: git pull\n        auth: [sudo, git]\n      - run: ls\n'
+    )
+    expect(def.jobs[0]?.steps.map((s) => s.auth)).toEqual([['sudo', 'git'], []])
+    const bad = parsePipelineYaml(
+      'name: x\njobs:\n  a:\n    runs-on: s\n    steps:\n      - run: ls\n        auth: root\n'
+    )
+    expect(bad.ok).toBe(false)
+  })
+
+  it('wraps only steps with auth and masks the credentials it used', async () => {
+    const def = parse(
+      'name: x\njobs:\n  a:\n    runs-on: s\n    steps:\n      - run: echo plain\n      - run: echo leak\n        auth: sudo\n'
+    )
+    const ran: string[] = []
+    const logs: string[] = []
+    const runner = new PipelineRunner(def, {
+      secrets: {},
+      authScript: async (_s, _t, hints, script) => ({
+        script: `WRAPPED(${hints.join(',')})\n${script}`,
+        secrets: ['s3nh4']
+      }),
+      openTarget: async () => ({
+        async exec(cmd, opts) {
+          if (cmd.startsWith('cat ')) return { exitCode: 0, stdout: '', stderr: '' }
+          ran.push(cmd)
+          if (cmd.includes('leak')) opts?.onStdout?.('pw is s3nh4\n')
+          return { exitCode: 0, stdout: '', stderr: '' }
+        },
+        async dispose() {}
+      }),
+      onStep: () => undefined,
+      onLog: (_k, chunk) => logs.push(chunk)
+    })
+    expect(await runner.run()).toBe('success')
+    expect(ran[0]).not.toContain('WRAPPED')
+    expect(ran[1]).toMatch(/^WRAPPED\(sudo\)/)
+    expect(logs.join('')).toContain('pw is ***')
+    expect(logs.join('')).not.toContain('s3nh4')
+  })
+})

@@ -13,7 +13,12 @@ export const PipelineStepDefSchema = z.object({
   env: z.record(z.string(), z.string()),
   if: PipelineConditionSchema,
   timeoutMinutes: z.number().positive().nullable(),
-  continueOnError: z.boolean()
+  continueOnError: z.boolean(),
+  /**
+   * Credentials of the `runs-on` connection this step uses: `sudo` (its sudo
+   * password, or passwordless sudo) and `git` (its Git key or user/password).
+   */
+  auth: z.array(z.enum(['sudo', 'git']))
 })
 export type PipelineStepDef = z.infer<typeof PipelineStepDefSchema>
 
@@ -103,6 +108,7 @@ export type PipelineIssueCode =
   | 'unknownInput'
   | 'needsRef'
   | 'approvalEdit'
+  | 'auth'
   | 'pattern'
 
 export const PipelineIssueSchema = z.object({

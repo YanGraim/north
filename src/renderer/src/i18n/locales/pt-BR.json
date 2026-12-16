@@ -1739,7 +1739,8 @@
       "unknownInput": "parâmetro desconhecido \"{{value}}\"",
       "needsRef": "\"{{value}}\" precisa estar em needs",
       "approvalEdit": "edit precisa de name",
-      "pattern": "expressão regular inválida"
+      "pattern": "expressão regular inválida",
+      "auth": "auth aceita sudo e git, não \"{{value}}\""
     },
     "approval": {
       "title": "Aprovação pendente: {{job}}",

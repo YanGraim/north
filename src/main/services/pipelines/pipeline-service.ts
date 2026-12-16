@@ -21,6 +21,7 @@ import type {
 } from '@shared/types'
 import type { PipelineStore } from '../../workspaces/pipeline-store'
 import type { RemoteExecSession } from '../workflows/remote-exec-service'
+import { type ConnectionCredentials, pipelineAuthScript } from './pipeline-auth'
 import { PipelineRunner } from './pipeline-runner'
 
 export type PipelineTargetOpener = {
@@ -39,6 +40,8 @@ export type PipelineServiceDeps = {
   notify?: (pipelineName: string, run: PipelineRun) => void
   notifyApproval?: (pipelineName: string, jobName: string, message: string) => void
   now?: () => Date
+  /** The connection's workflow credentials (sudo, Git key, Git user/password) for `auth`. */
+  credentials?: (connectionId: string) => Promise<ConnectionCredentials>
   /** A group's variables (workflow group variables), to override `env` per server. */
   groupVariables?: (groupId: string) => Promise<Record<string, string>>
   /** After a successful run: e.g. read again the versions of the servers it touched. */
@@ -276,6 +279,17 @@ export class PipelineService {
       secrets,
       inputs,
       targetEnv,
+      authScript: async (session, target, hints, script) => {
+        const connection = resolveTarget(connections, target)
+        if (!connection || !this.deps.credentials) throw new Error('auth: conexão sem credenciais')
+        return pipelineAuthScript(
+          session,
+          target,
+          hints,
+          script,
+          await this.deps.credentials(connection.id)
+        )
+      },
       approve: (job, message, edit) =>
         new Promise<{ ok: boolean; value?: string }>((resolve) => {
           const active = this.active.get(runId)

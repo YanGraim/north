@@ -61,6 +61,7 @@ const KEYWORDS = [
   'if',
   'timeout-minutes',
   'continue-on-error',
+  'auth',
   'interval-minutes',
   'path',
   'branch'

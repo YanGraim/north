@@ -1739,7 +1739,8 @@
       "unknownInput": "unknown input \"{{value}}\"",
       "needsRef": "\"{{value}}\" must be listed in needs",
       "approvalEdit": "edit needs a name",
-      "pattern": "invalid regular expression"
+      "pattern": "invalid regular expression",
+      "auth": "auth accepts sudo and git, not \"{{value}}\""
     },
     "approval": {
       "title": "Approval needed: {{job}}",

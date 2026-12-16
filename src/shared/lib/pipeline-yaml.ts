@@ -68,6 +68,7 @@ const ISSUE_TEXT: Record<PipelineIssueCode, string> = {
   unknownInput: 'unknown input "{{value}}"',
   needsRef: '"{{value}}" must be listed in needs',
   approvalEdit: 'edit needs a name',
+  auth: 'auth accepts sudo and git, not "{{value}}"',
   pattern: 'invalid regular expression'
 }
 
@@ -223,7 +224,11 @@ function parseStep(
   }
   for (const pair of node.items) {
     const k = scalarText(pair.key)
-    if (!['name', 'run', 'env', 'if', 'timeout-minutes', 'continue-on-error'].includes(k ?? '')) {
+    if (
+      !['name', 'run', 'env', 'if', 'timeout-minutes', 'continue-on-error', 'auth'].includes(
+        k ?? ''
+      )
+    ) {
       c.add(`jobs.${jobId}.steps[${index}]`, 'unknownKey', pair.key as Node, k ?? '')
     }
   }
@@ -234,8 +239,23 @@ function parseStep(
     env: envMap(get(node, 'env'), c),
     if: condition(get(node, 'if'), c),
     timeoutMinutes: minutes(get(node, 'timeout-minutes'), c, 'timeout-minutes'),
-    continueOnError: scalarText(coe) === 'true'
+    continueOnError: scalarText(coe) === 'true',
+    auth: authList(get(node, 'auth'), `jobs.${jobId}.steps[${index}].auth`, c)
   }
+}
+
+/** `auth: sudo`, `auth: [sudo, git]`. */
+function authList(node: unknown, path: string, c: Collector): Array<'sudo' | 'git'> {
+  if (node == null) return []
+  const items = isSeq(node) ? node.items : [node]
+  const out: Array<'sudo' | 'git'> = []
+  for (const item of items) {
+    const v = scalarText(item)
+    if (v === 'sudo' || v === 'git') {
+      if (!out.includes(v)) out.push(v)
+    } else c.add(path, 'auth', item as Node, v ?? '')
+  }
+  return out
 }
 
 function parseJob(
