@@ -1,7 +1,7 @@
 import type { SqliteDatabase } from '../connection'
 import type { Migration } from '../migrate'
 
-/** CI/CD pipelines (REC-029, ADR 0024): YAML, runs and per-step logs. */
+/** CI/CD pipelines (REC-029, ADR 0024): YAML, runs, per-step logs and deployed versions. */
 export const migration028Pipelines: Migration = {
   version: 28,
   name: '028-pipelines',
@@ -43,6 +43,21 @@ export const migration028Pipelines: Migration = {
         finished_at TEXT,
         log TEXT NOT NULL DEFAULT '',
         PRIMARY KEY (run_id, key)
+      );
+      -- Which tag/commit a git checkout on a server is on (REC-029).
+      CREATE TABLE app_versions (
+        id TEXT PRIMARY KEY,
+        connection_id TEXT NOT NULL REFERENCES connections(id) ON DELETE CASCADE,
+        label TEXT NOT NULL,
+        path TEXT NOT NULL,
+        ref TEXT,
+        sha TEXT,
+        branch TEXT,
+        error TEXT,
+        checked_at TEXT,
+        checked_by TEXT,
+        created_at TEXT NOT NULL,
+        UNIQUE (connection_id, path)
       );
     `)
   }

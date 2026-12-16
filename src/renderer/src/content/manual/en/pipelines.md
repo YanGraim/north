@@ -78,6 +78,20 @@ Use `${{ secrets.NAME }}` in the YAML and set the value in the **Secrets** tab. 
 
 Click **Run**. The **Runs** tab shows each job and server on the side, with each step, its status, duration and live log. **Cancel** stops everything. History keeps the last 50 runs of each pipeline.
 
+## In an organization (North Server)
+
+In an organization workspace, pipelines, secrets and run history live on the server, visible to the team. A run executes on the North of whoever clicked Run, through that person's VPN and connections. Each run shows who ran it: your account or, when a commit triggered it, the commit author and who executed it. Only admins edit pipelines and secrets. When several teammates have North open, only one of them fires each schedule or new commit.
+
+## Versions on servers
+
+On the client page, the **Versions on servers** panel shows which tag each server runs. Click **+ folder**, pick the server, give it a name (API, Front) and enter the git folder, such as `/var/www/html/wms-api`. North reads the tag (or branch) and commit:
+
+- whenever you open SSH on that server, through the VPN that is already up;
+- after a pipeline deploys to it;
+- on the refresh button, which brings the VPN up if needed.
+
+The panel keeps the last reading with when and who read it, so you can check the version without connecting. In an organization, the whole team sees the same information.
+
 ## Automatic triggers
 
 ```yaml

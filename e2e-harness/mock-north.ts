@@ -34,7 +34,7 @@ import {
   normalizeWorkflowName
 } from '@shared/types'
 import { createContainersMock } from './mock-containers'
-import { mockPipelines } from './mock-pipelines'
+import { mockAppVersions, mockPipelines } from './mock-pipelines'
 import { createVpnMock } from './mock-vpn'
 
 type RunListener = (payload: { runId: string; event: WorkflowRunEvent }) => void
@@ -1313,6 +1313,7 @@ export function installMockNorth(opts?: {
     pipelines: mockPipelines(() => [
       { id: 'b5000000-0000-4000-8000-000000000099', name: 'Servidor web' }
     ]),
+    appVersions: mockAppVersions(),
     tunnels: {
       list: async () => [],
       start: async (spec: {
@@ -1762,6 +1763,7 @@ function installDatabaseMock(workflowsApi: ReturnType<typeof createWorkflowsApi>
     pipelines: mockPipelines(() => [
       { id: 'b5000000-0000-4000-8000-000000000099', name: 'Servidor web' }
     ]),
+    appVersions: mockAppVersions(),
     tunnels: {
       list: async () => [],
       start: async (spec: {

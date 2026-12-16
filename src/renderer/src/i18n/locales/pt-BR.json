@@ -1756,5 +1756,19 @@
       }
     },
     "by": "por {{name}}"
+  },
+  "appVersions": {
+    "title": "Versões nos servidores",
+    "add": "+ pasta",
+    "empty": "Acompanhe a pasta git da aplicação (ex.: /var/www/html/wms-api) para ver aqui qual tag cada servidor está rodando.",
+    "refresh": "Ler agora (conecta por SSH e pela VPN, se precisar)",
+    "remove": "Parar de acompanhar",
+    "seen": "visto {{when}} · {{who}}",
+    "never": "ainda não lido",
+    "detached": "HEAD solto",
+    "connection": "Servidor",
+    "label": "Nome",
+    "path": "Pasta git no servidor",
+    "save": "Acompanhar"
   }
 }

@@ -1,6 +1,8 @@
 import { initialSteps } from '../src/main/services/pipelines/pipeline-runner'
 import { parsePipelineYaml } from '../src/shared/lib/pipeline-yaml'
 import type {
+  AppVersion,
+  CreateAppVersionInput,
   Pipeline,
   PipelineRun,
   PipelineRunDetail,
@@ -161,6 +163,50 @@ export function mockPipelines(connectionNames: () => Array<{ id: string; name: s
     onRunEvent: (listener: (p: PipelineRunEventPayload) => void) => {
       listeners.add(listener)
       return () => listeners.delete(listener)
+    }
+  }
+}
+
+/** Watched git folders; refresh pretends the server is on release-4-12-007. */
+export function mockAppVersions() {
+  let versions: AppVersion[] = []
+  return {
+    list: async (connectionId?: string) =>
+      versions.filter((v) => !connectionId || v.connectionId === connectionId),
+    add: async (input: CreateAppVersionInput) => {
+      const v: AppVersion = {
+        id: crypto.randomUUID(),
+        ...input,
+        ref: null,
+        sha: null,
+        branch: null,
+        error: null,
+        checkedAt: null,
+        checkedBy: null
+      }
+      versions = [...versions, v]
+      return v
+    },
+    remove: async (id: string) => {
+      const before = versions.length
+      versions = versions.filter((v) => v.id !== id)
+      return versions.length < before
+    },
+    refresh: async (connectionId: string) => {
+      versions = versions.map((v) =>
+        v.connectionId === connectionId
+          ? {
+              ...v,
+              ref: 'release-4-12-007',
+              sha: 'a1b2c3d',
+              branch: null,
+              error: null,
+              checkedAt: new Date().toISOString(),
+              checkedBy: 'e2e-user'
+            }
+          : v
+      )
+      return versions.filter((v) => v.connectionId === connectionId)
     }
   }
 }

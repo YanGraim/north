@@ -28,6 +28,10 @@
 | CT-12 | Rejeitar a aprovação | macOS | A execução vira Cancelado e nada roda na produção | ⬜ |
 | CT-13 | Na aprovação de produção, editar a tag para uma que já existe em outro commit | macOS | O job de tag falha com "already exists on another commit" e nada sobe | ⬜ |
 | CT-14 | Execução manual e execução disparada por commit | macOS | A manual mostra o usuário do computador e a do commit mostra o autor e o hash curto | ⬜ |
+| CT-15 | Num workspace de organização, admin cria pipeline e secret; outro membro vê e roda | macOS + North Server | A execução aparece para os dois com o nome da conta de quem rodou; o membro não consegue editar | ⬜ |
+| CT-16 | Dois Norths abertos na mesma organização com `poll` ligado; entra commit novo | macOS + Windows | Só uma execução é criada | ⬜ |
+| CT-17 | Acompanhar `/var/www/html/wms-api` num servidor com VPN e abrir SSH nele | macOS | O painel do cliente mostra a tag (ou branch) e o commit, com "visto agora" | ⬜ |
+| CT-18 | Com a VPN desligada, abrir a página do cliente | macOS | Mostra a última leitura com data e quem leu; o botão de atualizar sobe a VPN e lê de novo | ⬜ |
 | CT-09 | Com gatilho ativo, fechar a janela e depois sair (Cmd+Q / Sair) | macOS / Windows / Linux | A janela vai para a bandeja; sair mostra o aviso e Cancelar mantém o app aberto | ⬜ |
 
 ## 3. Registro de execução e ajustes

@@ -172,9 +172,10 @@ export function registerIpcHandlers(): void {
   registerTerminalHandlers()
   const monitor = registerConnectionHealthHandlers(repositories)
   registerTunnelHandlers()
-  // Pipelines are saved on this computer; runs-on resolves in the active workspace.
-  registerPipelineHandlers(localRepositories.pipelines, vault, () =>
-    registry.inventory().connections.list()
+  // Pipelines follow the workspace (SQLite or North Server); runs execute on this computer.
+  registerPipelineHandlers(
+    () => registry.pipelines(),
+    () => registry.inventory().connections.list()
   )
   // VPN profiles live on this computer; an organization only says which one (REC-023).
   registerVpnHandlers(repositories, vault, monitor, {

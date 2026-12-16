@@ -1756,5 +1756,19 @@
       }
     },
     "by": "por {{name}}"
+  },
+  "appVersions": {
+    "title": "Versiones en los servidores",
+    "add": "+ carpeta",
+    "empty": "Sigue la carpeta git de la aplicación (ej.: /var/www/html/wms-api) para ver aquí qué tag ejecuta cada servidor.",
+    "refresh": "Leer ahora (conecta por SSH y por la VPN si hace falta)",
+    "remove": "Dejar de seguir",
+    "seen": "visto {{when}} · {{who}}",
+    "never": "aún no leído",
+    "detached": "HEAD suelto",
+    "connection": "Servidor",
+    "label": "Nombre",
+    "path": "Carpeta git en el servidor",
+    "save": "Seguir"
   }
 }

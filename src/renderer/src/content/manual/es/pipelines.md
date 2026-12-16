@@ -78,6 +78,20 @@ Usa `${{ secrets.NOMBRE }}` en el YAML y define el valor en la pestaña **Secret
 
 Haz clic en **Ejecutar**. La pestaña **Ejecuciones** muestra cada job y servidor al costado, con cada paso, su estado, duración y log en vivo. **Cancelar** detiene todo. El historial guarda las últimas 50 ejecuciones de cada pipeline.
 
+## En una organización (North Server)
+
+En un workspace de organización, los pipelines, los secrets y el historial quedan en el servidor, visibles para el equipo. La ejecución sale del North de quien hizo clic en Ejecutar, por la VPN y las conexiones de esa persona. Cada ejecución muestra quién la ejecutó: tu cuenta o, cuando la disparó un commit, el autor del commit y quién la ejecutó. Solo los admins editan pipelines y secrets. Si varios compañeros tienen North abierto, solo uno dispara cada programación o commit nuevo.
+
+## Versiones en los servidores
+
+En la página del cliente, el panel **Versiones en los servidores** muestra qué tag ejecuta cada servidor. Haz clic en **+ carpeta**, elige el servidor, dale un nombre (API, Front) e indica la carpeta git, como `/var/www/html/wms-api`. North lee el tag (o la rama) y el commit:
+
+- cada vez que abres SSH en ese servidor, por la VPN que ya esté activa;
+- después de un pipeline que hizo deploy en él;
+- en el botón de actualizar, que levanta la VPN si hace falta.
+
+El panel guarda la última lectura con cuándo y quién la hizo, así puedes ver la versión sin conectarte. En una organización, todo el equipo ve la misma información.
+
 ## Disparadores automáticos
 
 ```yaml

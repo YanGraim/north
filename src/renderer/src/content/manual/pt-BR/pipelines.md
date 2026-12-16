@@ -78,6 +78,20 @@ Use `${{ secrets.NOME }}` no YAML e cadastre o valor na aba **Secrets**. Os valo
 
 Clique em **Rodar**. A aba **Execuções** mostra cada job e servidor na lateral, com cada passo, o status, a duração e o log ao vivo. **Cancelar** interrompe tudo. O histórico guarda as últimas 50 execuções de cada pipeline.
 
+## Na organização (North Server)
+
+Num workspace de organização, os pipelines, os secrets e o histórico ficam no servidor, visíveis para o time. A execução sai do North de quem clicou em Rodar, pela VPN e pelas conexões dessa pessoa. Cada execução mostra quem rodou: a sua conta, ou, quando veio de um commit, o autor do commit e quem executou. Só admins editam pipelines e secrets. Se vários colegas estiverem com o North aberto, só um deles dispara cada agendamento ou commit novo.
+
+## Versões nos servidores
+
+Na página do cliente, o painel **Versões nos servidores** mostra qual tag cada servidor está rodando. Clique em **+ pasta**, escolha o servidor, dê um nome (API, Front) e informe a pasta git, como `/var/www/html/wms-api`. O North lê a tag (ou a branch) e o commit:
+
+- sempre que você abre SSH nesse servidor, pela VPN que já estiver de pé;
+- depois de um pipeline que fez deploy nele;
+- no botão de atualizar, que sobe a VPN se precisar.
+
+O painel guarda a última leitura com quando e quem leu, então dá para conferir a versão sem conectar. Na organização, o time inteiro vê a mesma informação.
+
 ## Gatilhos automáticos
 
 ```yaml

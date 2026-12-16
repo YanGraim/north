@@ -18,6 +18,8 @@ export type AuditAction =
   | 'vpn.create'
   | 'vpn.update'
   | 'vpn.delete'
+  | 'pipeline.secret.write'
+  | 'pipeline.secret.read'
 
 export type AuditEvent = {
   id: number

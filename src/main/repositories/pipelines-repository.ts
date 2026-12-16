@@ -1,4 +1,7 @@
 import type {
+  AppVersion,
+  AppVersionReading,
+  CreateAppVersionInput,
   Pipeline,
   PipelineDefinition,
   PipelineRun,
@@ -262,5 +265,79 @@ export class PipelinesRepository {
         .all(id) as StepRow[]
     ).map(mapStep)
     return { ...mapRun(row), definition: JSON.parse(row.definition) as PipelineDefinition, steps }
+  }
+
+  // --- app versions ---
+
+  listVersions(connectionId?: string): AppVersion[] {
+    const rows = (
+      connectionId
+        ? this.db
+            .prepare(
+              'SELECT * FROM app_versions WHERE connection_id = ? ORDER BY label COLLATE NOCASE, path'
+            )
+            .all(connectionId)
+        : this.db.prepare('SELECT * FROM app_versions ORDER BY label COLLATE NOCASE, path').all()
+    ) as VersionRow[]
+    return rows.map(mapVersion)
+  }
+
+  getVersion(id: string): AppVersion | null {
+    const row = this.db.prepare('SELECT * FROM app_versions WHERE id = ?').get(id) as
+      | VersionRow
+      | undefined
+    return row ? mapVersion(row) : null
+  }
+
+  createVersion(input: CreateAppVersionInput): AppVersion {
+    const id = newId()
+    const res = this.db
+      .prepare(
+        'INSERT OR IGNORE INTO app_versions (id, connection_id, label, path, created_at) VALUES (?, ?, ?, ?, ?)'
+      )
+      .run(id, input.connectionId, input.label, input.path, nowIso())
+    if (res.changes === 0) throw new Error('Esta pasta já é acompanhada nesta conexão')
+    return this.getVersion(id) as AppVersion
+  }
+
+  recordVersion(id: string, reading: AppVersionReading, by: string | null): AppVersion | null {
+    this.db
+      .prepare(
+        'UPDATE app_versions SET ref = ?, sha = ?, branch = ?, error = ?, checked_at = ?, checked_by = ? WHERE id = ?'
+      )
+      .run(reading.ref, reading.sha, reading.branch, reading.error, nowIso(), by, id)
+    return this.getVersion(id)
+  }
+
+  deleteVersion(id: string): boolean {
+    return this.db.prepare('DELETE FROM app_versions WHERE id = ?').run(id).changes > 0
+  }
+}
+
+type VersionRow = {
+  id: string
+  connection_id: string
+  label: string
+  path: string
+  ref: string | null
+  sha: string | null
+  branch: string | null
+  error: string | null
+  checked_at: string | null
+  checked_by: string | null
+}
+
+function mapVersion(r: VersionRow): AppVersion {
+  return {
+    id: r.id,
+    connectionId: r.connection_id,
+    label: r.label,
+    path: r.path,
+    ref: r.ref,
+    sha: r.sha,
+    branch: r.branch,
+    error: r.error,
+    checkedAt: r.checked_at,
+    checkedBy: r.checked_by
   }
 }

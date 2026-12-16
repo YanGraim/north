@@ -235,3 +235,74 @@ export type PipelineRunEventPayload = { runId: string; pipelineId: string; event
 export type PipelineActivity = { running: number; activeTriggers: number }
 
 export type PipelineApprovalEdit = NonNullable<NonNullable<PipelineJobDef['approval']>['edit']>
+
+// --- North Server API (organization workspaces) ---
+
+export const SavePipelineBodySchema = z.object({
+  name: z.string().min(1).max(200),
+  yaml: z.string().max(200_000),
+  triggersEnabled: z.boolean()
+})
+export type SavePipelineBody = z.infer<typeof SavePipelineBodySchema>
+
+export const CreatePipelineRunBodySchema = z.object({
+  pipelineId: IdSchema,
+  trigger: PipelineTriggerSchema,
+  definition: z.record(z.string(), z.unknown()),
+  inputs: z.record(z.string().max(100), z.string().max(1000)).default({}),
+  steps: z.array(PipelineRunStepSchema).max(2000),
+  /** Commit author of a poll run; manual runs are signed by the server with the user's name. */
+  actor: z.string().max(200).nullable().default(null)
+})
+export type CreatePipelineRunBody = z.infer<typeof CreatePipelineRunBodySchema>
+
+export const PipelineRunStepsBodySchema = z.object({
+  steps: z.array(PipelineRunStepSchema).max(2000)
+})
+
+export const FinishPipelineRunBodySchema = z.object({
+  status: PipelineRunStatusSchema,
+  error: z.string().max(2000).nullable()
+})
+
+/**
+ * Which tag/commit a git checkout on a server is on (e.g. /var/www/html/wms-api).
+ * Kept per connection in the workspace, so the whole team sees the last read.
+ */
+export const AppVersionSchema = z.object({
+  id: IdSchema,
+  connectionId: IdSchema,
+  label: z.string(),
+  path: z.string(),
+  /** Tag on HEAD, or null when HEAD has no tag. */
+  ref: z.string().nullable(),
+  /** Short commit of HEAD. */
+  sha: z.string().nullable(),
+  /** Branch, when HEAD is on one. */
+  branch: z.string().nullable(),
+  /** Why the last read failed (not a git checkout, no access…). */
+  error: z.string().nullable(),
+  checkedAt: z.string().nullable(),
+  checkedBy: z.string().nullable()
+})
+export type AppVersion = z.infer<typeof AppVersionSchema>
+
+export const CreateAppVersionInputSchema = z.object({
+  connectionId: IdSchema,
+  label: z.string().trim().min(1).max(60),
+  path: z
+    .string()
+    .trim()
+    .min(1)
+    .max(500)
+    .refine((p) => p.startsWith('/') || p.startsWith('~'), 'Use an absolute path')
+})
+export type CreateAppVersionInput = z.infer<typeof CreateAppVersionInputSchema>
+
+export const AppVersionReadingSchema = z.object({
+  ref: z.string().max(200).nullable(),
+  sha: z.string().max(64).nullable(),
+  branch: z.string().max(200).nullable(),
+  error: z.string().max(500).nullable()
+})
+export type AppVersionReading = z.infer<typeof AppVersionReadingSchema>

@@ -27,6 +27,8 @@ export type ServerEvent =
         | 'workflow'
         | 'variable'
         | 'update'
+        | 'pipeline'
+        | 'version'
     }
   | { type: 'access.changed' }
   | { type: 'session.revoked'; reason: 'disabled' }
@@ -79,7 +81,10 @@ const ENTITY: Record<string, Extract<ServerEvent, { type: 'inventory.changed' }>
   tags: 'tag',
   workflows: 'workflow',
   'group-variables': 'variable',
-  'environment-updates': 'update'
+  'environment-updates': 'update',
+  pipelines: 'pipeline',
+  'pipeline-runs': 'pipeline',
+  'app-versions': 'version'
 }
 
 const AUTH_TIMEOUT_MS = 5000
@@ -125,10 +130,12 @@ export async function registerEvents(
     if (request.method === 'GET' || reply.statusCode >= 300) return
     const path = request.routeOptions.url ?? ''
     const match =
-      /^\/api\/v1\/(clients|environments|groups|connections|accesses|vpns|tags|workflows|group-variables|environment-updates)(\/|$)/.exec(
+      /^\/api\/v1\/(clients|environments|groups|connections|accesses|vpns|tags|workflows|group-variables|environment-updates|pipelines|pipeline-runs|app-versions)(\/|$)/.exec(
         path
       )
     if (!match || path.endsWith('/favorite')) return
+    // Run progress, trigger bookkeeping and secret reads change nothing others list.
+    if (/\/(steps|poll|claims|secrets\/resolve)$/.test(path)) return
     hub.broadcast({ type: 'inventory.changed', entity: ENTITY[match[1]] })
   })
 }

@@ -455,6 +455,72 @@ export const migrations: Migration[] = [
     version: 11,
     name: '011-environment-update-tag',
     sql: `ALTER TABLE environment_updates ADD COLUMN tag TEXT;`
+  },
+  {
+    // REC-029: pipelines are the organization's; each run executes on the
+    // computer of whoever started it and is recorded here for the team.
+    version: 12,
+    name: '012-pipelines',
+    sql: `
+      CREATE TABLE pipelines (
+        id UUID PRIMARY KEY,
+        name TEXT NOT NULL,
+        yaml TEXT NOT NULL,
+        triggers_enabled BOOLEAN NOT NULL DEFAULT false,
+        poll_last_commit TEXT,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+        updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+      );
+
+      CREATE TABLE pipeline_secrets (
+        pipeline_id UUID NOT NULL REFERENCES pipelines(id) ON DELETE CASCADE,
+        name TEXT NOT NULL,
+        wrapped_key TEXT NOT NULL,
+        ciphertext TEXT NOT NULL,
+        updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+        PRIMARY KEY (pipeline_id, name)
+      );
+
+      CREATE TABLE pipeline_runs (
+        id UUID PRIMARY KEY,
+        pipeline_id UUID NOT NULL REFERENCES pipelines(id) ON DELETE CASCADE,
+        user_id UUID REFERENCES users(id) ON DELETE SET NULL,
+        trigger TEXT NOT NULL CHECK (trigger IN ('manual', 'schedule', 'poll')),
+        status TEXT NOT NULL,
+        definition JSONB NOT NULL,
+        inputs JSONB NOT NULL DEFAULT '{}',
+        steps JSONB NOT NULL DEFAULT '[]',
+        actor TEXT,
+        error TEXT,
+        started_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+        finished_at TIMESTAMPTZ
+      );
+      CREATE INDEX idx_pipeline_runs_pipeline ON pipeline_runs(pipeline_id, started_at DESC);
+
+      -- One desktop per schedule minute / poll commit, so a team doesn't deploy N times.
+      CREATE TABLE pipeline_trigger_claims (
+        pipeline_id UUID NOT NULL REFERENCES pipelines(id) ON DELETE CASCADE,
+        slot TEXT NOT NULL,
+        user_id UUID REFERENCES users(id) ON DELETE SET NULL,
+        claimed_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+        PRIMARY KEY (pipeline_id, slot)
+      );
+
+      CREATE TABLE app_versions (
+        id UUID PRIMARY KEY,
+        connection_id UUID NOT NULL REFERENCES connections(id) ON DELETE CASCADE,
+        label TEXT NOT NULL,
+        path TEXT NOT NULL,
+        ref TEXT,
+        sha TEXT,
+        branch TEXT,
+        error TEXT,
+        checked_at TIMESTAMPTZ,
+        checked_by TEXT,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+        UNIQUE (connection_id, path)
+      );
+    `
   }
 ]
 

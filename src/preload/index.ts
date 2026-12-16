@@ -568,6 +568,12 @@ const api: NorthApi = {
       return () => ipcRenderer.removeListener(IpcChannels.PIPELINES_RUN_EVENT, handler)
     }
   },
+  appVersions: {
+    list: (connectionId) => ipcRenderer.invoke(IpcChannels.APP_VERSIONS_LIST, connectionId),
+    add: (input) => ipcRenderer.invoke(IpcChannels.APP_VERSIONS_ADD, input),
+    remove: (id) => ipcRenderer.invoke(IpcChannels.APP_VERSIONS_REMOVE, id),
+    refresh: (connectionId) => ipcRenderer.invoke(IpcChannels.APP_VERSIONS_REFRESH, connectionId)
+  },
   connectionMonitors: {
     list: () => ipcRenderer.invoke(IpcChannels.CONNECTION_MONITORS_LIST),
     setEnabled: (connectionId, enabled) =>

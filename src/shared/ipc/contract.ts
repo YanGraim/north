@@ -78,6 +78,7 @@ import type {
   ApiRequestHistoryEntry,
   ApiVariablePublic,
   ApprovePipelineRunInput,
+  AppVersion,
   Client,
   Connection,
   ConnectionHealthEvent,
@@ -93,6 +94,7 @@ import type {
   CreateApiFolderInput,
   CreateApiPresetInput,
   CreateApiRequestInput,
+  CreateAppVersionInput,
   CreateClientInput,
   CreateConnectionInput,
   CreateEnvironmentInput,
@@ -931,6 +933,10 @@ export interface IpcInvokeMap {
   [IpcChannels.PIPELINES_LAST_RUNS]: { args: []; result: PipelineRun[] }
   [IpcChannels.PIPELINES_RUN_DETAIL]: { args: [runId: string]; result: PipelineRunDetail | null }
   [IpcChannels.PIPELINES_CONNECTIONS]: { args: []; result: Array<{ id: string; name: string }> }
+  [IpcChannels.APP_VERSIONS_LIST]: { args: [connectionId?: string]; result: AppVersion[] }
+  [IpcChannels.APP_VERSIONS_ADD]: { args: [input: CreateAppVersionInput]; result: AppVersion }
+  [IpcChannels.APP_VERSIONS_REMOVE]: { args: [id: string]; result: boolean }
+  [IpcChannels.APP_VERSIONS_REFRESH]: { args: [connectionId: string]; result: AppVersion[] }
   [IpcChannels.CONNECTION_METRICS_READ]: {
     args: [connectionId: string]
     result: ServerMetrics
@@ -1362,6 +1368,17 @@ export interface NorthApi {
     /** Names for `runs-on` autocomplete. */
     connections: () => Promise<Array<{ id: string; name: string }>>
     onRunEvent: (listener: (payload: PipelineRunEventPayload) => void) => () => void
+  }
+  /**
+   * Which tag/commit a git checkout on a server is on, per connection
+   * (REC-029). Shared with the organization in an organization workspace.
+   */
+  appVersions: {
+    list: (connectionId?: string) => Promise<AppVersion[]>
+    add: (input: CreateAppVersionInput) => Promise<AppVersion>
+    remove: (id: string) => Promise<boolean>
+    /** Reads every watched folder of the connection over SSH (behind its VPN) and records it. */
+    refresh: (connectionId: string) => Promise<AppVersion[]>
   }
   connectionMonitors: {
     /** Every connection with monitoring configured — enabled or not. */

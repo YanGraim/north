@@ -19,8 +19,7 @@ import type {
   SavePipelineInput,
   SetPipelineSecretInput
 } from '@shared/types'
-import type { PipelinesRepository } from '../../repositories/pipelines-repository'
-import type { CredentialVault } from '../../vault/credential-vault'
+import type { PipelineStore } from '../../workspaces/pipeline-store'
 import type { RemoteExecSession } from '../workflows/remote-exec-service'
 import { PipelineRunner } from './pipeline-runner'
 
@@ -33,18 +32,23 @@ export type PipelineTargetOpener = {
 }
 
 export type PipelineServiceDeps = {
-  repo: PipelinesRepository
-  vault: Pick<CredentialVault, 'setSecret' | 'deleteSecret' | 'resolveSecret' | 'hasSecret'>
+  /** The active workspace's pipelines: SQLite + vault, or the North Server. */
+  store: () => PipelineStore
   targets: PipelineTargetOpener
   emit: (runId: string, pipelineId: string, event: PipelineRunEvent) => void
   notify?: (pipelineName: string, run: PipelineRun) => void
   notifyApproval?: (pipelineName: string, jobName: string, message: string) => void
   now?: () => Date
+  /** After a successful run: e.g. read again the versions of the servers it touched. */
+  afterSuccess?: (def: PipelineDefinition, connections: Connection[]) => void
 }
 
 type Active = {
   runner: PipelineRunner
   pipelineId: string
+  store: PipelineStore
+  /** The run as created; status changes arrive through `finishRun`. */
+  lastRun?: PipelineRun
   approval?: {
     jobId: string
     message: string
@@ -104,19 +108,21 @@ export class PipelineService {
   private readonly polling = new Set<string>()
   private readonly lastPoll = new Map<string, number>()
 
-  constructor(private readonly deps: PipelineServiceDeps) {
-    deps.repo.closeOrphanRuns()
+  constructor(private readonly deps: PipelineServiceDeps) {}
+
+  private get store(): PipelineStore {
+    return this.deps.store()
   }
 
-  list(): Pipeline[] {
-    return this.deps.repo.list()
+  list(): Promise<Pipeline[]> {
+    return this.store.list()
   }
 
-  get(id: string): Pipeline | null {
-    return this.deps.repo.get(id)
+  get(id: string): Promise<Pipeline | null> {
+    return this.store.get(id)
   }
 
-  save(input: SavePipelineInput): Pipeline {
+  save(input: SavePipelineInput): Promise<Pipeline> {
     const parsed = parsePipelineYaml(input.yaml)
     if (!parsed.ok) {
       const first = parsed.issues[0]
@@ -125,44 +131,48 @@ export class PipelineService {
         first ? `${first.line ? `Linha ${first.line}: ` : ''}${first.message}` : 'YAML inválido'
       )
     }
-    return this.deps.repo.save({
-      id: input.id,
-      name: parsed.definition.name,
-      yaml: input.yaml,
-      triggersEnabled: input.triggersEnabled
-    })
+    return this.saved(
+      this.store.save({
+        id: input.id,
+        name: parsed.definition.name,
+        yaml: input.yaml,
+        triggersEnabled: input.triggersEnabled
+      })
+    )
   }
 
-  delete(id: string): boolean {
-    for (const ref of Object.values(this.deps.repo.secretRefs(id)))
-      this.deps.vault.deleteSecret(ref)
-    return this.deps.repo.delete(id)
+  private async saved<T>(p: Promise<T>): Promise<T> {
+    const out = await p
+    this.refreshTriggers()
+    return out
   }
 
-  setSecret(input: SetPipelineSecretInput): Pipeline {
-    const pipeline = this.deps.repo.get(input.pipelineId)
+  delete(id: string): Promise<boolean> {
+    return this.saved(this.store.delete(id))
+  }
+
+  async setSecret(input: SetPipelineSecretInput): Promise<Pipeline> {
+    const store = this.store
+    const pipeline = await store.get(input.pipelineId)
     if (!pipeline) throw new PipelineError('NOT_FOUND', 'Pipeline não encontrado')
-    const refs = { ...this.deps.repo.secretRefs(input.pipelineId) }
-    const existing = refs[input.name]
-    if (input.value === '') {
-      if (existing) this.deps.vault.deleteSecret(existing)
-      delete refs[input.name]
-    } else {
-      refs[input.name] = this.deps.vault.setSecret(input.value, existing ?? null)
-    }
-    this.deps.repo.setSecretRefs(input.pipelineId, refs)
-    return this.deps.repo.get(input.pipelineId) as Pipeline
+    await store.setSecret(input.pipelineId, input.name, input.value)
+    return (await store.get(input.pipelineId)) as Pipeline
   }
+
+  /** Pipelines with triggers, from the last scheduler pass (sync for the quit dialog). */
+  private triggerCount = 0
 
   activity(): PipelineActivity {
-    const activeTriggers = this.deps.repo
-      .list()
+    return { running: this.active.size, activeTriggers: this.triggerCount }
+  }
+
+  private countTriggers(pipelines: Pipeline[]): number {
+    return pipelines
       .filter((p) => p.triggersEnabled)
       .filter((p) => {
         const r = parsePipelineYaml(p.yaml)
         return r.ok && (r.definition.schedule.length > 0 || r.definition.poll != null)
       }).length
-    return { running: this.active.size, activeTriggers }
   }
 
   isRunning(pipelineId: string): boolean {
@@ -173,9 +183,10 @@ export class PipelineService {
     pipelineId: string,
     trigger: PipelineTrigger,
     givenInputs: Record<string, string> = {},
-    actor: string | null = null
+    author: string | null = null
   ): Promise<PipelineRun> {
-    const pipeline = this.deps.repo.get(pipelineId)
+    const store = this.store
+    const pipeline = await store.get(pipelineId)
     if (!pipeline) throw new PipelineError('NOT_FOUND', 'Pipeline não encontrado')
     if (this.isRunning(pipelineId)) {
       throw new PipelineError('ALREADY_RUNNING', 'Este pipeline já está rodando')
@@ -191,8 +202,8 @@ export class PipelineService {
     }
     const def = withResolvedTargets(parsed.definition, inputs)
 
-    const refs = this.deps.repo.secretRefs(pipelineId)
-    const missing = def.secrets.filter((n) => !refs[n] || !this.deps.vault.hasSecret(refs[n]))
+    const known = new Set(pipeline.secretNames)
+    const missing = def.secrets.filter((n) => !known.has(n))
     if (missing.length > 0) {
       throw new PipelineError('MISSING_SECRET', `Secrets sem valor: ${missing.join(', ')}`)
     }
@@ -206,29 +217,39 @@ export class PipelineService {
         `Conexões não encontradas (ou nome repetido): ${unknown.join(', ')}`
       )
     }
-    const secrets: Record<string, string> = {}
-    for (const name of def.secrets) {
-      const ref = refs[name]
-      if (ref) secrets[name] = this.deps.vault.resolveSecret(ref)
+    const secrets = await store.resolveSecrets(pipelineId, def.secrets)
+    const unset = def.secrets.filter((n) => secrets[n] === undefined)
+    if (unset.length > 0) {
+      throw new PipelineError('MISSING_SECRET', `Secrets sem valor: ${unset.join(', ')}`)
     }
-    return this.launch(pipeline, def, trigger, secrets, connections, inputs, actor)
+    return this.launch(store, pipeline, def, trigger, secrets, connections, inputs, author)
   }
 
-  private launch(
+  private async launch(
+    store: PipelineStore,
     pipeline: Pipeline,
     def: PipelineDefinition,
     trigger: PipelineTrigger,
     secrets: Record<string, string>,
     connections: Connection[],
     inputs: Record<string, string>,
-    actor: string | null
-  ): PipelineRun {
+    author: string | null
+  ): Promise<PipelineRun> {
     const leases: string[] = []
     const dirty = new Map<string, PipelineRunStep>()
     let runId = ''
-    const flush = (): void => {
-      for (const step of dirty.values()) this.deps.repo.saveStep(runId, step)
-      dirty.clear()
+    // One write in flight at a time; a failed write keeps the steps for the next one.
+    let saving: Promise<void> = Promise.resolve()
+    const flush = (): Promise<void> => {
+      saving = saving.then(async () => {
+        if (!runId || dirty.size === 0) return
+        const steps = [...dirty.values()]
+        dirty.clear()
+        await store.saveSteps(runId, steps).catch(() => {
+          for (const s of steps) if (!dirty.has(s.key)) dirty.set(s.key, s)
+        })
+      })
+      return saving
     }
     const runner = new PipelineRunner(def, {
       secrets,
@@ -255,7 +276,7 @@ export class PipelineService {
         dirty.set(step.key, step)
         const { log: _log, ...rest } = step
         this.deps.emit(runId, pipeline.id, { type: 'step', step: rest })
-        if (step.status !== 'running') flush()
+        if (step.status !== 'running') void flush()
       },
       onLog: (key, chunk) => {
         const step = runner.snapshot().find((s) => s.key === key)
@@ -263,18 +284,11 @@ export class PipelineService {
         this.deps.emit(runId, pipeline.id, { type: 'log', key, chunk })
       }
     })
-    const run = this.deps.repo.createRun(
-      pipeline.id,
-      trigger,
-      def,
-      runner.snapshot(),
-      inputs,
-      actor
-    )
+    const run = await store.createRun(pipeline.id, trigger, def, runner.snapshot(), inputs, author)
     runId = run.id
-    this.active.set(run.id, { runner, pipelineId: pipeline.id })
+    this.active.set(run.id, { runner, pipelineId: pipeline.id, store, lastRun: run })
     this.deps.emit(run.id, pipeline.id, { type: 'run', run })
-    const saver = setInterval(flush, SAVE_EVERY_MS)
+    const saver = setInterval(() => void flush(), SAVE_EVERY_MS)
 
     void runner
       .run()
@@ -282,13 +296,14 @@ export class PipelineService {
         (status) => ({ status, error: null as string | null }),
         (err: unknown) => ({ status: 'failed' as const, error: (err as Error).message })
       )
-      .then(({ status, error }) => {
+      .then(async ({ status, error }) => {
         clearInterval(saver)
         for (const s of runner.snapshot()) dirty.set(s.key, s)
-        flush()
+        await flush()
         for (const lease of leases) this.deps.targets.releaseVpn(lease)
         this.active.delete(run.id)
-        const done = this.deps.repo.finishRun(run.id, status, error)
+        const done = await store.finishRun(run.id, status, error).catch(() => null)
+        if (status === 'success') this.deps.afterSuccess?.(def, connections)
         if (done) {
           this.deps.emit(run.id, pipeline.id, { type: 'run', run: done })
           if (trigger !== 'manual' || status !== 'success') this.deps.notify?.(pipeline.name, done)
@@ -317,11 +332,30 @@ export class PipelineService {
     return true
   }
 
-  /** The stored run plus what only lives in memory (pending approval). */
+  /** The run plus what only lives in memory: the pending approval and the live steps. */
+  withLive<T extends PipelineRun>(run: T): T {
+    const a = this.active.get(run.id)
+    if (!a) return run
+    const steps = 'steps' in run ? { steps: a.runner.snapshot() } : {}
+    return {
+      ...run,
+      ...steps,
+      pendingApproval: a.approval
+        ? { jobId: a.approval.jobId, message: a.approval.message, edit: a.approval.edit }
+        : null
+    }
+  }
+
+  /** Whether this computer is executing the run (others only see the stored record). */
+  isLocal(runId: string): boolean {
+    return this.active.has(runId)
+  }
+
+  /** The run as known in memory, for events (no store round trip). */
   currentRun(runId: string): PipelineRun | null {
-    const run = this.deps.repo.getRun(runId)
-    if (!run) return null
     const a = this.active.get(runId)
+    const run = a?.lastRun
+    if (!run || !a) return null
     return {
       ...run,
       pendingApproval: a?.approval
@@ -337,7 +371,18 @@ export class PipelineService {
 
   // --- triggers (schedule + poll), only while the app is open ---
 
+  /** Recounts pipelines with triggers (for the quit warning) after a change. */
+  refreshTriggers(): void {
+    void this.store
+      .list()
+      .then((p) => {
+        this.triggerCount = this.countTriggers(p)
+      })
+      .catch(() => undefined)
+  }
+
   startScheduler(): void {
+    this.refreshTriggers()
     if (this.timer) return
     this.timer = setInterval(() => void this.tick(), 20_000)
   }
@@ -352,7 +397,12 @@ export class PipelineService {
     const minute = `${now.getFullYear()}-${now.getMonth()}-${now.getDate()}-${now.getHours()}-${now.getMinutes()}`
     const newMinute = minute !== this.lastTick
     this.lastTick = minute
-    for (const pipeline of this.deps.repo.list()) {
+    const store = this.store
+    const pipelines = await store.list().catch(() => null)
+    if (!pipelines) return
+    this.triggerCount = this.countTriggers(pipelines)
+    const slot = `${now.getUTCFullYear()}-${now.getUTCMonth() + 1}-${now.getUTCDate()}T${now.getUTCHours()}:${now.getUTCMinutes()}`
+    for (const pipeline of pipelines) {
       if (!pipeline.triggersEnabled || this.isRunning(pipeline.id)) continue
       const parsed = parsePipelineYaml(pipeline.yaml)
       if (!parsed.ok) continue
@@ -364,21 +414,28 @@ export class PipelineService {
           return s ? cronMatches(s, now) : false
         })
       ) {
-        await this.start(pipeline.id, 'schedule').catch(() => undefined)
+        // In an organization, only the first open North takes this minute.
+        if (await store.claim(pipeline.id, slot).catch(() => false)) {
+          await this.start(pipeline.id, 'schedule').catch(() => undefined)
+        }
         continue
       }
       if (def.poll) {
         const last = this.lastPoll.get(pipeline.id) ?? 0
         if (now.getTime() - last >= def.poll.intervalMinutes * 60_000) {
           this.lastPoll.set(pipeline.id, now.getTime())
-          void this.poll(pipeline.id, def)
+          void this.poll(store, pipeline.id, def)
         }
       }
     }
   }
 
   /** `git ls-remote` on the server; a new commit on the branch starts a run. */
-  private async poll(pipelineId: string, def: PipelineDefinition): Promise<void> {
+  private async poll(
+    store: PipelineStore,
+    pipelineId: string,
+    def: PipelineDefinition
+  ): Promise<void> {
     const poll = def.poll
     if (!poll || this.polling.has(pipelineId)) return
     this.polling.add(pipelineId)
@@ -394,10 +451,10 @@ export class PipelineService {
       )
       const commit = res.stdout.trim().split(/\s+/)[0]
       if (res.exitCode !== 0 || !commit || !/^[0-9a-f]{7,64}$/.test(commit)) return
-      const previous = this.deps.repo.pollCommit(pipelineId)
-      this.deps.repo.setPollCommit(pipelineId, commit)
+      // Shared in an organization: only the North that moves the head starts the run.
+      const { previous, advanced } = await store.advancePoll(pipelineId, commit)
       // The first look only records where the branch is.
-      if (previous && previous !== commit && !this.isRunning(pipelineId)) {
+      if (advanced && previous && !this.isRunning(pipelineId)) {
         await this.start(pipelineId, 'poll', {}, await commitAuthor(session, poll, commit))
       }
     } catch {

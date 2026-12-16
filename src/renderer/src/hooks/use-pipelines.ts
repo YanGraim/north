@@ -38,7 +38,8 @@ export function usePipelineRuns(pipelineId: string | null) {
   return useQuery({
     queryKey: queryKeys.pipelines.runs(pipelineId ?? ''),
     queryFn: () => window.north.pipelines.runs(pipelineId ?? ''),
-    enabled: Boolean(pipelineId)
+    enabled: Boolean(pipelineId),
+    refetchInterval: (q) => (q.state.data?.some((r) => r.status === 'running') ? 5000 : false)
   })
 }
 
@@ -46,7 +47,9 @@ export function usePipelineRunDetail(runId: string | null) {
   return useQuery({
     queryKey: queryKeys.pipelines.run(runId ?? ''),
     queryFn: () => window.north.pipelines.runDetail(runId ?? ''),
-    enabled: Boolean(runId)
+    enabled: Boolean(runId),
+    // A run another person (or a schedule elsewhere) is executing only reaches here by reading again.
+    refetchInterval: (q) => (q.state.data?.status === 'running' ? 3000 : false)
   })
 }
 

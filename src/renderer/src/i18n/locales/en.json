@@ -1756,5 +1756,19 @@
       }
     },
     "by": "by {{name}}"
+  },
+  "appVersions": {
+    "title": "Versions on servers",
+    "add": "+ folder",
+    "empty": "Watch the app's git folder (e.g. /var/www/html/wms-api) to see here which tag each server runs.",
+    "refresh": "Read now (connects over SSH and the VPN if needed)",
+    "remove": "Stop watching",
+    "seen": "seen {{when}} · {{who}}",
+    "never": "not read yet",
+    "detached": "detached HEAD",
+    "connection": "Server",
+    "label": "Name",
+    "path": "Git folder on the server",
+    "save": "Watch"
   }
 }

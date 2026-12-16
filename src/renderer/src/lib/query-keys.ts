@@ -109,5 +109,6 @@ export const queryKeys = {
     connections: ['pipelines', 'connections'] as const,
     runs: (id: string) => ['pipelines', 'runs', id] as const,
     run: (id: string) => ['pipelines', 'run', id] as const
-  }
+  },
+  appVersions: ['app-versions'] as const
 }
