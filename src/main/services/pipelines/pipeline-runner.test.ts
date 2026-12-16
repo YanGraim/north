@@ -201,7 +201,7 @@ describe('inputs, outputs and approval', () => {
       inputs: { client: 'a' },
       approve: async (_job, message) => {
         asked.push(message)
-        return true
+        return { ok: true }
       },
       onStep: () => {},
       onLog: () => {}
@@ -218,7 +218,7 @@ describe('inputs, outputs and approval', () => {
       openTarget: outputTarget(calls),
       secrets: {},
       inputs: { client: 'b' },
-      approve: async () => false,
+      approve: async () => ({ ok: false }),
       onStep: () => {},
       onLog: () => {}
     })

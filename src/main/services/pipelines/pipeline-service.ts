@@ -10,6 +10,7 @@ import type {
   Connection,
   Pipeline,
   PipelineActivity,
+  PipelineApprovalEdit,
   PipelineDefinition,
   PipelineRun,
   PipelineRunEvent,
@@ -44,7 +45,12 @@ export type PipelineServiceDeps = {
 type Active = {
   runner: PipelineRunner
   pipelineId: string
-  approval?: { jobId: string; message: string; resolve: (ok: boolean) => void } | null
+  approval?: {
+    jobId: string
+    message: string
+    edit: PipelineApprovalEdit | null
+    resolve: (answer: { ok: boolean; value?: string }) => void
+  } | null
 }
 
 /** Persist step logs at most this often while a step streams. */
@@ -71,6 +77,24 @@ export function resolveTarget(connections: Connection[], ref: string): Connectio
   const lower = ref.trim().toLowerCase()
   const byName = connections.filter((c) => c.name.trim().toLowerCase() === lower)
   return byName.length === 1 ? (byName[0] ?? null) : null
+}
+
+/** "Name (abc1234)" of the commit that triggered a poll run; null when it can't be read. */
+async function commitAuthor(
+  session: RemoteExecSession,
+  poll: { path: string; branch: string },
+  commit: string
+): Promise<string | null> {
+  try {
+    const res = await session.exec(
+      `cd ${shellQuote(poll.path)} && git fetch -q origin ${shellQuote(poll.branch)} && git log -1 --format=%an ${shellQuote(commit)}`,
+      { timeoutMs: 60_000 }
+    )
+    const name = res.stdout.trim().split('\n').at(-1)?.trim()
+    return res.exitCode === 0 && name ? `${name.slice(0, 80)} (${commit.slice(0, 7)})` : null
+  } catch {
+    return null
+  }
 }
 
 export class PipelineService {
@@ -148,7 +172,8 @@ export class PipelineService {
   async start(
     pipelineId: string,
     trigger: PipelineTrigger,
-    givenInputs: Record<string, string> = {}
+    givenInputs: Record<string, string> = {},
+    actor: string | null = null
   ): Promise<PipelineRun> {
     const pipeline = this.deps.repo.get(pipelineId)
     if (!pipeline) throw new PipelineError('NOT_FOUND', 'Pipeline não encontrado')
@@ -186,7 +211,7 @@ export class PipelineService {
       const ref = refs[name]
       if (ref) secrets[name] = this.deps.vault.resolveSecret(ref)
     }
-    return this.launch(pipeline, def, trigger, secrets, connections, inputs)
+    return this.launch(pipeline, def, trigger, secrets, connections, inputs, actor)
   }
 
   private launch(
@@ -195,7 +220,8 @@ export class PipelineService {
     trigger: PipelineTrigger,
     secrets: Record<string, string>,
     connections: Connection[],
-    inputs: Record<string, string>
+    inputs: Record<string, string>,
+    actor: string | null
   ): PipelineRun {
     const leases: string[] = []
     const dirty = new Map<string, PipelineRunStep>()
@@ -207,11 +233,11 @@ export class PipelineService {
     const runner = new PipelineRunner(def, {
       secrets,
       inputs,
-      approve: (job, message) =>
-        new Promise<boolean>((resolve) => {
+      approve: (job, message, edit) =>
+        new Promise<{ ok: boolean; value?: string }>((resolve) => {
           const active = this.active.get(runId)
-          if (!active) return resolve(false)
-          active.approval = { jobId: job.id, message, resolve }
+          if (!active) return resolve({ ok: false })
+          active.approval = { jobId: job.id, message, edit, resolve }
           const run = this.currentRun(runId)
           if (run) {
             this.deps.emit(runId, pipeline.id, { type: 'run', run })
@@ -237,7 +263,14 @@ export class PipelineService {
         this.deps.emit(runId, pipeline.id, { type: 'log', key, chunk })
       }
     })
-    const run = this.deps.repo.createRun(pipeline.id, trigger, def, runner.snapshot(), inputs)
+    const run = this.deps.repo.createRun(
+      pipeline.id,
+      trigger,
+      def,
+      runner.snapshot(),
+      inputs,
+      actor
+    )
     runId = run.id
     this.active.set(run.id, { runner, pipelineId: pipeline.id })
     this.deps.emit(run.id, pipeline.id, { type: 'run', run })
@@ -267,18 +300,18 @@ export class PipelineService {
   async cancel(runId: string): Promise<boolean> {
     const a = this.active.get(runId)
     if (!a) return false
-    a.approval?.resolve(false)
+    a.approval?.resolve({ ok: false })
     await a.runner.cancel()
     return true
   }
 
   /** Answers a pending approval; false if nothing was waiting. */
-  approve(runId: string, approved: boolean): boolean {
+  approve(runId: string, approved: boolean, value?: string): boolean {
     const a = this.active.get(runId)
     const pending = a?.approval
     if (!a || !pending) return false
     a.approval = null
-    pending.resolve(approved)
+    pending.resolve({ ok: approved, value })
     const run = this.currentRun(runId)
     if (run) this.deps.emit(runId, a.pipelineId, { type: 'run', run })
     return true
@@ -291,12 +324,14 @@ export class PipelineService {
     const a = this.active.get(runId)
     return {
       ...run,
-      pendingApproval: a?.approval ? { jobId: a.approval.jobId, message: a.approval.message } : null
+      pendingApproval: a?.approval
+        ? { jobId: a.approval.jobId, message: a.approval.message, edit: a.approval.edit }
+        : null
     }
   }
 
   async cancelAll(): Promise<void> {
-    for (const a of this.active.values()) a.approval?.resolve(false)
+    for (const a of this.active.values()) a.approval?.resolve({ ok: false })
     await Promise.all([...this.active.values()].map((a) => a.runner.cancel()))
   }
 
@@ -363,7 +398,7 @@ export class PipelineService {
       this.deps.repo.setPollCommit(pipelineId, commit)
       // The first look only records where the branch is.
       if (previous && previous !== commit && !this.isRunning(pipelineId)) {
-        await this.start(pipelineId, 'poll')
+        await this.start(pipelineId, 'poll', {}, await commitAuthor(session, poll, commit))
       }
     } catch {
       // Poll errors are silent; the next interval tries again.

@@ -57,6 +57,8 @@ jobs:
 
 - **`inputs`:** ao clicar em **Rodar**, o North pede os valores. Com `options`, vira uma lista de escolha. Use `${{ inputs.X }}` em qualquer lugar, inclusive no `runs-on`.
 - **Saídas:** um passo grava `nome=valor` no arquivo `$NORTH_OUTPUT`, e os jobs seguintes leem `${{ needs.<job>.outputs.nome }}`. O job precisa estar no `needs`.
+- **Campo editável na aprovação:** com `approval: { message, edit: { name, label, value, pattern } }`, quem aprova pode trocar o valor sugerido (por exemplo, a tag de produção). O valor aprovado vira `${{ approval.<name> }}` no job e `needs.<job>.outputs.<name>` nos seguintes.
+- **Quem rodou:** cada execução mostra quem clicou em Rodar ou, quando ela veio de um commit novo, o autor do commit.
 - **`approval`:** o pipeline para antes do job e mostra a mensagem, com Aprovar e Rejeitar, além de uma notificação. Rejeitar cancela a execução.
 
 ## Templates
@@ -64,7 +66,7 @@ jobs:
 Em **Novo**, escolha um ponto de partida:
 
 - **Deploy de branch com tag:** atualiza a API e o front numa branch (`develop` no servidor de dev, `release` nas homologações), roda as migrations e cria a mesma tag nos dois repositórios, como `release-4-12-007`. Com `on.poll`, roda sozinho quando entra commit novo.
-- **Produção a partir da homologação:** você escolhe o cliente. O North lê a tag `release-*` que está rodando na homologação dele, pede aprovação mostrando a tag e os dois hashes, cria `prod-<cliente>-4-12-007` nos mesmos commits, faz backup validado do banco e só então faz o checkout da tag na produção, primeiro a API e depois o front.
+- **Produção a partir da homologação:** você escolhe o cliente. O North lê a tag `release-*` que está rodando na homologação dele, pede aprovação mostrando a release e os dois hashes, sugere `prod-<cliente>-4-12-007` (ou o próximo número livre, se o 007 já existir em produção), deixa você editar a tag sem repetir uma existente, cria a tag nos mesmos commits, faz backup validado do banco e só então faz o checkout da tag na produção, primeiro a API e depois o front.
 
 Ajuste os caminhos, os containers e os nomes das conexões no `env` e no `runs-on`. Criar tags pelo servidor exige que ele tenha permissão de push no repositório (o encaminhamento do agente SSH, como nos workflows, já resolve).
 

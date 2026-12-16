@@ -26,6 +26,8 @@
 | CT-10 | Template "Deploy de branch com tag" no servidor de dev (`develop`) | macOS | Deploy da API e do front e tag `dev-4-MM-NNN` criada nos 2 repositórios | ⬜ |
 | CT-11 | Template "Produção a partir da homologação" num cliente | macOS | Mostra a release, a tag e os hashes; Aprovar cria `prod-…`, faz o backup e faz o checkout na produção | ⬜ |
 | CT-12 | Rejeitar a aprovação | macOS | A execução vira Cancelado e nada roda na produção | ⬜ |
+| CT-13 | Na aprovação de produção, editar a tag para uma que já existe em outro commit | macOS | O job de tag falha com "already exists on another commit" e nada sobe | ⬜ |
+| CT-14 | Execução manual e execução disparada por commit | macOS | A manual mostra o usuário do computador e a do commit mostra o autor e o hash curto | ⬜ |
 | CT-09 | Com gatilho ativo, fechar a janela e depois sair (Cmd+Q / Sair) | macOS / Windows / Linux | A janela vai para a bandeja; sair mostra o aviso e Cancelar mantém o app aberto | ⬜ |
 
 ## 3. Registro de execução e ajustes

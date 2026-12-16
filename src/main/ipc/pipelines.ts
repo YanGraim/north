@@ -1,3 +1,4 @@
+import os from 'node:os'
 import { IpcChannels } from '@shared/ipc'
 import {
   ApprovePipelineRunInputSchema,
@@ -17,6 +18,15 @@ import type { CredentialVault } from '../vault/credential-vault'
 import { getProtocolManager } from './sessions'
 
 let service: PipelineService | null = null
+
+/** Who clicked Run: this computer's user (the North Server will use the signed-in account). */
+function actorName(): string | null {
+  try {
+    return os.userInfo().username || null
+  } catch {
+    return null
+  }
+}
 
 /**
  * Pipelines live on this computer; `runs-on` resolves against the active
@@ -80,11 +90,11 @@ export function registerPipelineHandlers(
   )
   ipcMain.handle(IpcChannels.PIPELINES_RUN, (_e, raw: unknown) => {
     const input = RunPipelineInputSchema.parse(raw)
-    return s.start(input.id, 'manual', input.inputs)
+    return s.start(input.id, 'manual', input.inputs, actorName())
   })
   ipcMain.handle(IpcChannels.PIPELINES_APPROVE, (_e, raw: unknown) => {
     const input = ApprovePipelineRunInputSchema.parse(raw)
-    return s.approve(input.runId, input.approved)
+    return s.approve(input.runId, input.approved, input.value)
   })
   ipcMain.handle(IpcChannels.PIPELINES_CANCEL, (_e, id: unknown) => s.cancel(IdSchema.parse(id)))
   ipcMain.handle(IpcChannels.PIPELINES_RUNS, (_e, id: unknown) => repo.listRuns(IdSchema.parse(id)))

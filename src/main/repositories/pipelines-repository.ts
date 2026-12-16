@@ -28,6 +28,7 @@ type RunRow = {
   status: string
   definition: string
   inputs: string
+  actor: string | null
   error: string | null
   started_at: string
   finished_at: string | null
@@ -80,7 +81,8 @@ function mapRun(row: RunRow): PipelineRun {
     finishedAt: row.finished_at,
     error: row.error,
     inputs: secretRefs(row.inputs),
-    pendingApproval: null
+    pendingApproval: null,
+    actor: row.actor
   }
 }
 
@@ -165,7 +167,8 @@ export class PipelinesRepository {
     trigger: PipelineTrigger,
     def: PipelineDefinition,
     steps: PipelineRunStep[],
-    inputs: Record<string, string> = {}
+    inputs: Record<string, string> = {},
+    actor: string | null = null
   ): PipelineRun {
     const id = newId()
     const now = nowIso()
@@ -175,9 +178,9 @@ export class PipelinesRepository {
     this.db.transaction(() => {
       this.db
         .prepare(
-          "INSERT INTO pipeline_runs (id, pipeline_id, trigger, status, definition, inputs, started_at) VALUES (?, ?, ?, 'running', ?, ?, ?)"
+          "INSERT INTO pipeline_runs (id, pipeline_id, trigger, status, definition, inputs, actor, started_at) VALUES (?, ?, ?, 'running', ?, ?, ?, ?)"
         )
-        .run(id, pipelineId, trigger, JSON.stringify(def), JSON.stringify(inputs), now)
+        .run(id, pipelineId, trigger, JSON.stringify(def), JSON.stringify(inputs), actor, now)
       for (const s of steps) insertStep.run(id, s.key, s.jobId, s.target, s.index, s.name, s.status)
       this.db
         .prepare(

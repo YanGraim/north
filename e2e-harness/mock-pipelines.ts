@@ -110,6 +110,7 @@ export function mockPipelines(connectionNames: () => Array<{ id: string; name: s
         error: null,
         inputs,
         pendingApproval: null,
+        actor: 'e2e-user',
         definition: r.definition,
         steps: initialSteps(r.definition)
       }

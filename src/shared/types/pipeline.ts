@@ -26,8 +26,21 @@ export const PipelineJobDefSchema = z.object({
   env: z.record(z.string(), z.string()),
   if: PipelineConditionSchema,
   timeoutMinutes: z.number().positive().nullable(),
-  /** Pause before the job until someone approves; the text may use ${{ }} expressions. */
-  approval: z.string().nullable(),
+  /** Pause before the job until someone approves; texts may use ${{ }} expressions. */
+  approval: z
+    .object({
+      message: z.string(),
+      /** A value the approver may change; becomes `${{ approval.<name> }}` and a job output. */
+      edit: z
+        .object({
+          name: z.string().regex(KEY),
+          label: z.string(),
+          value: z.string(),
+          pattern: z.string().nullable()
+        })
+        .nullable()
+    })
+    .nullable(),
   steps: z.array(PipelineStepDefSchema).min(1)
 })
 export type PipelineJobDef = z.infer<typeof PipelineJobDefSchema>
@@ -89,6 +102,8 @@ export type PipelineIssueCode =
   | 'input'
   | 'unknownInput'
   | 'needsRef'
+  | 'approvalEdit'
+  | 'pattern'
 
 export const PipelineIssueSchema = z.object({
   /** English, for logs and the main process. */
@@ -171,7 +186,22 @@ export const PipelineRunSchema = z.object({
   error: z.string().nullable(),
   inputs: z.record(z.string(), z.string()),
   /** Set while the run waits for someone to approve a job (memory only). */
-  pendingApproval: z.object({ jobId: z.string(), message: z.string() }).nullable()
+  pendingApproval: z
+    .object({
+      jobId: z.string(),
+      message: z.string(),
+      edit: z
+        .object({
+          name: z.string(),
+          label: z.string(),
+          value: z.string(),
+          pattern: z.string().nullable()
+        })
+        .nullable()
+    })
+    .nullable(),
+  /** Who started it: the person (manual) or the commit author (poll); null for schedules. */
+  actor: z.string().nullable()
 })
 export type PipelineRun = z.infer<typeof PipelineRunSchema>
 
@@ -183,7 +213,9 @@ export type RunPipelineInput = z.infer<typeof RunPipelineInputSchema>
 
 export const ApprovePipelineRunInputSchema = z.object({
   runId: IdSchema,
-  approved: z.boolean()
+  approved: z.boolean(),
+  /** The edited value, when the approval has `edit`. */
+  value: z.string().max(200).optional()
 })
 export type ApprovePipelineRunInput = z.infer<typeof ApprovePipelineRunInputSchema>
 
@@ -201,3 +233,5 @@ export type PipelineRunEventPayload = { runId: string; pipelineId: string; event
 
 /** What the close-warning needs to know. */
 export type PipelineActivity = { running: number; activeTriggers: number }
+
+export type PipelineApprovalEdit = NonNullable<NonNullable<PipelineJobDef['approval']>['edit']>

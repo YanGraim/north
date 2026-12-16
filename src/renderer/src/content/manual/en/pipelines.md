@@ -57,6 +57,8 @@ jobs:
 
 - **`inputs`:** when you click **Run**, North asks for the values. With `options` it becomes a choice list. Use `${{ inputs.X }}` anywhere, `runs-on` included.
 - **Outputs:** a step writes `name=value` to the `$NORTH_OUTPUT` file, and later jobs read `${{ needs.<job>.outputs.name }}`. The job must be in `needs`.
+- **Editable field at approval:** with `approval: { message, edit: { name, label, value, pattern } }`, the approver can change the suggested value (e.g. the production tag). The approved value becomes `${{ approval.<name> }}` in the job and `needs.<job>.outputs.<name>` in later jobs.
+- **Who ran it:** each run shows who clicked Run or, when a new commit triggered it, the commit author.
 - **`approval`:** the pipeline stops before the job and shows the message, with Approve and Reject, plus a notification. Rejecting cancels the run.
 
 ## Templates
@@ -64,7 +66,7 @@ jobs:
 Under **New**, pick a starting point:
 
 - **Branch deploy with tag:** updates the API and front on a branch (`develop` on the dev server, `release` on homologation servers), runs migrations and creates the same tag in both repos, like `release-4-12-007`. With `on.poll` it runs by itself when a new commit lands.
-- **Production from homologation:** you choose the client. North reads the `release-*` tag running on that client's homologation, asks for approval showing the tag and both hashes, creates `prod-<client>-4-12-007` on the same commits, takes a validated database backup and only then checks out the tag in production, API first and then the front.
+- **Production from homologation:** you choose the client. North reads the `release-*` tag running on that client's homologation, asks for approval showing the release and both hashes, suggests `prod-<client>-4-12-007` (or the next free number if 007 is already used in production), lets you edit the tag without reusing an existing one, creates it on the same commits, takes a validated database backup and only then checks out the tag in production, API first and then the front.
 
 Adjust paths, containers and connection names in `env` and `runs-on`. Creating tags from the server needs push access to the repository (SSH agent forwarding, as in workflows, covers it).
 

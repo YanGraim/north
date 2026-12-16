@@ -1729,12 +1729,15 @@
       "cycle": "there is a cycle between jobs",
       "input": "expected description, options, default or required",
       "unknownInput": "unknown input \"{{value}}\"",
-      "needsRef": "\"{{value}}\" must be listed in needs"
+      "needsRef": "\"{{value}}\" must be listed in needs",
+      "approvalEdit": "edit needs a name",
+      "pattern": "invalid regular expression"
     },
     "approval": {
       "title": "Approval needed: {{job}}",
       "approve": "Approve",
-      "reject": "Reject"
+      "reject": "Reject",
+      "invalid": "Invalid value for this field."
     },
     "inputsTitle": "Run parameters",
     "choose": "Choose…",
@@ -1751,6 +1754,7 @@
         "title": "Production from homologation",
         "hint": "Reads the homologation tag, asks approval, backs up and deploys by tag"
       }
-    }
+    },
+    "by": "by {{name}}"
   }
 }

@@ -1729,12 +1729,15 @@
       "cycle": "há um ciclo entre os jobs",
       "input": "esperado description, options, default ou required",
       "unknownInput": "parâmetro desconhecido \"{{value}}\"",
-      "needsRef": "\"{{value}}\" precisa estar em needs"
+      "needsRef": "\"{{value}}\" precisa estar em needs",
+      "approvalEdit": "edit precisa de name",
+      "pattern": "expressão regular inválida"
     },
     "approval": {
       "title": "Aprovação pendente: {{job}}",
       "approve": "Aprovar",
-      "reject": "Rejeitar"
+      "reject": "Rejeitar",
+      "invalid": "Valor inválido para este campo."
     },
     "inputsTitle": "Parâmetros da execução",
     "choose": "Escolha…",
@@ -1751,6 +1754,7 @@
         "title": "Produção a partir da homologação",
         "hint": "Lê a tag da homologação, pede aprovação, faz backup e sobe por tag"
       }
-    }
+    },
+    "by": "por {{name}}"
   }
 }

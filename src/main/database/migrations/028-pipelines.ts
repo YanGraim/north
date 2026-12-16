@@ -24,6 +24,7 @@ export const migration028Pipelines: Migration = {
         status TEXT NOT NULL,
         definition TEXT NOT NULL,
         inputs TEXT NOT NULL DEFAULT '{}',
+        actor TEXT,
         error TEXT,
         started_at TEXT NOT NULL,
         finished_at TEXT

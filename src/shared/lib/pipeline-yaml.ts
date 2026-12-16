@@ -66,7 +66,9 @@ const ISSUE_TEXT: Record<PipelineIssueCode, string> = {
   cycle: 'there is a cycle between jobs',
   input: 'expected description, options, default or required',
   unknownInput: 'unknown input "{{value}}"',
-  needsRef: '"{{value}}" must be listed in needs'
+  needsRef: '"{{value}}" must be listed in needs',
+  approvalEdit: 'edit needs a name',
+  pattern: 'invalid regular expression'
 }
 
 class Collector {
@@ -268,17 +270,46 @@ function parseJob(
     env: envMap(get(node, 'env'), c),
     if: condition(get(node, 'if'), c),
     timeoutMinutes: minutes(get(node, 'timeout-minutes'), c, 'timeout-minutes'),
-    approval: approvalText(get(node, 'approval')),
+    approval: approvalDef(get(node, 'approval'), id, c),
     steps
   }
 }
 
-function approvalText(node: unknown): string | null {
+function approvalDef(node: unknown, jobId: string, c: Collector): PipelineJobDef['approval'] {
   if (node == null) return null
+  if (isMap(node)) {
+    const editNode = get(node, 'edit')
+    let edit: NonNullable<PipelineJobDef['approval']>['edit'] = null
+    if (editNode != null) {
+      const name = isMap(editNode) ? scalarText(get(editNode, 'name')) : null
+      if (!isMap(editNode) || !name || !KEY.test(name)) {
+        c.add(`jobs.${jobId}.approval.edit`, 'approvalEdit', editNode as Node)
+      } else {
+        const pattern = scalarText(get(editNode, 'pattern'))
+        if (pattern) {
+          try {
+            new RegExp(pattern)
+          } catch {
+            c.add(
+              `jobs.${jobId}.approval.edit.pattern`,
+              'pattern',
+              get(editNode, 'pattern') as Node
+            )
+          }
+        }
+        edit = {
+          name,
+          label: scalarText(get(editNode, 'label')) ?? name,
+          value: scalarText(get(editNode, 'value')) ?? '',
+          pattern: pattern ?? null
+        }
+      }
+    }
+    return { message: scalarText(get(node, 'message')) ?? '', edit }
+  }
   const t = scalarText(node)
   if (t === 'false') return null
-  if (t === 'true' || t == null) return ''
-  return t
+  return { message: t === 'true' || t == null ? '' : t, edit: null }
 }
 
 function parseInputs(node: unknown, c: Collector): PipelineInputDef[] {
@@ -420,15 +451,18 @@ export type ExpressionContext = {
   inputs?: Record<string, string>
   /** needs.<job>.outputs.<name> */
   needs?: Record<string, Record<string, string>>
+  /** approval.<name>: the value the approver confirmed for this job */
+  approval?: Record<string, string>
 }
 
 /** Replaces ${{ secrets|env|inputs.X }} and ${{ needs.J.outputs.X }}; unknown refs become empty. */
 export function expandPipelineExpressions(text: string, ctx: ExpressionContext): string {
   return text.replace(
-    /\$\{\{\s*(secrets|env|inputs|needs)\.([A-Za-z_][A-Za-z0-9_-]*)(?:\.outputs\.([A-Za-z_][A-Za-z0-9_-]*))?\s*\}\}/g,
+    /\$\{\{\s*(secrets|env|inputs|needs|approval)\.([A-Za-z_][A-Za-z0-9_-]*)(?:\.outputs\.([A-Za-z_][A-Za-z0-9_-]*))?\s*\}\}/g,
     (_m, scope: string, key: string, out: string | undefined) => {
       if (scope === 'needs') return out ? (ctx.needs?.[key]?.[out] ?? '') : ''
       if (scope === 'inputs') return ctx.inputs?.[key] ?? ''
+      if (scope === 'approval') return ctx.approval?.[key] ?? ''
       return (scope === 'secrets' ? ctx.secrets : ctx.env)[key] ?? ''
     }
   )

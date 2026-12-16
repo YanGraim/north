@@ -1,6 +1,7 @@
 import { expandPipelineExpressions, jobLayers, maskSecrets } from '@shared/lib/pipeline-yaml'
 import { shellQuote } from '@shared/lib/shell-quote'
 import type {
+  PipelineApprovalEdit,
   PipelineCondition,
   PipelineDefinition,
   PipelineJobDef,
@@ -18,7 +19,11 @@ export type RunnerDeps = {
   secrets: Record<string, string>
   inputs?: Record<string, string>
   /** Resolves true to run the job, false to cancel the run. Missing = always approved. */
-  approve?: (job: PipelineJobDef, message: string) => Promise<boolean>
+  approve?: (
+    job: PipelineJobDef,
+    message: string,
+    edit: PipelineApprovalEdit | null
+  ) => Promise<{ ok: boolean; value?: string }>
   onStep: (step: PipelineRunStep) => void
   onLog: (key: string, chunk: string) => void
   maxParallel?: number
@@ -93,6 +98,8 @@ export class PipelineRunner {
   private cancelled = false
   /** Job outputs written by steps to $NORTH_OUTPUT (`name=value` lines). */
   private readonly outputs: Record<string, Record<string, string>> = {}
+  /** Values confirmed at approval, per job. */
+  private readonly approvals: Record<string, Record<string, string>> = {}
   private readonly secretValues: string[]
 
   constructor(
@@ -134,19 +141,26 @@ export class PipelineRunner {
             return
           }
           if (job.approval != null && this.deps.approve) {
-            const message = maskSecrets(
-              expandPipelineExpressions(
-                job.approval,
-                this.context({ ...this.def.env, ...job.env })
-              ),
-              this.secretValues
-            )
-            const ok = await this.deps.approve(job, message)
-            if (!ok || this.cancelled) {
+            const ctx = this.context({ ...this.def.env, ...job.env })
+            const expand = (t: string): string =>
+              maskSecrets(expandPipelineExpressions(t, ctx), this.secretValues)
+            const edit = job.approval.edit
+              ? { ...job.approval.edit, value: expand(job.approval.edit.value) }
+              : null
+            const answer = await this.deps.approve(job, expand(job.approval.message), edit)
+            const value = edit ? (answer.value ?? edit.value).trim() : null
+            const valid =
+              !edit ||
+              (value !== '' && (!edit.pattern || new RegExp(edit.pattern).test(value ?? '')))
+            if (!answer.ok || !valid || this.cancelled) {
               this.cancelled = true
               this.finishJob(job, 'cancelled')
               jobStatus.set(id, 'cancelled')
               return
+            }
+            if (edit && value != null) {
+              this.approvals[job.id] = { [edit.name]: value }
+              this.outputs[job.id] = { ...this.outputs[job.id], [edit.name]: value }
             }
           }
           const results = await Promise.all(
@@ -166,12 +180,13 @@ export class PipelineRunner {
     return all.includes('failed') ? 'failed' : 'success'
   }
 
-  private context(env: Record<string, string>) {
+  private context(env: Record<string, string>, jobId?: string) {
     return {
       secrets: this.deps.secrets,
       env,
       inputs: this.deps.inputs ?? {},
-      needs: this.outputs
+      needs: this.outputs,
+      approval: jobId ? (this.approvals[jobId] ?? {}) : {}
     }
   }
 
@@ -266,7 +281,7 @@ export class PipelineRunner {
         this.update(key, { status: 'running', startedAt })
         const buffer = new MaskedLineBuffer(this.secretValues, (t) => this.appendLog(key, t))
         const env = { ...this.def.env, ...job.env, ...step.env }
-        const ctx = this.context(env)
+        const ctx = this.context(env, job.id)
         const exports = Object.entries(env)
           .map(([k, v]) => `export ${k}=${shellQuote(expandPipelineExpressions(v, ctx))}`)
           .join('\n')

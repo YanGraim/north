@@ -181,7 +181,7 @@ function RunsTab({ pipeline }: { pipeline: Pipeline }): React.JSX.Element {
                   {new Date(r.startedAt).toLocaleString()}
                 </span>
                 <span className="block truncate text-muted">
-                  {t(`pipelines.trigger.${r.trigger}`)} ·{' '}
+                  {r.actor ?? t(`pipelines.trigger.${r.trigger}`)} ·{' '}
                   {formatDuration(r.startedAt, r.finishedAt)}
                 </span>
               </span>

@@ -123,22 +123,43 @@ jobs:
             echo "The front in homologation is not on $REL"; exit 1
           fi
           echo "Homologation runs $REL"
+          # Suggest prod-<client>-<release number>; if that number is taken in production, the next free one.
+          tags() { (cd "$API_DIR" && git tag -l "$1"; cd "$FRONT_DIR" && git tag -l "$1") | sort -u; }
+          SUFFIX=\${REL#release-}
+          YM=\${SUFFIX%-*}
+          NUM=\${SUFFIX##*-}
+          CLIENT="\${{ inputs.client }}"
+          TAG="prod-$CLIENT-$SUFFIX"
+          SAME=$(cd "$API_DIR" && git tag --points-at "$API_SHA" -l "prod-$CLIENT-*" | sort | tail -1)
+          if [ -n "$SAME" ]; then
+            TAG="$SAME"
+            echo "Already tagged for $CLIENT: $TAG"
+          elif [ -n "$(tags "prod-*-$YM-$NUM")" ]; then
+            LAST=$(tags "prod-*-$YM-*" | sed -E 's/.*-([0-9]+)$/\\1/' | sort -n | tail -1)
+            TAG="prod-$CLIENT-$YM-$(printf '%03d' "$(expr "$LAST" + 1)")"
+            echo "$NUM is already used in production: suggesting $TAG"
+          fi
           echo "api_sha=$API_SHA" >> "$NORTH_OUTPUT"
           echo "front_sha=$FRONT_SHA" >> "$NORTH_OUTPUT"
           echo "release=$REL" >> "$NORTH_OUTPUT"
-          echo "tag=prod-\${{ inputs.client }}-\${REL#release-}" >> "$NORTH_OUTPUT"
+          echo "tag=$TAG" >> "$NORTH_OUTPUT"
   tag:
     name: Production tag
     needs: read
-    approval: |
-      Client: \${{ inputs.client }}
-      Release: \${{ needs.read.outputs.release }}
-      Tag:     \${{ needs.read.outputs.tag }}
-      API:     \${{ needs.read.outputs.api_sha }}
-      Front:   \${{ needs.read.outputs.front_sha }}
+    approval:
+      message: |
+        Client:  \${{ inputs.client }}
+        Release: \${{ needs.read.outputs.release }}
+        API:     \${{ needs.read.outputs.api_sha }}
+        Front:   \${{ needs.read.outputs.front_sha }}
+      edit:
+        name: tag
+        label: Production tag
+        value: \${{ needs.read.outputs.tag }}
+        pattern: ^prod-[a-z0-9-]+-[0-9]+-[0-9]{2}-[0-9]{3}$
     runs-on: \${{ inputs.client }}-homolog
     env:
-      TAG: \${{ needs.read.outputs.tag }}
+      TAG: \${{ approval.tag }}
       API_SHA: \${{ needs.read.outputs.api_sha }}
       FRONT_SHA: \${{ needs.read.outputs.front_sha }}
     steps:
@@ -162,10 +183,10 @@ jobs:
           git push -q origin "$TAG"
   api:
     name: API
-    needs: [read, tag]
+    needs: [tag]
     runs-on: \${{ inputs.client }}-prod
     env:
-      TAG: \${{ needs.read.outputs.tag }}
+      TAG: \${{ needs.tag.outputs.tag }}
     steps:
       - name: Database backup (validated)
         run: |
@@ -185,10 +206,10 @@ jobs:
         run: sudo docker exec "$API_CONTAINER" php artisan route:cache
   front:
     name: Front
-    needs: [read, api]
+    needs: [tag, api]
     runs-on: \${{ inputs.client }}-prod
     env:
-      TAG: \${{ needs.read.outputs.tag }}
+      TAG: \${{ needs.tag.outputs.tag }}
     steps:
       - name: Check out tag
         run: cd "$FRONT_DIR" && git fetch -q --tags origin && git checkout -q "$TAG"
