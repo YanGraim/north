@@ -114,8 +114,13 @@ import type {
   LogFollowStartInput,
   LogFollowStartResult,
   MoveApiRequestInput,
+  Pipeline,
+  PipelineRun,
+  PipelineRunDetail,
+  PipelineRunEventPayload,
   RecordConnectionInput,
   RevealSecretInput,
+  SavePipelineInput,
   SearchIndexItem,
   SerialPortInfo,
   ServerMetrics,
@@ -123,6 +128,7 @@ import type {
   SetApiVariableInput,
   SetConnectionSecretInput,
   SetConnectionTagsInput,
+  SetPipelineSecretInput,
   SetSecretInput,
   StartWorkflowRunInput,
   StatsOverview,
@@ -912,6 +918,16 @@ export interface IpcInvokeMap {
   [IpcChannels.TUNNELS_LIST]: { args: []; result: TunnelState[] }
   [IpcChannels.TUNNELS_START]: { args: [spec: TunnelSpec]; result: TunnelState }
   [IpcChannels.TUNNELS_STOP]: { args: [id: string]; result: void }
+  [IpcChannels.PIPELINES_LIST]: { args: []; result: Pipeline[] }
+  [IpcChannels.PIPELINES_SAVE]: { args: [input: SavePipelineInput]; result: Pipeline }
+  [IpcChannels.PIPELINES_DELETE]: { args: [id: string]; result: boolean }
+  [IpcChannels.PIPELINES_SET_SECRET]: { args: [input: SetPipelineSecretInput]; result: Pipeline }
+  [IpcChannels.PIPELINES_RUN]: { args: [id: string]; result: PipelineRun }
+  [IpcChannels.PIPELINES_CANCEL]: { args: [runId: string]; result: boolean }
+  [IpcChannels.PIPELINES_RUNS]: { args: [pipelineId: string]; result: PipelineRun[] }
+  [IpcChannels.PIPELINES_LAST_RUNS]: { args: []; result: PipelineRun[] }
+  [IpcChannels.PIPELINES_RUN_DETAIL]: { args: [runId: string]; result: PipelineRunDetail | null }
+  [IpcChannels.PIPELINES_CONNECTIONS]: { args: []; result: Array<{ id: string; name: string }> }
   [IpcChannels.CONNECTION_METRICS_READ]: {
     args: [connectionId: string]
     result: ServerMetrics
@@ -1327,6 +1343,21 @@ export interface NorthApi {
     start: (spec: TunnelSpec) => Promise<TunnelState>
     stop: (id: string) => Promise<void>
     onChanged: (listener: () => void) => () => void
+  }
+  /** CI/CD pipelines run by this app (REC-029, ADR 0024). Secret values never come back. */
+  pipelines: {
+    list: () => Promise<Pipeline[]>
+    save: (input: SavePipelineInput) => Promise<Pipeline>
+    delete: (id: string) => Promise<boolean>
+    setSecret: (input: SetPipelineSecretInput) => Promise<Pipeline>
+    run: (id: string) => Promise<PipelineRun>
+    cancel: (runId: string) => Promise<boolean>
+    runs: (pipelineId: string) => Promise<PipelineRun[]>
+    lastRuns: () => Promise<PipelineRun[]>
+    runDetail: (runId: string) => Promise<PipelineRunDetail | null>
+    /** Names for `runs-on` autocomplete. */
+    connections: () => Promise<Array<{ id: string; name: string }>>
+    onRunEvent: (listener: (payload: PipelineRunEventPayload) => void) => () => void
   }
   connectionMonitors: {
     /** Every connection with monitoring configured — enabled or not. */

@@ -22,6 +22,7 @@ import { registerGroupHandlers } from './groups'
 import { registerHistoryHandlers } from './history'
 import { registerInventoryHandlers } from './inventory'
 import { reconcileLogFollows, registerLogFollowHandlers } from './log-follows'
+import { registerPipelineHandlers } from './pipelines'
 import { registerRemoteEditHandlers } from './remote-edit'
 import { registerSearchHandlers } from './search'
 import { registerSerialHandlers } from './serial'
@@ -171,6 +172,10 @@ export function registerIpcHandlers(): void {
   registerTerminalHandlers()
   const monitor = registerConnectionHealthHandlers(repositories)
   registerTunnelHandlers()
+  // Pipelines are saved on this computer; runs-on resolves in the active workspace.
+  registerPipelineHandlers(localRepositories.pipelines, vault, () =>
+    registry.inventory().connections.list()
+  )
   // VPN profiles live on this computer; an organization only says which one (REC-023).
   registerVpnHandlers(repositories, vault, monitor, {
     link: (target, id) => registry.organizationVpnLink(target, id),

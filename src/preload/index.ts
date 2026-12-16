@@ -23,6 +23,7 @@ import type {
   LogFollowChunk,
   LogFollowSnapshot,
   LogFollowStartInput,
+  PipelineRunEventPayload,
   UpdateStatus,
   VpnState,
   WorkspaceEvent
@@ -547,6 +548,23 @@ const api: NorthApi = {
       const handler = (): void => listener()
       ipcRenderer.on(IpcChannels.TUNNELS_CHANGED, handler)
       return () => ipcRenderer.removeListener(IpcChannels.TUNNELS_CHANGED, handler)
+    }
+  },
+  pipelines: {
+    list: () => ipcRenderer.invoke(IpcChannels.PIPELINES_LIST),
+    save: (input) => ipcRenderer.invoke(IpcChannels.PIPELINES_SAVE, input),
+    delete: (id) => ipcRenderer.invoke(IpcChannels.PIPELINES_DELETE, id),
+    setSecret: (input) => ipcRenderer.invoke(IpcChannels.PIPELINES_SET_SECRET, input),
+    run: (id) => ipcRenderer.invoke(IpcChannels.PIPELINES_RUN, id),
+    cancel: (runId) => ipcRenderer.invoke(IpcChannels.PIPELINES_CANCEL, runId),
+    runs: (pipelineId) => ipcRenderer.invoke(IpcChannels.PIPELINES_RUNS, pipelineId),
+    lastRuns: () => ipcRenderer.invoke(IpcChannels.PIPELINES_LAST_RUNS),
+    runDetail: (runId) => ipcRenderer.invoke(IpcChannels.PIPELINES_RUN_DETAIL, runId),
+    connections: () => ipcRenderer.invoke(IpcChannels.PIPELINES_CONNECTIONS),
+    onRunEvent: (listener) => {
+      const handler = (_e: unknown, payload: PipelineRunEventPayload): void => listener(payload)
+      ipcRenderer.on(IpcChannels.PIPELINES_RUN_EVENT, handler)
+      return () => ipcRenderer.removeListener(IpcChannels.PIPELINES_RUN_EVENT, handler)
     }
   },
   connectionMonitors: {

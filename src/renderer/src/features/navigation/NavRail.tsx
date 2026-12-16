@@ -12,7 +12,8 @@ import {
   type LucideIcon,
   Settings,
   ShieldCheck,
-  Users
+  Users,
+  Workflow
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation } from 'react-router-dom'
@@ -29,6 +30,7 @@ const CLIENTS: RailRoute = {
 const TOP: RailRoute[] = [
   CLIENTS,
   { to: '/containers', labelKey: 'rail.containers', icon: Box, match: /\/containers(\/|$)/ },
+  { to: '/pipelines', labelKey: 'rail.pipelines', icon: Workflow, match: /\/pipelines(\/|$)/ },
   { to: '/apis', labelKey: 'rail.apis', icon: Braces, match: /\/apis(\/|$)/ },
   { to: '/vpns', labelKey: 'rail.vpns', icon: ShieldCheck, match: /\/vpns(\/|$)/ },
   { to: '/agents', labelKey: 'rail.agents', icon: Bot, match: /\/agents(\/|$)/ },

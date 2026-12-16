@@ -203,7 +203,8 @@
       "agents": "Agents",
       "vpns": "VPNs",
       "troubleshooting": "Known issues",
-      "containers": "Containers"
+      "containers": "Containers",
+      "pipelines": "Pipelines (CI/CD)"
     },
     "knownIssues": {
       "noticeTitle": "Guidance only",
@@ -1164,7 +1165,8 @@
     "settings": "Settings",
     "clients": "Clients",
     "apis": "APIs",
-    "containers": "Containers"
+    "containers": "Containers",
+    "pipelines": "Pipelines"
   },
   "clientPage": {
     "allEnvironments": "All",
@@ -1644,5 +1646,87 @@
     "empty": "No saved commands. Use New to keep the ones you repeat.",
     "hint": "Click pastes the command; Shift+click pastes and runs it.",
     "noSecrets": "Saved on this computer only, as plain text. Don't keep passwords here."
+  },
+  "pipelines": {
+    "title": "Pipelines",
+    "new": "New",
+    "newTitle": "New pipeline",
+    "run": "Run",
+    "cancel": "Cancel",
+    "delete": "Delete pipeline",
+    "deleteTitle": "Delete {{name}}?",
+    "deleteHint": "This pipeline's run history and secrets will be deleted too.",
+    "loading": "Loading…",
+    "jobs": "Jobs",
+    "noRuns": "No runs yet",
+    "noRunsHint": "Click Run to execute the pipeline now.",
+    "emptyTitle": "No pipelines",
+    "emptyHint": "Create YAML pipelines, GitHub Actions style, to build and deploy on your servers.",
+    "neverRun": "Never run",
+    "auto": "automatic",
+    "validation": "Validation",
+    "valid": "Valid YAML",
+    "unknownTargets": "Connections not found: {{names}}",
+    "touches": "Where it runs",
+    "after": "after {{jobs}}",
+    "triggersEnabled": "Automatic triggers",
+    "triggersHint": "Schedules and repository watching only fire while North is open.",
+    "noTriggers": "Add on.schedule or on.poll to the YAML to use them.",
+    "save": "Save",
+    "saved": "Pipeline saved",
+    "secretsHint": "Use them in the YAML as ${{ secrets.NAME }}. Values stay in this computer's vault and show as *** in logs.",
+    "noSecrets": "No secrets",
+    "noSecretsHint": "Reference ${{ secrets.NAME }} in the YAML to set a value here.",
+    "secretSet": "Saved in vault",
+    "secretMissing": "Not set",
+    "secretValue": "Value",
+    "secretReplace": "New value (replaces)",
+    "secretSaved": "Secret saved",
+    "secretRemoved": "Secret removed",
+    "secretRemove": "Remove secret",
+    "tabs": {
+      "runs": "Runs",
+      "edit": "Edit",
+      "secrets": "Secrets"
+    },
+    "status": {
+      "queued": "Queued",
+      "running": "Running",
+      "success": "Success",
+      "failed": "Failed",
+      "cancelled": "Cancelled",
+      "skipped": "Skipped"
+    },
+    "trigger": {
+      "manual": "Manual",
+      "schedule": "Scheduled",
+      "poll": "New commit"
+    },
+    "issues": {
+      "syntax": "{{value}}",
+      "root": "expected name, on and jobs",
+      "itemText": "each item must be text",
+      "textOrList": "expected text or a list",
+      "envMap": "expected a map of NAME: value",
+      "envName": "invalid name \"{{value}}\"",
+      "value": "expected a value",
+      "condition": "use success(), failure() or always()",
+      "positive": "expected a positive number",
+      "triggerForm": "\"{{value}}\" needs its own settings (use the map form)",
+      "triggers": "expected manual, schedule or poll",
+      "unknownTrigger": "unknown trigger \"{{value}}\"",
+      "scheduleList": "expected a list of - cron: \"...\"",
+      "cron": "invalid cron \"{{value}}\"",
+      "poll": "expected runs-on, path and branch",
+      "required": "required",
+      "step": "expected name and run",
+      "unknownKey": "unknown key \"{{value}}\"",
+      "job": "expected runs-on and steps",
+      "steps": "steps must have at least one step",
+      "jobs": "at least one job is required",
+      "jobId": "invalid job id \"{{value}}\"",
+      "unknownJob": "unknown job \"{{value}}\"",
+      "cycle": "there is a cycle between jobs"
+    }
   }
 }

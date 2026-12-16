@@ -240,6 +240,7 @@ export {
   type LogFollowState,
   LogFollowStateSchema
 } from './log-follow'
+export * from './pipeline'
 export {
   type SearchIndexItem,
   SearchIndexItemSchema,

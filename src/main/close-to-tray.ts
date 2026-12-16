@@ -14,9 +14,11 @@ export function shouldHideOnClose(input: {
   quitting: boolean
   hasVpnProfiles: boolean
   closeToTray: boolean
+  /** Scheduled/polled pipelines or a run in progress need the app open (REC-029). */
+  hasPipelineActivity?: boolean
 }): boolean {
   if (input.quitting) return false
-  return input.hasVpnProfiles || input.closeToTray
+  return input.hasVpnProfiles || input.closeToTray || input.hasPipelineActivity === true
 }
 
 const TRAY_HINT: Record<AppLocale, { title: string; darwin: string; other: string }> = {
@@ -43,4 +45,50 @@ export function trayHintCopy(
 ): { title: string; body: string } {
   const copy = TRAY_HINT[locale]
   return { title: copy.title, body: platform === 'darwin' ? copy.darwin : copy.other }
+}
+
+const PIPELINE_QUIT: Record<
+  AppLocale,
+  { title: string; running: string; triggers: string; quit: string; stay: string }
+> = {
+  'pt-BR': {
+    title: 'Pipelines param se o North fechar',
+    running: 'Há pipeline rodando agora: ele será cancelado.',
+    triggers:
+      'Pipelines agendados ou que acompanham o repositório só disparam com o North aberto (pode ficar na bandeja).',
+    quit: 'Sair mesmo assim',
+    stay: 'Cancelar'
+  },
+  en: {
+    title: 'Pipelines stop if North closes',
+    running: 'A pipeline is running now: it will be cancelled.',
+    triggers:
+      'Scheduled or repository-watching pipelines only fire while North is open (it can stay in the tray).',
+    quit: 'Quit anyway',
+    stay: 'Cancel'
+  },
+  es: {
+    title: 'Los pipelines se detienen si North se cierra',
+    running: 'Hay un pipeline en ejecución: se cancelará.',
+    triggers:
+      'Los pipelines programados o que siguen el repositorio solo se disparan con North abierto (puede quedar en la bandeja).',
+    quit: 'Salir de todos modos',
+    stay: 'Cancelar'
+  }
+}
+
+/** Quit warning when pipelines would stop; null when nothing is at stake. */
+export function pipelineQuitCopy(
+  locale: AppLocale,
+  activity: { running: number; activeTriggers: number }
+): { title: string; detail: string; quit: string; stay: string } | null {
+  if (activity.running === 0 && activity.activeTriggers === 0) return null
+  const c = PIPELINE_QUIT[locale]
+  const detail = [
+    activity.running > 0 ? c.running : '',
+    activity.activeTriggers > 0 ? c.triggers : ''
+  ]
+    .filter(Boolean)
+    .join('\n\n')
+  return { title: c.title, detail, quit: c.quit, stay: c.stay }
 }

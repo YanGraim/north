@@ -102,5 +102,12 @@ export const queryKeys = {
     status: ['containers', 'status'] as const,
     list: ['containers', 'list'] as const,
     stats: ['containers', 'stats'] as const
+  },
+  pipelines: {
+    list: ['pipelines', 'list'] as const,
+    lastRuns: ['pipelines', 'last-runs'] as const,
+    connections: ['pipelines', 'connections'] as const,
+    runs: (id: string) => ['pipelines', 'runs', id] as const,
+    run: (id: string) => ['pipelines', 'run', id] as const
   }
 }

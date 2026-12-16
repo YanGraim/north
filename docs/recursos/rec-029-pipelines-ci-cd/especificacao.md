@@ -1,9 +1,9 @@
 # REC-029 — Pipelines de CI/CD
 
-- **Status:** 🔄 Em desenvolvimento
+- **Status:** 🧪 Em testes
 - **Ideia de origem:** IDEIA-027
 - **Criado em:** 2026-12-15
-- **Última atualização:** 2026-12-15
+- **Última atualização:** 2026-12-16
 - **ADRs:** [ADR 0024](../../adr/0024-pipelines-ci-cd.md)
 
 ## Visão geral

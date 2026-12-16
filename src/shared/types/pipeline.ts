@@ -1,0 +1,173 @@
+import { z } from 'zod'
+import { IdSchema } from './client'
+
+/** Names usable as env vars, secret names and job ids. */
+const KEY = /^[A-Za-z_][A-Za-z0-9_-]*$/
+
+export const PipelineConditionSchema = z.enum(['success', 'failure', 'always'])
+export type PipelineCondition = z.infer<typeof PipelineConditionSchema>
+
+export const PipelineStepDefSchema = z.object({
+  name: z.string().min(1),
+  run: z.string().min(1),
+  env: z.record(z.string(), z.string()),
+  if: PipelineConditionSchema,
+  timeoutMinutes: z.number().positive().nullable(),
+  continueOnError: z.boolean()
+})
+export type PipelineStepDef = z.infer<typeof PipelineStepDefSchema>
+
+export const PipelineJobDefSchema = z.object({
+  id: z.string().regex(KEY),
+  name: z.string().min(1),
+  /** Connection names or ids, resolved by the main process at run time. */
+  runsOn: z.array(z.string().min(1)).min(1),
+  needs: z.array(z.string()),
+  env: z.record(z.string(), z.string()),
+  if: PipelineConditionSchema,
+  timeoutMinutes: z.number().positive().nullable(),
+  steps: z.array(PipelineStepDefSchema).min(1)
+})
+export type PipelineJobDef = z.infer<typeof PipelineJobDefSchema>
+
+export const PipelinePollSchema = z.object({
+  runsOn: z.string().min(1),
+  path: z.string().min(1),
+  branch: z.string().min(1),
+  intervalMinutes: z.number().int().min(1)
+})
+export type PipelinePoll = z.infer<typeof PipelinePollSchema>
+
+export const PipelineDefinitionSchema = z.object({
+  name: z.string().min(1),
+  env: z.record(z.string(), z.string()),
+  schedule: z.array(z.string()),
+  poll: PipelinePollSchema.nullable(),
+  jobs: z.array(PipelineJobDefSchema).min(1),
+  /** Secret names the YAML references via ${{ secrets.X }}. */
+  secrets: z.array(z.string().regex(KEY))
+})
+export type PipelineDefinition = z.infer<typeof PipelineDefinitionSchema>
+
+export type PipelineIssueCode =
+  | 'syntax'
+  | 'root'
+  | 'itemText'
+  | 'textOrList'
+  | 'envMap'
+  | 'envName'
+  | 'value'
+  | 'condition'
+  | 'positive'
+  | 'triggerForm'
+  | 'triggers'
+  | 'unknownTrigger'
+  | 'scheduleList'
+  | 'cron'
+  | 'poll'
+  | 'required'
+  | 'step'
+  | 'unknownKey'
+  | 'job'
+  | 'steps'
+  | 'jobs'
+  | 'jobId'
+  | 'unknownJob'
+  | 'cycle'
+
+export const PipelineIssueSchema = z.object({
+  /** English, for logs and the main process. */
+  message: z.string(),
+  /** Where in the YAML (e.g. `jobs.deploy.needs`); empty for syntax errors. */
+  path: z.string(),
+  code: z.custom<PipelineIssueCode>((v) => typeof v === 'string'),
+  value: z.string().nullable(),
+  line: z.number().int().nullable()
+})
+export type PipelineIssue = z.infer<typeof PipelineIssueSchema>
+
+export type PipelineParseResult =
+  | { ok: true; definition: PipelineDefinition }
+  | { ok: false; issues: PipelineIssue[] }
+
+export const PipelineSchema = z.object({
+  id: IdSchema,
+  name: z.string(),
+  yaml: z.string(),
+  /** Schedule/poll triggers fire only when enabled (off by default). */
+  triggersEnabled: z.boolean(),
+  /** Secret names that have a value in the vault — never the values. */
+  secretNames: z.array(z.string()),
+  createdAt: z.string(),
+  updatedAt: z.string()
+})
+export type Pipeline = z.infer<typeof PipelineSchema>
+
+export const SavePipelineInputSchema = z.object({
+  id: IdSchema.optional(),
+  yaml: z.string().min(1).max(200_000),
+  triggersEnabled: z.boolean()
+})
+export type SavePipelineInput = z.infer<typeof SavePipelineInputSchema>
+
+export const SetPipelineSecretInputSchema = z.object({
+  pipelineId: IdSchema,
+  name: z.string().regex(KEY).max(100),
+  /** Empty string deletes the secret. */
+  value: z.string().max(20_000)
+})
+export type SetPipelineSecretInput = z.infer<typeof SetPipelineSecretInputSchema>
+
+export const PipelineTriggerSchema = z.enum(['manual', 'schedule', 'poll'])
+export type PipelineTrigger = z.infer<typeof PipelineTriggerSchema>
+
+export const PipelineRunStatusSchema = z.enum([
+  'queued',
+  'running',
+  'success',
+  'failed',
+  'cancelled',
+  'skipped'
+])
+export type PipelineRunStatus = z.infer<typeof PipelineRunStatusSchema>
+
+export const PipelineRunStepSchema = z.object({
+  /** `${jobId}:${target}:${index}` — unique within a run. */
+  key: z.string(),
+  jobId: z.string(),
+  target: z.string(),
+  index: z.number().int(),
+  name: z.string(),
+  status: PipelineRunStatusSchema,
+  exitCode: z.number().int().nullable(),
+  startedAt: z.string().nullable(),
+  finishedAt: z.string().nullable(),
+  log: z.string()
+})
+export type PipelineRunStep = z.infer<typeof PipelineRunStepSchema>
+
+export const PipelineRunSchema = z.object({
+  id: IdSchema,
+  pipelineId: IdSchema,
+  trigger: PipelineTriggerSchema,
+  status: PipelineRunStatusSchema,
+  startedAt: z.string(),
+  finishedAt: z.string().nullable(),
+  error: z.string().nullable()
+})
+export type PipelineRun = z.infer<typeof PipelineRunSchema>
+
+export type PipelineRunDetail = PipelineRun & {
+  definition: PipelineDefinition
+  steps: PipelineRunStep[]
+}
+
+export type PipelineRunEvent =
+  | { type: 'run'; run: PipelineRun }
+  | { type: 'step'; step: Omit<PipelineRunStep, 'log'> }
+  | { type: 'log'; key: string; chunk: string }
+
+export type PipelineRunEventPayload = { runId: string; pipelineId: string; event: PipelineRunEvent }
+
+/** What the close-warning needs to know. */
+export type PipelineActivity = { running: number; activeTriggers: number }

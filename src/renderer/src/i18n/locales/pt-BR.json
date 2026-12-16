@@ -203,7 +203,8 @@
       "agents": "Agentes",
       "vpns": "VPNs",
       "troubleshooting": "Problemas conhecidos",
-      "containers": "Containers"
+      "containers": "Containers",
+      "pipelines": "Pipelines (CI/CD)"
     },
     "knownIssues": {
       "noticeTitle": "Só orientação",
@@ -1164,7 +1165,8 @@
     "settings": "Ajustes",
     "clients": "Clientes",
     "apis": "APIs",
-    "containers": "Containers"
+    "containers": "Containers",
+    "pipelines": "Pipelines"
   },
   "clientPage": {
     "allEnvironments": "Todos",
@@ -1644,5 +1646,87 @@
     "empty": "Nenhum comando salvo. Use Novo para guardar os que você repete.",
     "hint": "Clique cola o comando; Shift+clique cola e executa.",
     "noSecrets": "Fica salvo só neste computador, em texto. Não guarde senhas aqui."
+  },
+  "pipelines": {
+    "title": "Pipelines",
+    "new": "Novo",
+    "newTitle": "Novo pipeline",
+    "run": "Rodar",
+    "cancel": "Cancelar",
+    "delete": "Excluir pipeline",
+    "deleteTitle": "Excluir {{name}}?",
+    "deleteHint": "O histórico de execuções e os secrets deste pipeline também serão apagados.",
+    "loading": "Carregando…",
+    "jobs": "Jobs",
+    "noRuns": "Nenhuma execução ainda",
+    "noRunsHint": "Clique em Rodar para executar o pipeline agora.",
+    "emptyTitle": "Nenhum pipeline",
+    "emptyHint": "Crie pipelines em YAML, no estilo do GitHub Actions, para fazer build e deploy nos seus servidores.",
+    "neverRun": "Nunca rodou",
+    "auto": "automático",
+    "validation": "Validação",
+    "valid": "YAML válido",
+    "unknownTargets": "Conexões não encontradas: {{names}}",
+    "touches": "Onde vai rodar",
+    "after": "depois de {{jobs}}",
+    "triggersEnabled": "Gatilhos automáticos",
+    "triggersHint": "Agendamento e acompanhamento do repositório só disparam com o North aberto.",
+    "noTriggers": "Adicione on.schedule ou on.poll ao YAML para usar.",
+    "save": "Salvar",
+    "saved": "Pipeline salvo",
+    "secretsHint": "Use no YAML como ${{ secrets.NOME }}. Os valores ficam no cofre deste computador e aparecem como *** nos logs.",
+    "noSecrets": "Nenhum secret",
+    "noSecretsHint": "Referencie ${{ secrets.NOME }} no YAML para cadastrar um valor aqui.",
+    "secretSet": "Salvo no cofre",
+    "secretMissing": "Não definido",
+    "secretValue": "Valor",
+    "secretReplace": "Novo valor (substitui)",
+    "secretSaved": "Secret salvo",
+    "secretRemoved": "Secret removido",
+    "secretRemove": "Remover secret",
+    "tabs": {
+      "runs": "Execuções",
+      "edit": "Editar",
+      "secrets": "Secrets"
+    },
+    "status": {
+      "queued": "Na fila",
+      "running": "Rodando",
+      "success": "Sucesso",
+      "failed": "Falhou",
+      "cancelled": "Cancelado",
+      "skipped": "Pulado"
+    },
+    "trigger": {
+      "manual": "Manual",
+      "schedule": "Agendado",
+      "poll": "Commit novo"
+    },
+    "issues": {
+      "syntax": "{{value}}",
+      "root": "esperado name, on e jobs",
+      "itemText": "cada item deve ser texto",
+      "textOrList": "esperado um texto ou uma lista",
+      "envMap": "esperado um mapa NOME: valor",
+      "envName": "nome inválido \"{{value}}\"",
+      "value": "falta o valor",
+      "condition": "use success(), failure() ou always()",
+      "positive": "esperado um número positivo",
+      "triggerForm": "\"{{value}}\" precisa de configuração (use a forma de mapa)",
+      "triggers": "esperado manual, schedule ou poll",
+      "unknownTrigger": "gatilho desconhecido \"{{value}}\"",
+      "scheduleList": "esperado uma lista de - cron: \"...\"",
+      "cron": "cron inválido \"{{value}}\"",
+      "poll": "esperado runs-on, path e branch",
+      "required": "obrigatório",
+      "step": "esperado name e run",
+      "unknownKey": "chave desconhecida \"{{value}}\"",
+      "job": "esperado runs-on e steps",
+      "steps": "steps precisa ter pelo menos um passo",
+      "jobs": "é preciso pelo menos um job",
+      "jobId": "id de job inválido \"{{value}}\"",
+      "unknownJob": "job desconhecido \"{{value}}\"",
+      "cycle": "há um ciclo entre os jobs"
+    }
   }
 }

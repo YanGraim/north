@@ -1,0 +1,32 @@
+# Testes — REC-029 Pipelines de CI/CD
+
+- **Status da homologação:** 🧪 Em testes
+- **Início:** 2026-12-16
+- **Última atualização:** 2026-12-16
+
+## 1. Validações automatizadas
+
+- [x] `npm run lint`
+- [x] `npm run typecheck`
+- [x] `npm run test`: parser, cron, executor (camadas, paralelismo, `if`, máscara de secrets) e a migration 028
+- [x] `npm run test:e2e`: `cypress/e2e/pipelines/pipelines.cy.ts` (rodar, validar o YAML, secrets)
+
+## 2. Roteiro funcional
+
+| # | Cenário | Plataforma | Resultado esperado | Status |
+| --- | --- | --- | --- | :---: |
+| CT-01 | Criar um pipeline com 1 job num servidor SSH real e rodar | macOS / Windows / Linux | Passos e log ao vivo, com status Sucesso | ⬜ |
+| CT-02 | Job `deploy` com `needs: build` e `runs-on` com 2 servidores | macOS | O build roda primeiro e o deploy roda nos 2 ao mesmo tempo | ⬜ |
+| CT-03 | Secret em `${{ secrets.X }}` com `echo` no passo | macOS | O log mostra `***` | ⬜ |
+| CT-04 | Passo que falha (`exit 1`) seguido de um passo com `if: always()` | macOS | O seguinte é pulado, o `always()` roda e a execução fica Falhou com notificação | ⬜ |
+| CT-05 | Servidor atrás de VPN | macOS / Windows | A VPN sobe sozinha durante a execução | ⬜ |
+| CT-06 | Cancelar durante um `sleep 60` | macOS | A execução vira Cancelado | ⬜ |
+| CT-07 | `on.schedule` a cada minuto com gatilhos ligados | macOS | Roda sozinho, com notificação | ⬜ |
+| CT-08 | `on.poll` e push de um commit novo | macOS | Roda em até `interval-minutes` | ⬜ |
+| CT-09 | Com gatilho ativo, fechar a janela e depois sair (Cmd+Q / Sair) | macOS / Windows / Linux | A janela vai para a bandeja; sair mostra o aviso e Cancelar mantém o app aberto | ⬜ |
+
+## 3. Registro de execução e ajustes
+
+| Data | Apontamento | Ajuste aplicado / arquivos | Status |
+| --- | --- | --- | :---: |
+| — | Aguardando execução pelo usuário | — | — |

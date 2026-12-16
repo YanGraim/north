@@ -7,6 +7,7 @@ import { DashboardPage } from '@renderer/features/dashboard/DashboardPage'
 import { ManualPage } from '@renderer/features/help/ManualPage'
 import { HistoryPage } from '@renderer/features/history/HistoryPage'
 import { LogFollowWindowPage } from '@renderer/features/log-follow/LogFollowWindowPage'
+import { PipelinesPage } from '@renderer/features/pipelines/PipelinesPage'
 import { SettingsPage } from '@renderer/features/settings/SettingsPage'
 import { VpnsPage } from '@renderer/features/vpns/VpnsPage'
 import {
@@ -32,6 +33,7 @@ function App(): React.JSX.Element {
         <Route path="history" element={<HistoryPage />} />
         <Route path="vpns" element={<VpnsPage />} />
         <Route path="containers" element={<ContainersPage />} />
+        <Route path="pipelines" element={<PipelinesPage />} />
         <Route path="agents" element={<AgentsBoard />} />
         <Route path="settings" element={<SettingsPage />} />
         <Route path="settings/manual" element={<ManualPage />} />

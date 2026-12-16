@@ -54,4 +54,4 @@ Fluxo e templates: skill `ciclo-vida-recursos`. Pausar, despromover ou abandonar
 | REC-026 | [Melhorias no auto-update](./rec-026-melhorias-auto-update/especificacao.md) | 🔄 Em desenvolvimento | IDEIA-024 | ⚡ Low | `fix/updates-single-check` | 2026-11-15 | — | — |
 | REC-027 | [Nova interface — fase 1](./rec-027-nova-interface/especificacao.md) | 🔄 Em desenvolvimento | — | 🧠 High | `feature/ui-redesign` | 2026-12-11 | — | — |
 | REC-028 | [Painel de containers](./rec-028-painel-containers/especificacao.md) | 🔄 Em desenvolvimento | IDEIA-026 | 🧠 High | `feature/containers` | 2026-12-11 | — | [0022](../adr/0022-painel-containers-motor-local.md) |
-| REC-029 | [Pipelines de CI/CD](./rec-029-pipelines-ci-cd/especificacao.md) | 🔄 Em desenvolvimento | IDEIA-027 | 🧠 High | `feature/pipelines-ci-cd` | 2026-12-15 | — | [0024](../adr/0024-pipelines-ci-cd.md) |
+| REC-029 | [Pipelines de CI/CD](./rec-029-pipelines-ci-cd/especificacao.md) | 🧪 Em testes | IDEIA-027 | 🧠 High | `feature/pipelines-ci-cd` | 2026-12-15 | — | [0024](../adr/0024-pipelines-ci-cd.md) |

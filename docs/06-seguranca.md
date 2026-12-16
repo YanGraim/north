@@ -93,3 +93,11 @@ O editor externo ([REC-014](./recursos/rec-014-editar-arquivo-remoto/especificac
 - Túneis escutam só em `127.0.0.1`; o endereço não é configurável.
 - Só encaminhamento local (`-L`); sem `-R` nem SOCKS.
 - Mesma credencial do cofre, mesma verificação de chave do host e mesma VPN das sessões; tudo fecha ao sair do North.
+
+## Pipelines de CI/CD (ADR 0024)
+
+- **Execução remota automática:** um pipeline roda comandos via SSH nas conexões do `runs-on`. Há os mesmos controles das sessões: credencial do cofre resolvida no main, VPN reservada por execução (`prepareFollowVpn`) e chave do host conferida pelo diálogo e pelo `known_hosts` (`confirmHostKey`).
+- **Gatilhos desligados por padrão:** agendamento (`on.schedule`) e polling (`on.poll`) só disparam com o switch ligado e o app aberto. Antes de salvar, a tela mostra as conexões que o pipeline toca.
+- **Secrets:** são guardados no cofre (`safeStorage`), e a tabela `pipelines` só tem os `credentialRef`. Os valores são resolvidos no main no início da execução, mascarados (`***`) no log antes do IPC e da gravação no SQLite (por linha inteira, para não vazar valor dividido entre chunks) e nunca voltam ao renderer.
+- **Logs:** limitados a 1 MiB por passo e às 50 últimas execuções por pipeline.
+- **Fechar o app:** com gatilho ativo ou execução em andamento, fechar a janela mantém o app na bandeja, e sair dele pede confirmação. As execuções interrompidas viram `cancelled` na próxima abertura.

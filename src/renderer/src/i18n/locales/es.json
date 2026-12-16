@@ -203,7 +203,8 @@
       "agents": "Agentes",
       "vpns": "VPNs",
       "troubleshooting": "Problemas conocidos",
-      "containers": "Contenedores"
+      "containers": "Contenedores",
+      "pipelines": "Pipelines (CI/CD)"
     },
     "knownIssues": {
       "noticeTitle": "Solo orientación",
@@ -1164,7 +1165,8 @@
     "settings": "Ajustes",
     "clients": "Clientes",
     "apis": "APIs",
-    "containers": "Contenedores"
+    "containers": "Contenedores",
+    "pipelines": "Pipelines"
   },
   "clientPage": {
     "allEnvironments": "Todos",
@@ -1644,5 +1646,87 @@
     "empty": "No hay comandos guardados. Usa Nuevo para guardar los que repites.",
     "hint": "Clic pega el comando; Shift+clic lo pega y lo ejecuta.",
     "noSecrets": "Se guarda solo en este equipo, en texto. No guardes contraseñas aquí."
+  },
+  "pipelines": {
+    "title": "Pipelines",
+    "new": "Nuevo",
+    "newTitle": "Nuevo pipeline",
+    "run": "Ejecutar",
+    "cancel": "Cancelar",
+    "delete": "Eliminar pipeline",
+    "deleteTitle": "¿Eliminar {{name}}?",
+    "deleteHint": "También se borrarán el historial de ejecuciones y los secrets de este pipeline.",
+    "loading": "Cargando…",
+    "jobs": "Jobs",
+    "noRuns": "Aún no hay ejecuciones",
+    "noRunsHint": "Haz clic en Ejecutar para correr el pipeline ahora.",
+    "emptyTitle": "Ningún pipeline",
+    "emptyHint": "Crea pipelines en YAML, al estilo de GitHub Actions, para hacer build y deploy en tus servidores.",
+    "neverRun": "Nunca ejecutado",
+    "auto": "automático",
+    "validation": "Validación",
+    "valid": "YAML válido",
+    "unknownTargets": "Conexiones no encontradas: {{names}}",
+    "touches": "Dónde se ejecuta",
+    "after": "después de {{jobs}}",
+    "triggersEnabled": "Disparadores automáticos",
+    "triggersHint": "La programación y el seguimiento del repositorio solo se disparan con North abierto.",
+    "noTriggers": "Agrega on.schedule u on.poll al YAML para usarlos.",
+    "save": "Guardar",
+    "saved": "Pipeline guardado",
+    "secretsHint": "Úsalos en el YAML como ${{ secrets.NOMBRE }}. Los valores quedan en la bóveda de este equipo y aparecen como *** en los logs.",
+    "noSecrets": "Ningún secret",
+    "noSecretsHint": "Referencia ${{ secrets.NOMBRE }} en el YAML para definir un valor aquí.",
+    "secretSet": "Guardado en la bóveda",
+    "secretMissing": "No definido",
+    "secretValue": "Valor",
+    "secretReplace": "Nuevo valor (reemplaza)",
+    "secretSaved": "Secret guardado",
+    "secretRemoved": "Secret eliminado",
+    "secretRemove": "Eliminar secret",
+    "tabs": {
+      "runs": "Ejecuciones",
+      "edit": "Editar",
+      "secrets": "Secrets"
+    },
+    "status": {
+      "queued": "En cola",
+      "running": "Ejecutando",
+      "success": "Éxito",
+      "failed": "Falló",
+      "cancelled": "Cancelado",
+      "skipped": "Omitido"
+    },
+    "trigger": {
+      "manual": "Manual",
+      "schedule": "Programado",
+      "poll": "Commit nuevo"
+    },
+    "issues": {
+      "syntax": "{{value}}",
+      "root": "se espera name, on y jobs",
+      "itemText": "cada elemento debe ser texto",
+      "textOrList": "se espera un texto o una lista",
+      "envMap": "se espera un mapa NOMBRE: valor",
+      "envName": "nombre inválido \"{{value}}\"",
+      "value": "falta el valor",
+      "condition": "usa success(), failure() o always()",
+      "positive": "se espera un número positivo",
+      "triggerForm": "\"{{value}}\" necesita configuración (usa la forma de mapa)",
+      "triggers": "se espera manual, schedule o poll",
+      "unknownTrigger": "disparador desconocido \"{{value}}\"",
+      "scheduleList": "se espera una lista de - cron: \"...\"",
+      "cron": "cron inválido \"{{value}}\"",
+      "poll": "se espera runs-on, path y branch",
+      "required": "obligatorio",
+      "step": "se espera name y run",
+      "unknownKey": "clave desconocida \"{{value}}\"",
+      "job": "se espera runs-on y steps",
+      "steps": "steps debe tener al menos un paso",
+      "jobs": "se necesita al menos un job",
+      "jobId": "id de job inválido \"{{value}}\"",
+      "unknownJob": "job desconocido \"{{value}}\"",
+      "cycle": "hay un ciclo entre los jobs"
+    }
   }
 }
