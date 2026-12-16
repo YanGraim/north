@@ -39,6 +39,8 @@ export type PipelineServiceDeps = {
   notify?: (pipelineName: string, run: PipelineRun) => void
   notifyApproval?: (pipelineName: string, jobName: string, message: string) => void
   now?: () => Date
+  /** A group's variables (workflow group variables), to override `env` per server. */
+  groupVariables?: (groupId: string) => Promise<Record<string, string>>
   /** After a successful run: e.g. read again the versions of the servers it touched. */
   afterSuccess?: (def: PipelineDefinition, connections: Connection[]) => void
 }
@@ -222,7 +224,25 @@ export class PipelineService {
     if (unset.length > 0) {
       throw new PipelineError('MISSING_SECRET', `Secrets sem valor: ${unset.join(', ')}`)
     }
-    return this.launch(store, pipeline, def, trigger, secrets, connections, inputs, author)
+    // Each server's group may replace the YAML's env defaults (e.g. another API_DIR).
+    const targetEnv = new Map<string, Record<string, string>>()
+    if (this.deps.groupVariables) {
+      for (const target of new Set(def.jobs.flatMap((j) => j.runsOn))) {
+        const c = resolveTarget(connections, target)
+        if (c) targetEnv.set(target, await this.deps.groupVariables(c.groupId).catch(() => ({})))
+      }
+    }
+    return this.launch(
+      store,
+      pipeline,
+      def,
+      trigger,
+      secrets,
+      connections,
+      inputs,
+      author,
+      (target) => targetEnv.get(target) ?? {}
+    )
   }
 
   private async launch(
@@ -233,7 +253,8 @@ export class PipelineService {
     secrets: Record<string, string>,
     connections: Connection[],
     inputs: Record<string, string>,
-    author: string | null
+    author: string | null,
+    targetEnv: (target: string) => Record<string, string> = () => ({})
   ): Promise<PipelineRun> {
     const leases: string[] = []
     const dirty = new Map<string, PipelineRunStep>()
@@ -254,6 +275,7 @@ export class PipelineService {
     const runner = new PipelineRunner(def, {
       secrets,
       inputs,
+      targetEnv,
       approve: (job, message, edit) =>
         new Promise<{ ok: boolean; value?: string }>((resolve) => {
           const active = this.active.get(runId)

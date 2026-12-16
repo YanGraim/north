@@ -175,7 +175,11 @@ export function registerIpcHandlers(): void {
   // Pipelines follow the workspace (SQLite or North Server); runs execute on this computer.
   registerPipelineHandlers(
     () => registry.pipelines(),
-    () => registry.inventory().connections.list()
+    () => registry.inventory().connections.list(),
+    async (groupId) =>
+      Object.fromEntries(
+        (await registry.workflows().variables.listByGroup(groupId)).map((v) => [v.key, v.value])
+      )
   )
   // VPN profiles live on this computer; an organization only says which one (REC-023).
   registerVpnHandlers(repositories, vault, monitor, {

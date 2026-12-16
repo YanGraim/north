@@ -73,10 +73,12 @@ export async function refreshAppVersions(
  */
 export function registerPipelineHandlers(
   store: () => PipelineStore,
-  connections: () => Promise<Connection[]>
+  connections: () => Promise<Connection[]>,
+  groupVariables?: (groupId: string) => Promise<Record<string, string>>
 ): PipelineService {
   service = new PipelineService({
     store,
+    groupVariables,
     targets: {
       connections,
       open: openTarget,

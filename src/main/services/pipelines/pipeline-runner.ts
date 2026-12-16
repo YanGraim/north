@@ -18,6 +18,11 @@ export type RunnerDeps = {
   openTarget: (target: string) => Promise<RemoteExecSession>
   secrets: Record<string, string>
   inputs?: Record<string, string>
+  /**
+   * Per-server overrides of the pipeline's `env` defaults: the variables of
+   * the target connection's group. Only keys the YAML declares in `env` apply.
+   */
+  targetEnv?: (target: string) => Record<string, string>
   /** Resolves true to run the job, false to cancel the run. Missing = always approved. */
   approve?: (
     job: PipelineJobDef,
@@ -280,7 +285,12 @@ export class PipelineRunner {
         const startedAt = new Date().toISOString()
         this.update(key, { status: 'running', startedAt })
         const buffer = new MaskedLineBuffer(this.secretValues, (t) => this.appendLog(key, t))
-        const env = { ...this.def.env, ...job.env, ...step.env }
+        const defaults = { ...this.def.env, ...job.env }
+        const override = this.deps.targetEnv?.(target) ?? {}
+        const env = { ...defaults, ...step.env }
+        for (const k of Object.keys(defaults)) {
+          if (Object.hasOwn(override, k) && !Object.hasOwn(step.env, k)) env[k] = override[k] ?? ''
+        }
         const ctx = this.context(env, job.id)
         const exports = Object.entries(env)
           .map(([k, v]) => `export ${k}=${shellQuote(expandPipelineExpressions(v, ctx))}`)

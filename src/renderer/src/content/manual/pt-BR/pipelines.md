@@ -68,7 +68,7 @@ Em **Novo**, escolha um ponto de partida:
 - **Deploy de branch com tag:** atualiza a API e o front numa branch (`develop` no servidor de dev, `release` nas homologações), roda as migrations e cria a mesma tag nos dois repositórios, como `release-4-12-007`. Com `on.poll`, roda sozinho quando entra commit novo.
 - **Produção a partir da homologação:** você escolhe o cliente. O North lê a tag `release-*` que está rodando na homologação dele, pede aprovação mostrando a release e os dois hashes, sugere `prod-<cliente>-4-12-007` (ou o próximo número livre, se o 007 já existir em produção), deixa você editar a tag sem repetir uma existente, cria a tag nos mesmos commits, faz backup validado do banco e só então faz o checkout da tag na produção, primeiro a API e depois o front.
 
-Ajuste os caminhos, os containers e os nomes das conexões no `env` e no `runs-on`. Criar tags pelo servidor exige que ele tenha permissão de push no repositório (o encaminhamento do agente SSH, como nos workflows, já resolve).
+Ajuste os caminhos, os containers e os nomes das conexões no `env` e no `runs-on`. Os valores do `env` são o padrão: se um cliente for diferente (por exemplo, a API em `/var/www/html/wmsapi`), crie no grupo do servidor dele uma variável com a mesma chave (`API_DIR`). Ela troca o padrão só nos jobs que rodam nesse servidor. Criar tags pelo servidor exige que ele tenha permissão de push no repositório (o encaminhamento do agente SSH, como nos workflows, já resolve).
 
 ## Secrets
 

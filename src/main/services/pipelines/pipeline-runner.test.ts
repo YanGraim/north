@@ -226,3 +226,30 @@ describe('inputs, outputs and approval', () => {
     expect(calls.some((c) => c.startsWith('b-prod'))).toBe(false)
   })
 })
+
+describe('env defaults per server', () => {
+  it("lets the server's group replace a declared env default, nothing else", async () => {
+    const def = parse(
+      'name: x\nenv:\n  API_DIR: /var/www/html/wms-api\njobs:\n  a:\n    runs-on: [dahuer-prod, acme-prod]\n    steps:\n      - run: echo dir=$API_DIR\n'
+    )
+    const scripts: Record<string, string> = {}
+    const runner = new PipelineRunner(def, {
+      secrets: {},
+      targetEnv: (t): Record<string, string> =>
+        t === 'dahuer-prod' ? { API_DIR: '/var/www/html/wmsapi', OTHER: 'no' } : {},
+      openTarget: async (target) => ({
+        async exec(cmd) {
+          if (!cmd.startsWith('cat ')) scripts[target] = cmd
+          return { exitCode: 0, stdout: '', stderr: '' }
+        },
+        async dispose() {}
+      }),
+      onStep: () => undefined,
+      onLog: () => undefined
+    })
+    expect(await runner.run()).toBe('success')
+    expect(scripts['dahuer-prod']).toContain("export API_DIR='/var/www/html/wmsapi'")
+    expect(scripts['dahuer-prod']).not.toContain('OTHER')
+    expect(scripts['acme-prod']).toContain("export API_DIR='/var/www/html/wms-api'")
+  })
+})
