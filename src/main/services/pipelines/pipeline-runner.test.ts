@@ -1,5 +1,12 @@
 import { cronMatches, parseCron } from '@shared/lib/cron'
-import { maskSecrets, PIPELINE_EXAMPLE, parsePipelineYaml } from '@shared/lib/pipeline-yaml'
+import { PIPELINE_TEMPLATES } from '@shared/lib/pipeline-templates'
+import {
+  maskSecrets,
+  PIPELINE_EXAMPLE,
+  parsePipelineYaml,
+  resolvePipelineInputs,
+  withResolvedTargets
+} from '@shared/lib/pipeline-yaml'
 import type { PipelineDefinition } from '@shared/types'
 import { describe, expect, it } from 'vitest'
 import type { RemoteExecSession } from '../workflows/remote-exec-service'
@@ -17,6 +24,7 @@ function fakeTarget(
 ) {
   return async (target: string): Promise<RemoteExecSession> => ({
     async exec(cmd, opts) {
+      if (cmd.startsWith('cat ')) return { exitCode: 0, stdout: '', stderr: '' }
       log.push(`${target}> ${cmd.split('\n').at(-1)}`)
       const r = behave(cmd, target)
       if (r.out) opts?.onStdout?.(r.out)
@@ -114,5 +122,107 @@ describe('PipelineRunner', () => {
 
   it('masks secrets split across chunks', () => {
     expect(maskSecrets('a hunter22 b', ['hunter22'])).toBe('a *** b')
+  })
+})
+
+describe('templates', () => {
+  it('every template parses', () => {
+    for (const [id, yaml] of Object.entries(PIPELINE_TEMPLATES)) {
+      const r = parsePipelineYaml(yaml)
+      expect(r.ok, `${id}: ${JSON.stringify(r.ok ? [] : r.issues)}`).toBe(true)
+    }
+  })
+})
+
+describe('inputs, outputs and approval', () => {
+  const yaml = [
+    'name: x',
+    'inputs:',
+    '  client:',
+    '    options: [a, b]',
+    'jobs:',
+    '  read:',
+    '    runs-on: ${{ inputs.client }}-homolog',
+    '    steps:',
+    '      - run: echo "sha=abc" >> $NORTH_OUTPUT',
+    '  deploy:',
+    '    needs: read',
+    '    approval: "deploy ${{ needs.read.outputs.sha }} to ${{ inputs.client }}"',
+    '    runs-on: ${{ inputs.client }}-prod',
+    '    steps:',
+    '      - run: echo ${{ needs.read.outputs.sha }}',
+    ''
+  ].join('\n')
+
+  it('validates inputs and resolves runs-on', () => {
+    const def = parse(yaml)
+    expect(resolvePipelineInputs(def.inputs, {}).missing).toEqual(['client'])
+    expect(resolvePipelineInputs(def.inputs, { client: 'z' }).missing).toEqual(['client'])
+    const resolved = withResolvedTargets(def, { client: 'a' })
+    expect(resolved.jobs.map((j) => j.runsOn[0])).toEqual(['a-homolog', 'a-prod'])
+  })
+
+  it('rejects unknown inputs and needs refs not in needs', () => {
+    expect(
+      parsePipelineYaml(
+        'name: x\njobs:\n  a:\n    runs-on: ${{ inputs.nope }}\n    steps: [{run: ls}]\n'
+      ).ok
+    ).toBe(false)
+    expect(
+      parsePipelineYaml(
+        'name: x\njobs:\n  a:\n    runs-on: s\n    steps: [{run: ls}]\n  b:\n    runs-on: s\n    steps: [{run: "echo ${{ needs.a.outputs.x }}"}]\n'
+      ).ok
+    ).toBe(false)
+  })
+
+  function outputTarget(calls: string[]) {
+    return async (target: string): Promise<RemoteExecSession> => {
+      let file = ''
+      return {
+        async exec(cmd) {
+          if (cmd.startsWith('cat ')) return { exitCode: 0, stdout: file, stderr: '' }
+          const last = cmd.split('\n').at(-1) ?? ''
+          calls.push(`${target}> ${last}`)
+          file = last.includes('NORTH_OUTPUT') ? 'sha=abc\n' : ''
+          return { exitCode: 0, stdout: '', stderr: '' }
+        },
+        async dispose() {}
+      }
+    }
+  }
+
+  it('passes outputs to later jobs and waits for approval', async () => {
+    const calls: string[] = []
+    const asked: string[] = []
+    const def = withResolvedTargets(parse(yaml), { client: 'a' })
+    const runner = new PipelineRunner(def, {
+      openTarget: outputTarget(calls),
+      secrets: {},
+      inputs: { client: 'a' },
+      approve: async (_job, message) => {
+        asked.push(message)
+        return true
+      },
+      onStep: () => {},
+      onLog: () => {}
+    })
+    expect(await runner.run()).toBe('success')
+    expect(asked).toEqual(['deploy abc to a'])
+    expect(calls.at(-1)).toBe('a-prod> echo abc')
+  })
+
+  it('a rejected approval cancels the run', async () => {
+    const calls: string[] = []
+    const def = withResolvedTargets(parse(yaml), { client: 'b' })
+    const runner = new PipelineRunner(def, {
+      openTarget: outputTarget(calls),
+      secrets: {},
+      inputs: { client: 'b' },
+      approve: async () => false,
+      onStep: () => {},
+      onLog: () => {}
+    })
+    expect(await runner.run()).toBe('cancelled')
+    expect(calls.some((c) => c.startsWith('b-prod'))).toBe(false)
   })
 })

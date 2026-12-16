@@ -35,6 +35,39 @@ jobs:
 - **`if`:** `success()` (por defecto), `failure()` (solo si algo falló antes) o `always()`, por ejemplo para limpieza.
 - **`timeout-minutes`** y **`continue-on-error: true`** valen por paso o por job.
 
+## Parámetros, salidas y aprobación
+
+```yaml
+inputs:
+  client:
+    description: Cliente
+    options: [cliente-a, cliente-b]
+jobs:
+  read:
+    runs-on: ${{ inputs.client }}-homolog
+    steps:
+      - run: echo "sha=$(git -C /app rev-parse HEAD)" >> "$NORTH_OUTPUT"
+  deploy:
+    needs: read
+    approval: "¿Desplegar ${{ needs.read.outputs.sha }} en ${{ inputs.client }}?"
+    runs-on: ${{ inputs.client }}-prod
+    steps:
+      - run: git -C /app checkout ${{ needs.read.outputs.sha }}
+```
+
+- **`inputs`:** al hacer clic en **Ejecutar**, North pide los valores. Con `options` se vuelve una lista de opciones. Usa `${{ inputs.X }}` en cualquier lugar, incluso en `runs-on`.
+- **Salidas:** un paso escribe `nombre=valor` en el archivo `$NORTH_OUTPUT`, y los jobs siguientes leen `${{ needs.<job>.outputs.nombre }}`. El job debe estar en `needs`.
+- **`approval`:** el pipeline se detiene antes del job y muestra el mensaje, con Aprobar y Rechazar, además de una notificación. Rechazar cancela la ejecución.
+
+## Plantillas
+
+En **Nuevo**, elige un punto de partida:
+
+- **Deploy de rama con tag:** actualiza la API y el front en una rama (`develop` en el servidor de dev, `release` en las homologaciones), ejecuta las migraciones y crea el mismo tag en los dos repositorios, como `release-4-12-007`. Con `on.poll` se ejecuta solo cuando entra un commit nuevo.
+- **Producción desde homologación:** eliges el cliente. North lee el tag `release-*` que corre en la homologación de ese cliente, pide aprobación mostrando el tag y los dos hashes, crea `prod-<cliente>-4-12-007` en los mismos commits, hace un backup validado de la base y solo entonces hace checkout del tag en producción, primero la API y luego el front.
+
+Ajusta rutas, contenedores y nombres de conexiones en `env` y `runs-on`. Crear tags desde el servidor exige permiso de push en el repositorio (el reenvío del agente SSH, como en los workflows, lo resuelve).
+
 ## Secrets
 
 Usa `${{ secrets.NOMBRE }}` en el YAML y define el valor en la pestaña **Secrets**. Los valores quedan en la bóveda de este equipo y nunca aparecen en claro: en los logs se convierten en `***`.

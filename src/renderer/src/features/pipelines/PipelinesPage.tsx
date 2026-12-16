@@ -2,7 +2,28 @@ import { ConfirmDeleteDialog } from '@renderer/components/ConfirmDeleteDialog'
 import { EmptyState } from '@renderer/components/EmptyState'
 import { StatusPill } from '@renderer/components/StatusPill'
 import { Button } from '@renderer/components/ui/button'
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle
+} from '@renderer/components/ui/dialog'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger
+} from '@renderer/components/ui/dropdown-menu'
 import { Input } from '@renderer/components/ui/input'
+import { Label } from '@renderer/components/ui/label'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue
+} from '@renderer/components/ui/select'
 import { toast } from '@renderer/components/ui/sonner'
 import { Switch } from '@renderer/components/ui/switch'
 import {
@@ -17,8 +38,9 @@ import {
   useSetPipelineSecret
 } from '@renderer/hooks/use-pipelines'
 import { cn } from '@renderer/lib/utils'
-import { PIPELINE_EXAMPLE, parsePipelineYaml } from '@shared/lib/pipeline-yaml'
-import type { Pipeline } from '@shared/types'
+import { PIPELINE_TEMPLATES, type PipelineTemplateId } from '@shared/lib/pipeline-templates'
+import { parsePipelineYaml, resolvePipelineInputs } from '@shared/lib/pipeline-yaml'
+import type { Pipeline, PipelineInputDef } from '@shared/types'
 import { KeyRound, Play, Plus, Trash2, Workflow } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -31,6 +53,85 @@ const NEW = '__new__'
 function errorText(err: unknown): string {
   const msg = err instanceof Error ? err.message : String(err)
   return msg.replace(/^Error invoking remote method '[^']+': (?:\w*Error: )?/, '')
+}
+
+function RunInputsDialog({
+  defs,
+  pending,
+  onClose,
+  onRun
+}: {
+  defs: PipelineInputDef[]
+  pending: boolean
+  onClose: () => void
+  onRun: (values: Record<string, string>) => void
+}): React.JSX.Element {
+  const { t } = useTranslation()
+  const [values, setValues] = useState<Record<string, string>>(() =>
+    Object.fromEntries(defs.map((d) => [d.id, d.default ?? '']))
+  )
+  const { missing } = resolvePipelineInputs(defs, values)
+  return (
+    <Dialog open onOpenChange={(open) => !open && onClose()}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>{t('pipelines.inputsTitle')}</DialogTitle>
+        </DialogHeader>
+        <form
+          className="flex flex-col gap-4"
+          onSubmit={(e) => {
+            e.preventDefault()
+            if (missing.length === 0) onRun(values)
+          }}
+        >
+          {defs.map((d) => (
+            <div key={d.id} className="flex flex-col gap-1.5">
+              <Label htmlFor={`pipeline-input-${d.id}`}>{d.description}</Label>
+              {d.options.length > 0 ? (
+                <Select
+                  value={values[d.id] || undefined}
+                  onValueChange={(v) => setValues((o) => ({ ...o, [d.id]: v }))}
+                >
+                  <SelectTrigger
+                    id={`pipeline-input-${d.id}`}
+                    data-testid={`pipeline-input-${d.id}`}
+                  >
+                    <SelectValue placeholder={t('pipelines.choose')} />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {d.options.map((o) => (
+                      <SelectItem key={o} value={o}>
+                        {o}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              ) : (
+                <Input
+                  id={`pipeline-input-${d.id}`}
+                  value={values[d.id] ?? ''}
+                  onChange={(e) => setValues((o) => ({ ...o, [d.id]: e.target.value }))}
+                  data-testid={`pipeline-input-${d.id}`}
+                />
+              )}
+            </div>
+          ))}
+          <DialogFooter>
+            <Button type="button" variant="outline" onClick={onClose}>
+              {t('pipelines.cancel')}
+            </Button>
+            <Button
+              type="submit"
+              disabled={pending || missing.length > 0}
+              data-testid="pipeline-run-confirm"
+            >
+              <Play /> {t('pipelines.run')}
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  )
 }
 
 function missingSecrets(p: Pipeline): string[] {
@@ -97,13 +198,15 @@ function RunsTab({ pipeline }: { pipeline: Pipeline }): React.JSX.Element {
 
 function EditTab({
   pipeline,
+  template,
   onSaved
 }: {
   pipeline: Pipeline | null
+  template: PipelineTemplateId
   onSaved: (p: Pipeline) => void
 }): React.JSX.Element {
   const { t } = useTranslation()
-  const [yaml, setYaml] = useState(pipeline?.yaml ?? PIPELINE_EXAMPLE)
+  const [yaml, setYaml] = useState(pipeline?.yaml ?? PIPELINE_TEMPLATES[template])
   const [triggers, setTriggers] = useState(pipeline?.triggersEnabled ?? false)
   const save = useSavePipeline()
   const connections = usePipelineConnections()
@@ -114,6 +217,7 @@ function EditTab({
   const unknownTargets = def
     ? [...new Set(def.jobs.flatMap((j) => j.runsOn))].filter(
         (r) =>
+          !r.includes('${{') &&
           !(connections.data ?? []).some(
             (c) => c.id === r || c.name.trim().toLowerCase() === r.trim().toLowerCase()
           )
@@ -308,17 +412,40 @@ export function PipelinesPage(): React.JSX.Element {
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [tab, setTab] = useState<Tab>('runs')
   const [confirmDelete, setConfirmDelete] = useState(false)
+  const [template, setTemplate] = useState<PipelineTemplateId>('example')
+  const [asking, setAsking] = useState<{ pipeline: Pipeline; defs: PipelineInputDef[] } | null>(
+    null
+  )
   const list = pipelines.data ?? []
   const selected =
     selectedId === NEW ? null : (list.find((p) => p.id === selectedId) ?? list[0] ?? null)
   const creating = selectedId === NEW || (list.length === 0 && selectedId !== null)
   const last = new Map((lastRuns.data ?? []).map((r) => [r.pipelineId, r]))
 
+  const launch = (p: Pipeline, inputs: Record<string, string>): void => {
+    run.mutate(
+      { id: p.id, inputs },
+      {
+        onSuccess: () => {
+          setAsking(null)
+          setTab('runs')
+        },
+        onError: (e) => toast.error(errorText(e))
+      }
+    )
+  }
   const start = (p: Pipeline): void => {
-    run.mutate(p.id, {
-      onSuccess: () => setTab('runs'),
-      onError: (e) => toast.error(errorText(e))
-    })
+    const parsed = parsePipelineYaml(p.yaml)
+    if (parsed.ok && parsed.definition.inputs.length > 0) {
+      setAsking({ pipeline: p, defs: parsed.definition.inputs })
+      return
+    }
+    launch(p, {})
+  }
+  const createFrom = (id: PipelineTemplateId): void => {
+    setTemplate(id)
+    setSelectedId(NEW)
+    setTab('edit')
   }
 
   return (
@@ -330,18 +457,31 @@ export function PipelinesPage(): React.JSX.Element {
       <aside className="flex w-[300px] shrink-0 flex-col border-r border-border bg-surface/60">
         <div className="flex items-center gap-2 border-b border-border p-4">
           <h1 className="text-lg font-semibold">{t('pipelines.title')}</h1>
-          <Button
-            size="xs"
-            variant="secondary"
-            className="ml-auto"
-            onClick={() => {
-              setSelectedId(NEW)
-              setTab('edit')
-            }}
-            data-testid="pipeline-new"
-          >
-            <Plus /> {t('pipelines.new')}
-          </Button>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button size="xs" variant="secondary" className="ml-auto" data-testid="pipeline-new">
+                <Plus /> {t('pipelines.new')}
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-72">
+              {(Object.keys(PIPELINE_TEMPLATES) as PipelineTemplateId[]).map((id) => (
+                <DropdownMenuItem
+                  key={id}
+                  onSelect={() => createFrom(id)}
+                  data-testid={`pipeline-template-${id}`}
+                >
+                  <span className="flex flex-col">
+                    <span className="text-[13px] font-medium">
+                      {t(`pipelines.templates.${id}.title`)}
+                    </span>
+                    <span className="text-xs text-muted">
+                      {t(`pipelines.templates.${id}.hint`)}
+                    </span>
+                  </span>
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
         <ul className="flex-1 overflow-y-auto p-2" data-testid="pipeline-list">
           {list.map((p) => {
@@ -385,10 +525,7 @@ export function PipelinesPage(): React.JSX.Element {
             title={t('pipelines.emptyTitle')}
             description={t('pipelines.emptyHint')}
             actionLabel={t('pipelines.new')}
-            onAction={() => {
-              setSelectedId(NEW)
-              setTab('edit')
-            }}
+            onAction={() => createFrom('example')}
           />
         ) : (
           <>
@@ -442,8 +579,9 @@ export function PipelinesPage(): React.JSX.Element {
             <div className="min-h-0 flex-1">
               {creating || tab === 'edit' ? (
                 <EditTab
-                  key={selected?.id ?? NEW}
+                  key={creating ? `${NEW}-${template}` : (selected?.id ?? NEW)}
                   pipeline={creating ? null : selected}
+                  template={template}
                   onSaved={(p) => {
                     setSelectedId(p.id)
                     if (creating) setTab(missingSecrets(p).length > 0 ? 'secrets' : 'runs')
@@ -458,6 +596,14 @@ export function PipelinesPage(): React.JSX.Element {
           </>
         )}
       </div>
+      {asking ? (
+        <RunInputsDialog
+          defs={asking.defs}
+          pending={run.isPending}
+          onClose={() => setAsking(null)}
+          onRun={(values) => launch(asking.pipeline, values)}
+        />
+      ) : null}
       {selected ? (
         <ConfirmDeleteDialog
           open={confirmDelete}

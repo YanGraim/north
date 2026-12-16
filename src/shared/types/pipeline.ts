@@ -26,6 +26,8 @@ export const PipelineJobDefSchema = z.object({
   env: z.record(z.string(), z.string()),
   if: PipelineConditionSchema,
   timeoutMinutes: z.number().positive().nullable(),
+  /** Pause before the job until someone approves; the text may use ${{ }} expressions. */
+  approval: z.string().nullable(),
   steps: z.array(PipelineStepDefSchema).min(1)
 })
 export type PipelineJobDef = z.infer<typeof PipelineJobDefSchema>
@@ -38,8 +40,18 @@ export const PipelinePollSchema = z.object({
 })
 export type PipelinePoll = z.infer<typeof PipelinePollSchema>
 
+export const PipelineInputDefSchema = z.object({
+  id: z.string().regex(KEY),
+  description: z.string(),
+  options: z.array(z.string()),
+  default: z.string().nullable(),
+  required: z.boolean()
+})
+export type PipelineInputDef = z.infer<typeof PipelineInputDefSchema>
+
 export const PipelineDefinitionSchema = z.object({
   name: z.string().min(1),
+  inputs: z.array(PipelineInputDefSchema),
   env: z.record(z.string(), z.string()),
   schedule: z.array(z.string()),
   poll: PipelinePollSchema.nullable(),
@@ -74,6 +86,9 @@ export type PipelineIssueCode =
   | 'jobId'
   | 'unknownJob'
   | 'cycle'
+  | 'input'
+  | 'unknownInput'
+  | 'needsRef'
 
 export const PipelineIssueSchema = z.object({
   /** English, for logs and the main process. */
@@ -153,9 +168,24 @@ export const PipelineRunSchema = z.object({
   status: PipelineRunStatusSchema,
   startedAt: z.string(),
   finishedAt: z.string().nullable(),
-  error: z.string().nullable()
+  error: z.string().nullable(),
+  inputs: z.record(z.string(), z.string()),
+  /** Set while the run waits for someone to approve a job (memory only). */
+  pendingApproval: z.object({ jobId: z.string(), message: z.string() }).nullable()
 })
 export type PipelineRun = z.infer<typeof PipelineRunSchema>
+
+export const RunPipelineInputSchema = z.object({
+  id: IdSchema,
+  inputs: z.record(z.string().max(100), z.string().max(1000)).default({})
+})
+export type RunPipelineInput = z.infer<typeof RunPipelineInputSchema>
+
+export const ApprovePipelineRunInputSchema = z.object({
+  runId: IdSchema,
+  approved: z.boolean()
+})
+export type ApprovePipelineRunInput = z.infer<typeof ApprovePipelineRunInputSchema>
 
 export type PipelineRunDetail = PipelineRun & {
   definition: PipelineDefinition

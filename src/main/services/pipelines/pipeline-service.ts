@@ -1,6 +1,10 @@
 import { randomUUID } from 'node:crypto'
 import { cronMatches, parseCron } from '@shared/lib/cron'
-import { parsePipelineYaml } from '@shared/lib/pipeline-yaml'
+import {
+  parsePipelineYaml,
+  resolvePipelineInputs,
+  withResolvedTargets
+} from '@shared/lib/pipeline-yaml'
 import { shellQuote } from '@shared/lib/shell-quote'
 import type {
   Connection,
@@ -33,10 +37,15 @@ export type PipelineServiceDeps = {
   targets: PipelineTargetOpener
   emit: (runId: string, pipelineId: string, event: PipelineRunEvent) => void
   notify?: (pipelineName: string, run: PipelineRun) => void
+  notifyApproval?: (pipelineName: string, jobName: string, message: string) => void
   now?: () => Date
 }
 
-type Active = { runner: PipelineRunner; pipelineId: string }
+type Active = {
+  runner: PipelineRunner
+  pipelineId: string
+  approval?: { jobId: string; message: string; resolve: (ok: boolean) => void } | null
+}
 
 /** Persist step logs at most this often while a step streams. */
 const SAVE_EVERY_MS = 2000
@@ -45,6 +54,7 @@ export class PipelineError extends Error {
   constructor(
     readonly code:
       | 'INVALID_YAML'
+      | 'MISSING_INPUT'
       | 'NOT_FOUND'
       | 'ALREADY_RUNNING'
       | 'MISSING_SECRET'
@@ -135,7 +145,11 @@ export class PipelineService {
     return [...this.active.values()].some((a) => a.pipelineId === pipelineId)
   }
 
-  async start(pipelineId: string, trigger: PipelineTrigger): Promise<PipelineRun> {
+  async start(
+    pipelineId: string,
+    trigger: PipelineTrigger,
+    givenInputs: Record<string, string> = {}
+  ): Promise<PipelineRun> {
     const pipeline = this.deps.repo.get(pipelineId)
     if (!pipeline) throw new PipelineError('NOT_FOUND', 'Pipeline não encontrado')
     if (this.isRunning(pipelineId)) {
@@ -143,7 +157,14 @@ export class PipelineService {
     }
     const parsed = parsePipelineYaml(pipeline.yaml)
     if (!parsed.ok) throw new PipelineError('INVALID_YAML', 'O YAML salvo tem erros')
-    const def = parsed.definition
+    const { values: inputs, missing: badInputs } = resolvePipelineInputs(
+      parsed.definition.inputs,
+      givenInputs
+    )
+    if (badInputs.length > 0) {
+      throw new PipelineError('MISSING_INPUT', `Parâmetros inválidos: ${badInputs.join(', ')}`)
+    }
+    const def = withResolvedTargets(parsed.definition, inputs)
 
     const refs = this.deps.repo.secretRefs(pipelineId)
     const missing = def.secrets.filter((n) => !refs[n] || !this.deps.vault.hasSecret(refs[n]))
@@ -165,7 +186,7 @@ export class PipelineService {
       const ref = refs[name]
       if (ref) secrets[name] = this.deps.vault.resolveSecret(ref)
     }
-    return this.launch(pipeline, def, trigger, secrets, connections)
+    return this.launch(pipeline, def, trigger, secrets, connections, inputs)
   }
 
   private launch(
@@ -173,7 +194,8 @@ export class PipelineService {
     def: PipelineDefinition,
     trigger: PipelineTrigger,
     secrets: Record<string, string>,
-    connections: Connection[]
+    connections: Connection[],
+    inputs: Record<string, string>
   ): PipelineRun {
     const leases: string[] = []
     const dirty = new Map<string, PipelineRunStep>()
@@ -184,6 +206,18 @@ export class PipelineService {
     }
     const runner = new PipelineRunner(def, {
       secrets,
+      inputs,
+      approve: (job, message) =>
+        new Promise<boolean>((resolve) => {
+          const active = this.active.get(runId)
+          if (!active) return resolve(false)
+          active.approval = { jobId: job.id, message, resolve }
+          const run = this.currentRun(runId)
+          if (run) {
+            this.deps.emit(runId, pipeline.id, { type: 'run', run })
+            this.deps.notifyApproval?.(pipeline.name, job.name, message)
+          }
+        }),
       openTarget: async (target) => {
         const connection = resolveTarget(connections, target)
         if (!connection) throw new Error(`Conexão "${target}" não encontrada`)
@@ -203,7 +237,7 @@ export class PipelineService {
         this.deps.emit(runId, pipeline.id, { type: 'log', key, chunk })
       }
     })
-    const run = this.deps.repo.createRun(pipeline.id, trigger, def, runner.snapshot())
+    const run = this.deps.repo.createRun(pipeline.id, trigger, def, runner.snapshot(), inputs)
     runId = run.id
     this.active.set(run.id, { runner, pipelineId: pipeline.id })
     this.deps.emit(run.id, pipeline.id, { type: 'run', run })
@@ -233,11 +267,36 @@ export class PipelineService {
   async cancel(runId: string): Promise<boolean> {
     const a = this.active.get(runId)
     if (!a) return false
+    a.approval?.resolve(false)
     await a.runner.cancel()
     return true
   }
 
+  /** Answers a pending approval; false if nothing was waiting. */
+  approve(runId: string, approved: boolean): boolean {
+    const a = this.active.get(runId)
+    const pending = a?.approval
+    if (!a || !pending) return false
+    a.approval = null
+    pending.resolve(approved)
+    const run = this.currentRun(runId)
+    if (run) this.deps.emit(runId, a.pipelineId, { type: 'run', run })
+    return true
+  }
+
+  /** The stored run plus what only lives in memory (pending approval). */
+  currentRun(runId: string): PipelineRun | null {
+    const run = this.deps.repo.getRun(runId)
+    if (!run) return null
+    const a = this.active.get(runId)
+    return {
+      ...run,
+      pendingApproval: a?.approval ? { jobId: a.approval.jobId, message: a.approval.message } : null
+    }
+  }
+
   async cancelAll(): Promise<void> {
+    for (const a of this.active.values()) a.approval?.resolve(false)
     await Promise.all([...this.active.values()].map((a) => a.runner.cancel()))
   }
 

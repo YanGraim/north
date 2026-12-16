@@ -2,6 +2,7 @@ import { isMap, isScalar, isSeq, LineCounter, type Node, parseDocument, type YAM
 import type {
   PipelineCondition,
   PipelineDefinition,
+  PipelineInputDef,
   PipelineIssue,
   PipelineIssueCode,
   PipelineJobDef,
@@ -62,7 +63,10 @@ const ISSUE_TEXT: Record<PipelineIssueCode, string> = {
   jobs: 'at least one job is required',
   jobId: 'invalid job id "{{value}}"',
   unknownJob: 'unknown job "{{value}}"',
-  cycle: 'there is a cycle between jobs'
+  cycle: 'there is a cycle between jobs',
+  input: 'expected description, options, default or required',
+  unknownInput: 'unknown input "{{value}}"',
+  needsRef: '"{{value}}" must be listed in needs'
 }
 
 class Collector {
@@ -264,8 +268,48 @@ function parseJob(
     env: envMap(get(node, 'env'), c),
     if: condition(get(node, 'if'), c),
     timeoutMinutes: minutes(get(node, 'timeout-minutes'), c, 'timeout-minutes'),
+    approval: approvalText(get(node, 'approval')),
     steps
   }
+}
+
+function approvalText(node: unknown): string | null {
+  if (node == null) return null
+  const t = scalarText(node)
+  if (t === 'false') return null
+  if (t === 'true' || t == null) return ''
+  return t
+}
+
+function parseInputs(node: unknown, c: Collector): PipelineInputDef[] {
+  const out: PipelineInputDef[] = []
+  if (node == null) return out
+  if (!isMap(node)) {
+    c.add('inputs', 'input', node as Node)
+    return out
+  }
+  for (const pair of node.items) {
+    const id = scalarText(pair.key)
+    if (!id || !KEY.test(id)) {
+      c.add('inputs', 'envName', pair.key as Node, id ?? '')
+      continue
+    }
+    const v = pair.value
+    if (v != null && !isMap(v)) {
+      c.add(`inputs.${id}`, 'input', v as Node)
+      continue
+    }
+    const options = v ? stringList(get(v, 'options'), c, `inputs.${id}.options`) : []
+    const def = v ? scalarText(get(v, 'default')) : null
+    out.push({
+      id,
+      description: (v && scalarText(get(v, 'description'))) || id,
+      options,
+      default: def,
+      required: v ? scalarText(get(v, 'required')) !== 'false' : true
+    })
+  }
+  return out
 }
 
 /** Throws nothing: returns issues with 1-based line numbers when it can. */
@@ -295,6 +339,7 @@ export function parsePipelineYaml(text: string): PipelineParseResult {
   if (!name) c.add('name', 'required', root)
   const triggers = parseTriggers(get(root, 'on'), c)
   const env = envMap(get(root, 'env'), c)
+  const inputs = parseInputs(get(root, 'inputs'), c)
 
   const jobsNode = get(root, 'jobs')
   const jobs: PipelineJobDef[] = []
@@ -325,6 +370,17 @@ export function parsePipelineYaml(text: string): PipelineParseResult {
         )
     }
   }
+  const inputIds = new Set(inputs.map((i) => i.id))
+  for (const m of text.matchAll(/\$\{\{\s*inputs\.([A-Za-z_][A-Za-z0-9_-]*)\s*\}\}/g)) {
+    if (m[1] && !inputIds.has(m[1])) c.add('inputs', 'unknownInput', root, m[1])
+  }
+  for (const job of jobs) {
+    const raw = JSON.stringify(job)
+    for (const m of raw.matchAll(/\$\{\{\s*needs\.([A-Za-z_][A-Za-z0-9_-]*)\./g)) {
+      if (m[1] && !job.needs.includes(m[1]))
+        c.add(`jobs.${job.id}`, 'needsRef', needsNodes.get(job.id) ?? (jobsNode as Node), m[1])
+    }
+  }
   if (c.issues.length === 0 && jobLayers(jobs) == null) {
     c.add('jobs', 'cycle', jobsNode as Node)
   }
@@ -334,6 +390,7 @@ export function parsePipelineYaml(text: string): PipelineParseResult {
   for (const m of text.matchAll(SECRET_REF)) if (m[1]) secrets.add(m[1])
   const definition: PipelineDefinition = {
     name,
+    inputs,
     env,
     schedule: triggers.schedule,
     poll: triggers.poll,
@@ -357,15 +414,58 @@ export function jobLayers(jobs: Pick<PipelineJobDef, 'id' | 'needs'>[]): string[
   return layers
 }
 
-/** Replaces ${{ secrets.X }} and ${{ env.X }}; unknown refs become empty. */
-export function expandPipelineExpressions(
-  text: string,
-  ctx: { secrets: Record<string, string>; env: Record<string, string> }
-): string {
+export type ExpressionContext = {
+  secrets: Record<string, string>
+  env: Record<string, string>
+  inputs?: Record<string, string>
+  /** needs.<job>.outputs.<name> */
+  needs?: Record<string, Record<string, string>>
+}
+
+/** Replaces ${{ secrets|env|inputs.X }} and ${{ needs.J.outputs.X }}; unknown refs become empty. */
+export function expandPipelineExpressions(text: string, ctx: ExpressionContext): string {
   return text.replace(
-    /\$\{\{\s*(secrets|env)\.([A-Za-z_][A-Za-z0-9_-]*)\s*\}\}/g,
-    (_m, scope: 'secrets' | 'env', key: string) => ctx[scope][key] ?? ''
+    /\$\{\{\s*(secrets|env|inputs|needs)\.([A-Za-z_][A-Za-z0-9_-]*)(?:\.outputs\.([A-Za-z_][A-Za-z0-9_-]*))?\s*\}\}/g,
+    (_m, scope: string, key: string, out: string | undefined) => {
+      if (scope === 'needs') return out ? (ctx.needs?.[key]?.[out] ?? '') : ''
+      if (scope === 'inputs') return ctx.inputs?.[key] ?? ''
+      return (scope === 'secrets' ? ctx.secrets : ctx.env)[key] ?? ''
+    }
   )
+}
+
+/** Values for a run: given ones, else defaults; errors for missing required or bad options. */
+export function resolvePipelineInputs(
+  defs: PipelineInputDef[],
+  given: Record<string, string>
+): { values: Record<string, string>; missing: string[] } {
+  const values: Record<string, string> = {}
+  const missing: string[] = []
+  for (const d of defs) {
+    const v = (given[d.id] ?? d.default ?? '').trim()
+    if ((d.required && !v) || (v && d.options.length > 0 && !d.options.includes(v))) {
+      missing.push(d.id)
+      continue
+    }
+    values[d.id] = v
+  }
+  return { values, missing }
+}
+
+/** The definition with `runs-on` expanded for these inputs (run time). */
+export function withResolvedTargets(
+  def: PipelineDefinition,
+  inputs: Record<string, string>
+): PipelineDefinition {
+  return {
+    ...def,
+    jobs: def.jobs.map((j) => ({
+      ...j,
+      runsOn: j.runsOn.map((r) =>
+        expandPipelineExpressions(r, { secrets: {}, env: def.env, inputs })
+      )
+    }))
+  }
 }
 
 /** Replaces every secret value (and its lines) in log text with ***. */

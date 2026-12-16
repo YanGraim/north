@@ -96,7 +96,7 @@ export function mockPipelines(connectionNames: () => Array<{ id: string; name: s
         : p.secretNames.filter((n) => n !== input.name)
       return { ...p }
     },
-    run: async (id: string) => {
+    run: async ({ id, inputs }: { id: string; inputs: Record<string, string> }) => {
       const p = pipelines.find((x) => x.id === id)
       const r = p ? parsePipelineYaml(p.yaml) : null
       if (!p || !r?.ok) throw new Error('not found')
@@ -108,6 +108,8 @@ export function mockPipelines(connectionNames: () => Array<{ id: string; name: s
         startedAt: new Date().toISOString(),
         finishedAt: null,
         error: null,
+        inputs,
+        pendingApproval: null,
         definition: r.definition,
         steps: initialSteps(r.definition)
       }
@@ -144,6 +146,7 @@ export function mockPipelines(connectionNames: () => Array<{ id: string; name: s
       return strip(detail)
     },
     cancel: async () => true,
+    approve: async () => true,
     runs: async (pipelineId: string) => runs.filter((r) => r.pipelineId === pipelineId).map(strip),
     lastRuns: async () => {
       const seen = new Set<string>()

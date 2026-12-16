@@ -35,6 +35,39 @@ jobs:
 - **`if`:** `success()` (default), `failure()` (only if something failed before) or `always()`, e.g. for cleanup.
 - **`timeout-minutes`** and **`continue-on-error: true`** work per step or per job.
 
+## Inputs, outputs and approval
+
+```yaml
+inputs:
+  client:
+    description: Client
+    options: [client-a, client-b]
+jobs:
+  read:
+    runs-on: ${{ inputs.client }}-homolog
+    steps:
+      - run: echo "sha=$(git -C /app rev-parse HEAD)" >> "$NORTH_OUTPUT"
+  deploy:
+    needs: read
+    approval: "Deploy ${{ needs.read.outputs.sha }} to ${{ inputs.client }}?"
+    runs-on: ${{ inputs.client }}-prod
+    steps:
+      - run: git -C /app checkout ${{ needs.read.outputs.sha }}
+```
+
+- **`inputs`:** when you click **Run**, North asks for the values. With `options` it becomes a choice list. Use `${{ inputs.X }}` anywhere, `runs-on` included.
+- **Outputs:** a step writes `name=value` to the `$NORTH_OUTPUT` file, and later jobs read `${{ needs.<job>.outputs.name }}`. The job must be in `needs`.
+- **`approval`:** the pipeline stops before the job and shows the message, with Approve and Reject, plus a notification. Rejecting cancels the run.
+
+## Templates
+
+Under **New**, pick a starting point:
+
+- **Branch deploy with tag:** updates the API and front on a branch (`develop` on the dev server, `release` on homologation servers), runs migrations and creates the same tag in both repos, like `release-4-12-007`. With `on.poll` it runs by itself when a new commit lands.
+- **Production from homologation:** you choose the client. North reads the `release-*` tag running on that client's homologation, asks for approval showing the tag and both hashes, creates `prod-<client>-4-12-007` on the same commits, takes a validated database backup and only then checks out the tag in production, API first and then the front.
+
+Adjust paths, containers and connection names in `env` and `runs-on`. Creating tags from the server needs push access to the repository (SSH agent forwarding, as in workflows, covers it).
+
 ## Secrets
 
 Use `${{ secrets.NAME }}` in the YAML and set the value in the **Secrets** tab. Values stay in this computer's vault and never show in plain text: in logs they become `***`.

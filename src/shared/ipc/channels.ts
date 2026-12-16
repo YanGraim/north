@@ -272,6 +272,7 @@ export const IpcChannels = {
   PIPELINES_SET_SECRET: 'pipelines:set-secret',
   PIPELINES_RUN: 'pipelines:run',
   PIPELINES_CANCEL: 'pipelines:cancel',
+  PIPELINES_APPROVE: 'pipelines:approve',
   PIPELINES_RUNS: 'pipelines:runs',
   PIPELINES_LAST_RUNS: 'pipelines:last-runs',
   PIPELINES_RUN_DETAIL: 'pipelines:run-detail',

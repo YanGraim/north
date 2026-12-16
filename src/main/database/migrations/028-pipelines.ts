@@ -23,6 +23,7 @@ export const migration028Pipelines: Migration = {
         trigger TEXT NOT NULL,
         status TEXT NOT NULL,
         definition TEXT NOT NULL,
+        inputs TEXT NOT NULL DEFAULT '{}',
         error TEXT,
         started_at TEXT NOT NULL,
         finished_at TEXT

@@ -77,6 +77,7 @@ import type {
   ApiRequest,
   ApiRequestHistoryEntry,
   ApiVariablePublic,
+  ApprovePipelineRunInput,
   Client,
   Connection,
   ConnectionHealthEvent,
@@ -120,6 +121,7 @@ import type {
   PipelineRunEventPayload,
   RecordConnectionInput,
   RevealSecretInput,
+  RunPipelineInput,
   SavePipelineInput,
   SearchIndexItem,
   SerialPortInfo,
@@ -922,7 +924,8 @@ export interface IpcInvokeMap {
   [IpcChannels.PIPELINES_SAVE]: { args: [input: SavePipelineInput]; result: Pipeline }
   [IpcChannels.PIPELINES_DELETE]: { args: [id: string]; result: boolean }
   [IpcChannels.PIPELINES_SET_SECRET]: { args: [input: SetPipelineSecretInput]; result: Pipeline }
-  [IpcChannels.PIPELINES_RUN]: { args: [id: string]; result: PipelineRun }
+  [IpcChannels.PIPELINES_RUN]: { args: [input: RunPipelineInput]; result: PipelineRun }
+  [IpcChannels.PIPELINES_APPROVE]: { args: [input: ApprovePipelineRunInput]; result: boolean }
   [IpcChannels.PIPELINES_CANCEL]: { args: [runId: string]; result: boolean }
   [IpcChannels.PIPELINES_RUNS]: { args: [pipelineId: string]; result: PipelineRun[] }
   [IpcChannels.PIPELINES_LAST_RUNS]: { args: []; result: PipelineRun[] }
@@ -1350,7 +1353,8 @@ export interface NorthApi {
     save: (input: SavePipelineInput) => Promise<Pipeline>
     delete: (id: string) => Promise<boolean>
     setSecret: (input: SetPipelineSecretInput) => Promise<Pipeline>
-    run: (id: string) => Promise<PipelineRun>
+    run: (input: RunPipelineInput) => Promise<PipelineRun>
+    approve: (input: ApprovePipelineRunInput) => Promise<boolean>
     cancel: (runId: string) => Promise<boolean>
     runs: (pipelineId: string) => Promise<PipelineRun[]>
     lastRuns: () => Promise<PipelineRun[]>

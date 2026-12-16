@@ -1726,7 +1726,31 @@
       "jobs": "at least one job is required",
       "jobId": "invalid job id \"{{value}}\"",
       "unknownJob": "unknown job \"{{value}}\"",
-      "cycle": "there is a cycle between jobs"
+      "cycle": "there is a cycle between jobs",
+      "input": "expected description, options, default or required",
+      "unknownInput": "unknown input \"{{value}}\"",
+      "needsRef": "\"{{value}}\" must be listed in needs"
+    },
+    "approval": {
+      "title": "Approval needed: {{job}}",
+      "approve": "Approve",
+      "reject": "Reject"
+    },
+    "inputsTitle": "Run parameters",
+    "choose": "Choose…",
+    "templates": {
+      "example": {
+        "title": "Example",
+        "hint": "Simple build and deploy to start"
+      },
+      "branch-deploy": {
+        "title": "Branch deploy with tag",
+        "hint": "Updates a branch (develop, release) and tags what was deployed"
+      },
+      "promote-tag": {
+        "title": "Production from homologation",
+        "hint": "Reads the homologation tag, asks approval, backs up and deploys by tag"
+      }
     }
   }
 }

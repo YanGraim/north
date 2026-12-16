@@ -1,9 +1,11 @@
 import { IpcChannels } from '@shared/ipc'
 import {
+  ApprovePipelineRunInputSchema,
   type Connection,
   IdSchema,
   type PipelineActivity,
   type PipelineRunEventPayload,
+  RunPipelineInputSchema,
   SavePipelineInputSchema,
   SetPipelineSecretInputSchema
 } from '@shared/types'
@@ -49,6 +51,13 @@ export function registerPipelineHandlers(
         if (!win.isDestroyed()) win.webContents.send(IpcChannels.PIPELINES_RUN_EVENT, payload)
       }
     },
+    notifyApproval: (name, job, message) => {
+      if (!Notification.isSupported()) return
+      new Notification({
+        title: `${name}: aprovação pendente`,
+        body: message || job
+      }).show()
+    },
     notify: (name, run) => {
       if (!Notification.isSupported()) return
       const ok = run.status === 'success'
@@ -69,15 +78,22 @@ export function registerPipelineHandlers(
   ipcMain.handle(IpcChannels.PIPELINES_SET_SECRET, (_e, raw: unknown) =>
     s.setSecret(SetPipelineSecretInputSchema.parse(raw))
   )
-  ipcMain.handle(IpcChannels.PIPELINES_RUN, (_e, id: unknown) =>
-    s.start(IdSchema.parse(id), 'manual')
-  )
+  ipcMain.handle(IpcChannels.PIPELINES_RUN, (_e, raw: unknown) => {
+    const input = RunPipelineInputSchema.parse(raw)
+    return s.start(input.id, 'manual', input.inputs)
+  })
+  ipcMain.handle(IpcChannels.PIPELINES_APPROVE, (_e, raw: unknown) => {
+    const input = ApprovePipelineRunInputSchema.parse(raw)
+    return s.approve(input.runId, input.approved)
+  })
   ipcMain.handle(IpcChannels.PIPELINES_CANCEL, (_e, id: unknown) => s.cancel(IdSchema.parse(id)))
   ipcMain.handle(IpcChannels.PIPELINES_RUNS, (_e, id: unknown) => repo.listRuns(IdSchema.parse(id)))
   ipcMain.handle(IpcChannels.PIPELINES_LAST_RUNS, () => repo.lastRuns())
-  ipcMain.handle(IpcChannels.PIPELINES_RUN_DETAIL, (_e, id: unknown) =>
-    repo.runDetail(IdSchema.parse(id))
-  )
+  ipcMain.handle(IpcChannels.PIPELINES_RUN_DETAIL, (_e, id: unknown) => {
+    const detail = repo.runDetail(IdSchema.parse(id))
+    const live = detail ? s.currentRun(detail.id) : null
+    return detail && live ? { ...detail, pendingApproval: live.pendingApproval } : detail
+  })
   ipcMain.handle(IpcChannels.PIPELINES_CONNECTIONS, async () =>
     (await connections())
       .filter((c) => c.protocol === 'ssh')

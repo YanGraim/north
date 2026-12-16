@@ -1,9 +1,11 @@
 import { queryKeys } from '@renderer/lib/query-keys'
 import type {
+  ApprovePipelineRunInput,
   Pipeline,
   PipelineRun,
   PipelineRunDetail,
   PipelineRunStep,
+  RunPipelineInput,
   SavePipelineInput,
   SetPipelineSecretInput
 } from '@shared/types'
@@ -78,9 +80,15 @@ export function useSetPipelineSecret() {
 export function useRunPipeline() {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: (id: string) => window.north.pipelines.run(id),
+    mutationFn: (input: RunPipelineInput) => window.north.pipelines.run(input),
     onSuccess: (run) =>
       void qc.invalidateQueries({ queryKey: queryKeys.pipelines.runs(run.pipelineId) })
+  })
+}
+
+export function useApprovePipelineRun() {
+  return useMutation({
+    mutationFn: (input: ApprovePipelineRunInput) => window.north.pipelines.approve(input)
   })
 }
 

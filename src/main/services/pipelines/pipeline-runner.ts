@@ -16,6 +16,9 @@ export type RunnerDeps = {
   /** Opens an SSH exec session on a `runs-on` entry (name or id). */
   openTarget: (target: string) => Promise<RemoteExecSession>
   secrets: Record<string, string>
+  inputs?: Record<string, string>
+  /** Resolves true to run the job, false to cancel the run. Missing = always approved. */
+  approve?: (job: PipelineJobDef, message: string) => Promise<boolean>
   onStep: (step: PipelineRunStep) => void
   onLog: (key: string, chunk: string) => void
   maxParallel?: number
@@ -88,6 +91,8 @@ export class PipelineRunner {
   private readonly steps = new Map<string, StepState>()
   private readonly sessions = new Set<RemoteExecSession>()
   private cancelled = false
+  /** Job outputs written by steps to $NORTH_OUTPUT (`name=value` lines). */
+  private readonly outputs: Record<string, Record<string, string>> = {}
   private readonly secretValues: string[]
 
   constructor(
@@ -128,6 +133,22 @@ export class PipelineRunner {
             jobStatus.set(id, this.cancelled ? 'cancelled' : 'skipped')
             return
           }
+          if (job.approval != null && this.deps.approve) {
+            const message = maskSecrets(
+              expandPipelineExpressions(
+                job.approval,
+                this.context({ ...this.def.env, ...job.env })
+              ),
+              this.secretValues
+            )
+            const ok = await this.deps.approve(job, message)
+            if (!ok || this.cancelled) {
+              this.cancelled = true
+              this.finishJob(job, 'cancelled')
+              jobStatus.set(id, 'cancelled')
+              return
+            }
+          }
           const results = await Promise.all(
             job.runsOn.map((target) => limit(() => this.runInstance(job, target)))
           )
@@ -143,6 +164,40 @@ export class PipelineRunner {
     const all = [...jobStatus.values()]
     if (this.cancelled || all.includes('cancelled')) return 'cancelled'
     return all.includes('failed') ? 'failed' : 'success'
+  }
+
+  private context(env: Record<string, string>) {
+    return {
+      secrets: this.deps.secrets,
+      env,
+      inputs: this.deps.inputs ?? {},
+      needs: this.outputs
+    }
+  }
+
+  /** Reads and removes the step's output file; best effort. */
+  private async collectOutputs(
+    session: RemoteExecSession,
+    file: string,
+    jobId: string
+  ): Promise<void> {
+    try {
+      const res = await session.exec(`cat ${file} 2>/dev/null; rm -f ${file}`, {
+        timeoutMs: 15_000
+      })
+      const target = this.outputs[jobId] ?? {}
+      for (const line of res.stdout.split(/\r?\n/)) {
+        const m = line.match(/^([A-Za-z_][A-Za-z0-9_-]*)=(.*)$/)
+        if (m?.[1]) target[m[1]] = m[2] ?? ''
+      }
+      this.outputs[jobId] = target
+    } catch {
+      // Outputs are optional; a broken session already failed the step.
+    }
+  }
+
+  jobOutputs(): Record<string, Record<string, string>> {
+    return structuredClone(this.outputs)
   }
 
   private update(key: string, patch: Partial<StepState>): void {
@@ -211,11 +266,12 @@ export class PipelineRunner {
         this.update(key, { status: 'running', startedAt })
         const buffer = new MaskedLineBuffer(this.secretValues, (t) => this.appendLog(key, t))
         const env = { ...this.def.env, ...job.env, ...step.env }
-        const ctx = { secrets: this.deps.secrets, env }
+        const ctx = this.context(env)
         const exports = Object.entries(env)
           .map(([k, v]) => `export ${k}=${shellQuote(expandPipelineExpressions(v, ctx))}`)
           .join('\n')
-        const script = `set -e\n${exports}\n${expandPipelineExpressions(step.run, ctx)}`
+        const outFile = `/tmp/north-output-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`
+        const script = `set -e\nexport NORTH_OUTPUT=${outFile}\n: > "$NORTH_OUTPUT"\n${exports}\n${expandPipelineExpressions(step.run, ctx)}`
         let timeoutMs = step.timeoutMinutes ? step.timeoutMinutes * 60_000 : undefined
         if (jobDeadline) {
           const left = Math.max(1000, jobDeadline - Date.now())
@@ -243,6 +299,7 @@ export class PipelineRunner {
           }
         }
         buffer.flush()
+        if (session && status !== 'cancelled') await this.collectOutputs(session, outFile, job.id)
         if (status === 'failed' && step.continueOnError) {
           this.appendLog(key, '\n[continue-on-error]\n')
         } else if (status === 'failed') failed = true

@@ -35,6 +35,39 @@ jobs:
 - **`if`:** `success()` (padrão), `failure()` (só se algo falhou antes) ou `always()`, por exemplo para limpeza.
 - **`timeout-minutes`** e **`continue-on-error: true`** valem por passo ou por job.
 
+## Parâmetros, saídas e aprovação
+
+```yaml
+inputs:
+  client:
+    description: Cliente
+    options: [cliente-a, cliente-b]
+jobs:
+  read:
+    runs-on: ${{ inputs.client }}-homolog
+    steps:
+      - run: echo "sha=$(git -C /app rev-parse HEAD)" >> "$NORTH_OUTPUT"
+  deploy:
+    needs: read
+    approval: "Subir ${{ needs.read.outputs.sha }} em ${{ inputs.client }}?"
+    runs-on: ${{ inputs.client }}-prod
+    steps:
+      - run: git -C /app checkout ${{ needs.read.outputs.sha }}
+```
+
+- **`inputs`:** ao clicar em **Rodar**, o North pede os valores. Com `options`, vira uma lista de escolha. Use `${{ inputs.X }}` em qualquer lugar, inclusive no `runs-on`.
+- **Saídas:** um passo grava `nome=valor` no arquivo `$NORTH_OUTPUT`, e os jobs seguintes leem `${{ needs.<job>.outputs.nome }}`. O job precisa estar no `needs`.
+- **`approval`:** o pipeline para antes do job e mostra a mensagem, com Aprovar e Rejeitar, além de uma notificação. Rejeitar cancela a execução.
+
+## Templates
+
+Em **Novo**, escolha um ponto de partida:
+
+- **Deploy de branch com tag:** atualiza a API e o front numa branch (`develop` no servidor de dev, `release` nas homologações), roda as migrations e cria a mesma tag nos dois repositórios, como `release-4-12-007`. Com `on.poll`, roda sozinho quando entra commit novo.
+- **Produção a partir da homologação:** você escolhe o cliente. O North lê a tag `release-*` que está rodando na homologação dele, pede aprovação mostrando a tag e os dois hashes, cria `prod-<cliente>-4-12-007` nos mesmos commits, faz backup validado do banco e só então faz o checkout da tag na produção, primeiro a API e depois o front.
+
+Ajuste os caminhos, os containers e os nomes das conexões no `env` e no `runs-on`. Criar tags pelo servidor exige que ele tenha permissão de push no repositório (o encaminhamento do agente SSH, como nos workflows, já resolve).
+
 ## Secrets
 
 Use `${{ secrets.NOME }}` no YAML e cadastre o valor na aba **Secrets**. Os valores ficam no cofre deste computador e nunca aparecem em claro: nos logs, viram `***`.

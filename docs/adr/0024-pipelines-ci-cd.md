@@ -15,7 +15,8 @@ O deploy em servidores internos, atrás de VPN, fica fora do alcance de runners 
 3. **`${{ secrets.X }}` são resolvidos só no main**, a partir de credenciais do cofre ligadas ao pipeline. Os valores são mascarados (`***`) no log antes de saírem do main e nunca são gravados no SQLite.
 4. **Gatilhos automáticos só existem com o app aberto.** Ao fechar o app (ou sair pela bandeja) com pipelines agendados ou em polling, ou com uma execução em andamento, o North avisa que eles param até a próxima abertura e oferece manter o app na bandeja. Execuções perdidas não são recuperadas em lote: só a próxima janela dispara.
 5. **Histórico no SQLite** (migration nova): `pipelines` (com o YAML), `pipeline_runs` e `pipeline_run_steps` (status, duração, exit code e log truncado em 1 MiB por step).
-6. **O executor é um módulo sem Electron** (`src/main/pipelines/engine`), para ser reaproveitado no North Server na fase 2, com webhooks e runner sempre ligado.
+6. **Parâmetros, saídas e aprovação:** `inputs` (pedidos ao rodar, usáveis no `runs-on`), saídas via arquivo `$NORTH_OUTPUT` (`nome=valor`, lidas como `needs.<job>.outputs.<nome>`) e `approval` por job, que pausa a execução até alguém aprovar ou rejeitar. A aprovação pendente vive só em memória: fechar o app cancela a execução.
+7. **O executor é um módulo sem Electron** (`src/main/pipelines/engine`), para ser reaproveitado no North Server na fase 2, com webhooks e runner sempre ligado.
 
 ## Alternativas consideradas
 

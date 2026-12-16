@@ -1,5 +1,9 @@
 import { Button } from '@renderer/components/ui/button'
-import { useCancelPipelineRun, usePipelineRunDetail } from '@renderer/hooks/use-pipelines'
+import {
+  useApprovePipelineRun,
+  useCancelPipelineRun,
+  usePipelineRunDetail
+} from '@renderer/hooks/use-pipelines'
 import { cn } from '@renderer/lib/utils'
 import type { PipelineRunStatus, PipelineRunStep } from '@shared/types'
 import {
@@ -11,6 +15,7 @@ import {
   CircleSlash,
   CircleX,
   Loader2,
+  ShieldAlert,
   Square
 } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -122,6 +127,7 @@ export function PipelineRunView({ runId }: { runId: string }): React.JSX.Element
   const { t } = useTranslation()
   const detail = usePipelineRunDetail(runId)
   const cancel = useCancelPipelineRun()
+  const approve = useApprovePipelineRun()
   const run = detail.data
   const instances = useMemo(() => {
     const map = new Map<string, PipelineRunStep[]>()
@@ -177,6 +183,54 @@ export function PipelineRunView({ runId }: { runId: string }): React.JSX.Element
           </Button>
         ) : null}
       </div>
+      {Object.keys(run.inputs).length > 0 ? (
+        <div className="flex flex-wrap gap-1.5 border-b border-border px-4 py-2">
+          {Object.entries(run.inputs).map(([k, v]) => (
+            <span
+              key={k}
+              className="rounded-md bg-surface-elevated px-2 py-0.5 font-mono text-[11px]"
+            >
+              <span className="text-muted">{k}=</span>
+              {v}
+            </span>
+          ))}
+        </div>
+      ) : null}
+      {run.pendingApproval ? (
+        <div
+          className="flex items-start gap-3 border-b border-amber-500/30 bg-amber-500/10 px-4 py-3"
+          data-testid="pipeline-approval"
+        >
+          <ShieldAlert className="mt-0.5 size-5 shrink-0 text-amber-400" />
+          <div className="min-w-0 flex-1">
+            <div className="text-sm font-semibold">
+              {t('pipelines.approval.title', { job: jobName(run.pendingApproval.jobId) })}
+            </div>
+            {run.pendingApproval.message ? (
+              <pre className="mt-1 font-mono text-xs whitespace-pre-wrap text-foreground/90">
+                {run.pendingApproval.message}
+              </pre>
+            ) : null}
+          </div>
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={approve.isPending}
+            onClick={() => approve.mutate({ runId: run.id, approved: false })}
+            data-testid="pipeline-reject"
+          >
+            {t('pipelines.approval.reject')}
+          </Button>
+          <Button
+            size="sm"
+            disabled={approve.isPending}
+            onClick={() => approve.mutate({ runId: run.id, approved: true })}
+            data-testid="pipeline-approve"
+          >
+            {t('pipelines.approval.approve')}
+          </Button>
+        </div>
+      ) : null}
       <div className="flex min-h-0 flex-1">
         <nav
           className="w-60 shrink-0 overflow-y-auto border-r border-border p-2"

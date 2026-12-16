@@ -32,4 +32,14 @@ describe('Pipelines (REC-029)', () => {
     cy.get('[data-testid="pipeline-secrets"]').should('contain', 'DEPLOY_TOKEN')
     cy.get('[data-testid="pipeline-secrets"]').should('contain', 'Salvo no cofre')
   })
+
+  it('creates a pipeline from the production template', () => {
+    visit()
+    cy.get('[data-testid="pipeline-new"]').click()
+    cy.get('[data-testid="pipeline-template-promote-tag"]').click()
+    cy.get('[data-testid="pipeline-yaml-editor"]').should('contain', 'Deploy production')
+    cy.contains('YAML válido').should('be.visible')
+    cy.get('[data-testid="pipeline-save"]').click()
+    cy.get('[data-testid="pipeline-list"]').should('contain', 'Deploy production')
+  })
 })

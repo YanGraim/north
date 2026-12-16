@@ -23,6 +23,9 @@
 | CT-06 | Cancelar durante um `sleep 60` | macOS | A execução vira Cancelado | ⬜ |
 | CT-07 | `on.schedule` a cada minuto com gatilhos ligados | macOS | Roda sozinho, com notificação | ⬜ |
 | CT-08 | `on.poll` e push de um commit novo | macOS | Roda em até `interval-minutes` | ⬜ |
+| CT-10 | Template "Deploy de branch com tag" no servidor de dev (`develop`) | macOS | Deploy da API e do front e tag `dev-4-MM-NNN` criada nos 2 repositórios | ⬜ |
+| CT-11 | Template "Produção a partir da homologação" num cliente | macOS | Mostra a release, a tag e os hashes; Aprovar cria `prod-…`, faz o backup e faz o checkout na produção | ⬜ |
+| CT-12 | Rejeitar a aprovação | macOS | A execução vira Cancelado e nada roda na produção | ⬜ |
 | CT-09 | Com gatilho ativo, fechar a janela e depois sair (Cmd+Q / Sair) | macOS / Windows / Linux | A janela vai para a bandeja; sair mostra o aviso e Cancelar mantém o app aberto | ⬜ |
 
 ## 3. Registro de execução e ajustes

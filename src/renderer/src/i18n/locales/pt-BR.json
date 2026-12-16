@@ -1726,7 +1726,31 @@
       "jobs": "é preciso pelo menos um job",
       "jobId": "id de job inválido \"{{value}}\"",
       "unknownJob": "job desconhecido \"{{value}}\"",
-      "cycle": "há um ciclo entre os jobs"
+      "cycle": "há um ciclo entre os jobs",
+      "input": "esperado description, options, default ou required",
+      "unknownInput": "parâmetro desconhecido \"{{value}}\"",
+      "needsRef": "\"{{value}}\" precisa estar em needs"
+    },
+    "approval": {
+      "title": "Aprovação pendente: {{job}}",
+      "approve": "Aprovar",
+      "reject": "Rejeitar"
+    },
+    "inputsTitle": "Parâmetros da execução",
+    "choose": "Escolha…",
+    "templates": {
+      "example": {
+        "title": "Exemplo",
+        "hint": "Build e deploy simples para começar"
+      },
+      "branch-deploy": {
+        "title": "Deploy de branch com tag",
+        "hint": "Atualiza uma branch (develop, release) e cria a tag do que subiu"
+      },
+      "promote-tag": {
+        "title": "Produção a partir da homologação",
+        "hint": "Lê a tag da homologação, pede aprovação, faz backup e sobe por tag"
+      }
     }
   }
 }
