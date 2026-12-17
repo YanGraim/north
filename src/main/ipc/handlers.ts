@@ -1,5 +1,6 @@
 import os from 'node:os'
 import { IpcChannels } from '@shared/ipc'
+import { WORKFLOW_SECRET_KINDS } from '@shared/types'
 import { app, BrowserWindow, ipcMain, shell } from 'electron'
 import { initDatabase } from '../database'
 import { maybeSeedDevData } from '../database/seed'
@@ -22,6 +23,7 @@ import { registerGroupHandlers } from './groups'
 import { registerHistoryHandlers } from './history'
 import { registerInventoryHandlers } from './inventory'
 import { reconcileLogFollows, registerLogFollowHandlers } from './log-follows'
+import { registerPipelineHandlers } from './pipelines'
 import { registerRemoteEditHandlers } from './remote-edit'
 import { registerSearchHandlers } from './search'
 import { registerSerialHandlers } from './serial'
@@ -171,6 +173,29 @@ export function registerIpcHandlers(): void {
   registerTerminalHandlers()
   const monitor = registerConnectionHealthHandlers(repositories)
   registerTunnelHandlers()
+  // Pipelines follow the workspace (SQLite or North Server); runs execute on this computer.
+  registerPipelineHandlers(
+    () => registry.pipelines(),
+    () => registry.inventory().connections.list(),
+    async (groupId) =>
+      Object.fromEntries(
+        (await registry.workflows().variables.listByGroup(groupId)).map((v) => [v.key, v.value])
+      ),
+    // Same credentials as workflows: this computer's vault, per connection.
+    async (connectionId) => {
+      const secrets = registry.workflows().connectionSecrets
+      const read = (kind: string): string | null => {
+        const entry = secrets.getByKind(connectionId, kind)
+        return entry && vault ? vault.resolveSecret(entry.credentialRef) : null
+      }
+      return {
+        sudo: read(WORKFLOW_SECRET_KINDS.sudo),
+        gitKey: read(WORKFLOW_SECRET_KINDS.gitKey),
+        gitUsername: read(WORKFLOW_SECRET_KINDS.gitUsername),
+        gitPassword: read(WORKFLOW_SECRET_KINDS.git)
+      }
+    }
+  )
   // VPN profiles live on this computer; an organization only says which one (REC-023).
   registerVpnHandlers(repositories, vault, monitor, {
     link: (target, id) => registry.organizationVpnLink(target, id),

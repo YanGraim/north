@@ -42,6 +42,7 @@ import { ChevronDown, Star } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useParams } from 'react-router-dom'
+import { ClientVersions } from './ClientVersions'
 import { ItemTypeIcon } from './ItemTypeIcon'
 
 /** `?env=all` means "Todos"; no parameter means the first environment with items. */
@@ -542,6 +543,7 @@ export function ClientPage(): React.JSX.Element {
                 )}
               </p>
             </section>
+            <ClientVersions connections={connections} canEdit={canEdit} />
             {activity.length > 0 ? (
               <section className="rounded-xl border border-border bg-surface p-4">
                 <h2 className="mb-1.5 text-[13px] font-semibold text-muted">

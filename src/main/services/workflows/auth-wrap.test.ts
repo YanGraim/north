@@ -100,3 +100,40 @@ describe('auth-wrap', () => {
     })
   })
 })
+
+describe('git deploy key', () => {
+  it.skipIf(process.platform === 'win32')(
+    'runs git with the key file, rewrites https remotes and removes the key',
+    async () => {
+      const { execFileSync } = await import('node:child_process')
+      const { mkdtempSync, writeFileSync, chmodSync } = await import('node:fs')
+      const { tmpdir } = await import('node:os')
+      const { join } = await import('node:path')
+      const bin = mkdtempSync(join(tmpdir(), 'fakegit-'))
+      // Fake git: prints the ssh command, the key it points to and its args.
+      writeFileSync(
+        join(bin, 'git'),
+        '#!/bin/sh\nkey=$(echo "$GIT_SSH_COMMAND" | sed -E "s/.*-i ([^ ]+).*/\\1/")\necho "ssh=$GIT_SSH_COMMAND"\necho "key=$(cat "$key")"\necho "args=$*"\necho "keyfile=$key"\n'
+      )
+      chmodSync(join(bin, 'git'), 0o755)
+      const key = '-----BEGIN OPENSSH PRIVATE KEY-----\nabc\n-----END OPENSSH PRIVATE KEY-----'
+      const script = wrapCommandForAuth('cd /tmp && git fetch --tags', ['git'], {
+        gitKey: key,
+        gitPassword: 'ignored'
+      })
+      expect(script).not.toContain('ASKPASS=')
+      const out = execFileSync('/bin/bash', ['-c', script], {
+        encoding: 'utf8',
+        env: { ...process.env, PATH: `${bin}:${process.env.PATH}` }
+      })
+      expect(out).toContain('-o IdentitiesOnly=yes')
+      expect(out).toContain('key=-----BEGIN OPENSSH PRIVATE KEY-----')
+      expect(out).toContain('url.git@github.com:.insteadOf=https://github.com/')
+      expect(out).toContain('args=')
+      const keyfile = /keyfile=(\S+)/.exec(out)?.[1] ?? ''
+      expect(keyfile).not.toBe('')
+      const { existsSync } = await import('node:fs')
+      expect(existsSync(keyfile)).toBe(false)
+    }
+  )
+})

@@ -22,6 +22,16 @@ Execution opens a **run tab** with timeline, progress and per-step log. The bar 
 
 Passwords and keys live in the connection **secrets bag**, never in the workflow definition or group variables. North may prompt and offer to save to the vault when a step needs authentication.
 
+## Workflow variables
+
+In the editor, **Workflow variables** keeps default values, such as `API_DIR=/var/www/html/wms-api` and `API_CONTAINER=wms-api-php-wms-1`. Use `{{API_DIR}}` in commands, in the Git tracking path and in the tags path. When a client is different (for example, the `wmsapi` folder), create a variable with the same key in its group: it replaces the default only there. In an organization, the defaults live in the workflow, on the server, for everyone.
+
+## Git by key and passwordless sudo
+
+In the connection's **Workflow credentials**, you can upload the **Git SSH key** file (deploy key). With it, `git pull`/`fetch` uses SSH with that key instead of user and password, also on `https://` remotes of GitHub, Bitbucket and GitLab. The key stays in this computer's vault and reaches the server only in a temporary file, deleted when the step ends.
+
+Key-based servers usually have passwordless sudo. Leave **Sudo password** empty: North detects it and uses sudo without asking. If the `.git` folder belongs to another user, the tag list tries passwordless sudo and, failing that, reads the tags straight from the remote without writing anything on the server.
+
 ## Inputs (parameters requested before running)
 
 A workflow can ask for values at run time — for example, which **tag** to deploy. In the editor, under **Inputs**, each input has a key, label, type (text, list/dropdown, yes-no) and whether it's required; reference the value in the command as `{{key}}`.

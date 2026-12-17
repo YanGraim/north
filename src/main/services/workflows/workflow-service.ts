@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto'
+import { interpolate } from '@shared/lib/interpolate'
 import type {
   Connection,
   ConnectionSecret,
@@ -88,8 +89,28 @@ export class WorkflowService {
    * not a workflow run, just powers a select input's live tag dropdown in
    * the run-parameters dialog before the actual run starts.
    */
-  async listGitTags(connectionId: string, repositoryPath: string): Promise<string[]> {
+  /** Workflow defaults, overridden by the group's variables with the same key. */
+  private async variablesOf(workflow: {
+    groupId: string
+    definition: { variables?: Record<string, string> }
+  }): Promise<Record<string, string>> {
+    const out: Record<string, string> = { ...(workflow.definition.variables ?? {}) }
+    for (const variable of await this.scope().store.variables.listByGroup(workflow.groupId)) {
+      out[variable.key] = variable.value
+    }
+    return out
+  }
+
+  async listGitTags(
+    connectionId: string,
+    rawRepositoryPath: string,
+    workflowId?: string
+  ): Promise<string[]> {
     const scope = this.scope()
+    const workflow = workflowId ? await scope.store.workflows.get(workflowId) : null
+    const repositoryPath = workflow
+      ? interpolate(rawRepositoryPath, await this.variablesOf(workflow))
+      : rawRepositoryPath
     const connection = await scope.connection(connectionId)
     if (!connection) throw new Error('Conexão não encontrada')
 
@@ -97,6 +118,7 @@ export class WorkflowService {
     const gitPassword = await resolveConnectionSecret(WORKFLOW_SECRET_KINDS.git)
     const gitUsername = await resolveConnectionSecret(WORKFLOW_SECRET_KINDS.gitUsername)
     const sudoPassword = await resolveConnectionSecret(WORKFLOW_SECRET_KINDS.sudo)
+    const gitKey = await resolveConnectionSecret(WORKFLOW_SECRET_KINDS.gitKey)
 
     const leaseId = `git-tags:${randomUUID()}`
     let session: Awaited<ReturnType<typeof remoteExecService.openSession>>
@@ -116,7 +138,8 @@ export class WorkflowService {
         session,
         repositoryPath,
         gitPassword ? { username: gitUsername ?? undefined, password: gitPassword } : undefined,
-        sudoPassword ?? undefined
+        sudoPassword ?? undefined,
+        gitKey ?? undefined
       )
     } finally {
       await session.dispose()
@@ -268,10 +291,8 @@ export class WorkflowService {
       throw new Error('Workflows MVP requires an SSH connection target')
     }
 
-    const groupVariables: Record<string, string> = {}
-    for (const variable of await store.variables.listByGroup(workflow.groupId)) {
-      groupVariables[variable.key] = variable.value
-    }
+    // The workflow's defaults, then the group's own values on top.
+    const groupVariables = await this.variablesOf(workflow)
     const environmentId = (await scope.group(connection.groupId))?.environmentId ?? null
     const inputValues = input.inputValues ?? {}
     const variablesSnapshot = { ...groupVariables }
@@ -285,13 +306,21 @@ export class WorkflowService {
       variablesSnapshot[key] = typeof value === 'boolean' ? (value ? 'true' : 'false') : value
     }
 
+    // Paths may use variables too ({{API_DIR}}): fixed for this run before it starts.
+    const definition = structuredClone(workflow.definition)
+    if (definition.tracking) {
+      definition.tracking = {
+        ...definition.tracking,
+        repositoryPath: interpolate(definition.tracking.repositoryPath, variablesSnapshot)
+      }
+    }
     const run = store.runs.create({
       workflowId: workflow.id,
       groupId: workflow.groupId,
       mode: input.mode,
       status: 'pending',
       targets: input.targets,
-      definitionSnapshot: structuredClone(workflow.definition),
+      definitionSnapshot: definition,
       variablesSnapshot,
       inputValues
     })

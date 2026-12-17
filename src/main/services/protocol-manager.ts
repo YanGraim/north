@@ -109,6 +109,7 @@ export class ProtocolManager {
   private readonly stdoutBuffer = new Map<string, SessionPortMessage[]>()
 
   private events: ProtocolManagerEvents | null = null
+  private readonly firstConnected = new Set<(descriptor: SessionDescriptor) => void>()
   private vpnGate: VpnGateLike | null = null
   private connectionSource: (() => ConnectionSource | null) | null = null
   private readonly createChannel: MessageChannelFactory
@@ -132,6 +133,12 @@ export class ProtocolManager {
   }
 
   /** Asked on every open (follows the active workspace); null = the local inventory and vault. */
+  /** Called once per session, when it first reaches `connected`. Returns the unsubscribe. */
+  onFirstConnected(listener: (descriptor: SessionDescriptor) => void): () => void {
+    this.firstConnected.add(listener)
+    return () => this.firstConnected.delete(listener)
+  }
+
   setConnectionSource(provider: (() => ConnectionSource | null) | null): void {
     this.connectionSource = provider
   }
@@ -892,6 +899,7 @@ export class ProtocolManager {
   private updateState(sessionId: string, state: SessionState, errorMessage?: string | null): void {
     const active = this.sessions.get(sessionId)
     if (!active) return
+    const first = state === 'connected' && !active.everConnected
     if (state === 'connected') {
       active.everConnected = true
     }
@@ -902,6 +910,15 @@ export class ProtocolManager {
         errorMessage === undefined ? (active.descriptor.errorMessage ?? null) : errorMessage
     }
     this.emitState(active.descriptor)
+    if (first) {
+      for (const listener of this.firstConnected) {
+        try {
+          listener({ ...active.descriptor })
+        } catch {
+          // A listener never breaks the session.
+        }
+      }
+    }
   }
 
   private emitState(descriptor: SessionDescriptor): void {

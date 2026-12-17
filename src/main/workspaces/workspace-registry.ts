@@ -26,6 +26,7 @@ import {
 import { OrganizationEvents } from './organization-events'
 import { withLocalKeyPaths } from './organization-key-paths'
 import { adoptVpnProfile, OrganizationVpnBridge, withLocalVpnIds } from './organization-vpns'
+import { localPipelineStore, type PipelineStore, RemotePipelineStore } from './pipeline-store'
 import { ORGANIZATION_UNAVAILABLE, RemoteInventoryStore } from './remote-inventory-store'
 import { localSecretStore, RemoteSecretStore, type SecretStore } from './secret-store'
 import { localWorkflowStore, RemoteWorkflowStore, type WorkflowStore } from './workflow-store'
@@ -44,6 +45,8 @@ export interface WorkspaceDataSource {
   readonly secrets: SecretStore
   /** Workflows, group variables and environment updates (REC-024). */
   readonly workflows: WorkflowStore
+  /** CI/CD pipelines, their runs and deployed versions (REC-029). */
+  readonly pipelines: PipelineStore
 }
 
 class LocalDataSource implements WorkspaceDataSource {
@@ -51,6 +54,7 @@ class LocalDataSource implements WorkspaceDataSource {
   readonly inventory: InventoryStore
   readonly secrets: SecretStore
   readonly workflows: WorkflowStore
+  readonly pipelines: PipelineStore
   constructor(
     readonly repositories: Repositories,
     vault: CredentialVault
@@ -58,6 +62,7 @@ class LocalDataSource implements WorkspaceDataSource {
     this.inventory = localInventoryStore(repositories)
     this.secrets = localSecretStore(vault)
     this.workflows = localWorkflowStore(repositories)
+    this.pipelines = localPipelineStore(repositories.pipelines, vault)
   }
 }
 
@@ -108,6 +113,7 @@ class RemoteDataSource implements WorkspaceDataSource {
   readonly repositories: Repositories
   readonly secrets: SecretStore
   readonly workflows: WorkflowStore
+  readonly pipelines: PipelineStore
   /** Organization VPN templates ↔ this computer's VPN profiles (REC-023). */
   readonly vpns: OrganizationVpnBridge
   /** Push channel, open while signed in (started on first activation). */
@@ -125,6 +131,7 @@ class RemoteDataSource implements WorkspaceDataSource {
     )
     this.secrets = new RemoteSecretStore(client)
     this.workflows = new RemoteWorkflowStore(client, shape)
+    this.pipelines = new RemotePipelineStore(client)
     this.repositories = unavailableRepositories(shape)
   }
 
@@ -239,6 +246,10 @@ export class WorkspaceRegistry {
 
   workflows(): WorkflowStore {
     return this.active.source.workflows
+  }
+
+  pipelines(): PipelineStore {
+    return this.active.source.pipelines
   }
 
   /** Points main at a workspace. Organizations must have a live session (checked with `/me`). */

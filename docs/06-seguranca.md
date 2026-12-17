@@ -93,3 +93,14 @@ O editor externo ([REC-014](./recursos/rec-014-editar-arquivo-remoto/especificac
 - Túneis escutam só em `127.0.0.1`; o endereço não é configurável.
 - Só encaminhamento local (`-L`); sem `-R` nem SOCKS.
 - Mesma credencial do cofre, mesma verificação de chave do host e mesma VPN das sessões; tudo fecha ao sair do North.
+
+## Pipelines de CI/CD (ADR 0024)
+
+- **Execução remota automática:** um pipeline roda comandos via SSH nas conexões do `runs-on`. Há os mesmos controles das sessões: credencial do cofre resolvida no main, VPN reservada por execução (`prepareFollowVpn`) e chave do host conferida pelo diálogo e pelo `known_hosts` (`confirmHostKey`).
+- **Gatilhos desligados por padrão:** agendamento (`on.schedule`) e polling (`on.poll`) só disparam com o switch ligado e o app aberto. Antes de salvar, a tela mostra as conexões que o pipeline toca.
+- **Secrets:** são guardados no cofre (`safeStorage`), e a tabela `pipelines` só tem os `credentialRef`. Os valores são resolvidos no main no início da execução, mascarados (`***`) no log antes do IPC e da gravação no SQLite (por linha inteira, para não vazar valor dividido entre chunks) e nunca voltam ao renderer.
+- **Logs:** limitados a 1 MiB por passo e às 50 últimas execuções por pipeline.
+- **Organização (North Server):** os secrets do pipeline ficam selados no servidor (envelope com a chave mestra, AAD `pipeline:<id>:<nome>`) e só saem por `POST /pipelines/:id/secrets/resolve`, chamado pelo main no início de uma execução; cada leitura é auditada (`pipeline.secret.read`) e a listagem nunca traz valores. Só admins editam pipelines e secrets; qualquer membro roda. Um Visualizador que roda um pipeline recebe os secrets dele no main (nunca no renderer), o que é o mesmo nível de confiança de quem pode rodar o deploy: dê esse acesso só a quem pode fazer deploy. Só quem iniciou uma execução grava o progresso dela.
+- **`auth` nos steps:** `auth: [sudo, git]` usa as credenciais da conexão (as mesmas dos workflows, no cofre deste computador), resolvidas no main na hora do step e embrulhadas como nos workflows (askpass, chave em arquivo temporário 600 apagado no fim, `sudo -S` pelo stdin). Os valores usados entram na máscara do log. Sudo sem senha só é usado quando `sudo -n true` passa.
+- **Versões nos servidores:** a leitura usa só comandos git de consulta, numa sessão `exec` com as mesmas checagens de VPN e chave do host. Na organização, ler e gravar a leitura exige ver a conexão; acompanhar ou remover uma pasta exige editar a conexão.
+- **Fechar o app:** com gatilho ativo ou execução em andamento, fechar a janela mantém o app na bandeja, e sair dele pede confirmação. As execuções interrompidas viram `cancelled` na próxima abertura.

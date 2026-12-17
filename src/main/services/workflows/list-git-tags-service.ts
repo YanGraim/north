@@ -30,27 +30,67 @@ export async function listGitTags(
   exec: RemoteExecSession,
   repositoryPath: string,
   gitCredentials?: GitFetchCredentials,
-  sudoPassword?: string
+  sudoPassword?: string,
+  gitKey?: string
 ): Promise<string[]> {
   const path = shellQuote(repositoryPath)
-  const hints = [
-    ...(sudoPassword !== undefined ? (['sudo'] as const) : []),
-    ...(gitCredentials ? (['git'] as const) : [])
-  ]
-  const wrap = (command: string): string =>
-    hints.length > 0
-      ? wrapCommandForAuth(command, [...hints], {
-          sudo: sudoPassword,
-          gitUsername: gitCredentials?.username,
-          gitPassword: gitCredentials?.password
-        })
-      : command
+  const wrapWith =
+    (sudo: string | undefined) =>
+    (command: string): string => {
+      const hints = [
+        ...(sudo !== undefined ? (['sudo'] as const) : []),
+        ...(gitCredentials || gitKey ? (['git'] as const) : [])
+      ]
+      return hints.length > 0
+        ? wrapCommandForAuth(command, [...hints], {
+            sudo,
+            gitUsername: gitCredentials?.username,
+            gitPassword: gitCredentials?.password,
+            gitKey
+          })
+        : command
+    }
 
-  const fetchCommand = `git -C ${path} fetch --tags --quiet`
-  const fetchResult = await exec.exec(wrap(fetchCommand), { timeoutMs: 15_000 })
-  if (fetchResult.exitCode !== 0) {
-    throw toFriendlyError(fetchResult.stderr, gitCredentials, sudoPassword)
+  try {
+    return await fetchAndList(exec, path, wrapWith(sudoPassword))
+  } catch (error) {
+    const stderr = (error as GitCommandError).stderr ?? ''
+    if (!(error instanceof GitCommandError) || !isPermissionError(stderr)) {
+      throw toFriendlyError(stderr, gitCredentials, sudoPassword, gitKey)
+    }
+    // The checkout's .git belongs to another user (often root, after a `sudo git pull`).
+    if (sudoPassword === undefined && (await passwordlessSudo(exec))) {
+      try {
+        return await fetchAndList(exec, path, wrapWith(''))
+      } catch {
+        // fall through to the read-only listing
+      }
+    }
+    // Asking the remote needs no write access to .git.
+    const remote = await exec.exec(
+      wrapWith(undefined)(`git -C ${path} ls-remote --tags --refs origin`),
+      { timeoutMs: 15_000 }
+    )
+    if (remote.exitCode === 0) return parseRemoteTags(remote.stdout)
+    throw toFriendlyError(stderr, gitCredentials, sudoPassword, gitKey)
   }
+}
+
+class GitCommandError extends Error {
+  constructor(readonly stderr: string) {
+    super(stderr)
+  }
+}
+
+async function fetchAndList(
+  exec: RemoteExecSession,
+  path: string,
+  wrap: (command: string) => string
+): Promise<string[]> {
+  const fetchResult = await exec.exec(wrap(`git -C ${path} fetch --tags --quiet`), {
+    timeoutMs: 15_000
+  })
+  if (fetchResult.exitCode !== 0) throw new GitCommandError(fetchResult.stderr)
 
   // `--sort=-creatordate` needs Git >= 2.19 — older Git on the remote (common
   // on legacy servers) rejects it with "unknown field name" or similar and
@@ -63,13 +103,32 @@ export async function listGitTags(
     return parseTagList(sortedResult.stdout)
   }
   if (!/unknown field name|unknown sort|invalid --sort/i.test(sortedResult.stderr)) {
-    throw toFriendlyError(sortedResult.stderr, gitCredentials, sudoPassword)
+    throw new GitCommandError(sortedResult.stderr)
   }
   const plainResult = await exec.exec(wrap(`git -C ${path} tag`), { timeoutMs: 15_000 })
-  if (plainResult.exitCode !== 0) {
-    throw toFriendlyError(plainResult.stderr, gitCredentials, sudoPassword)
-  }
+  if (plainResult.exitCode !== 0) throw new GitCommandError(plainResult.stderr)
   return parseTagList(plainResult.stdout)
+}
+
+const isPermissionError = (stderr: string): boolean =>
+  /permission denied|cannot lock ref|dubious ownership|insufficient permission/i.test(stderr)
+
+async function passwordlessSudo(exec: RemoteExecSession): Promise<boolean> {
+  try {
+    return (await exec.exec('sudo -n true', { timeoutMs: 10_000 })).exitCode === 0
+  } catch {
+    return false
+  }
+}
+
+/** `<sha>\trefs/tags/<name>` lines → names, highest version first. */
+export function parseRemoteTags(stdout: string): string[] {
+  return stdout
+    .split('\n')
+    .map((line) => line.trim().split(/\s+/)[1] ?? '')
+    .filter((ref) => ref.startsWith('refs/tags/'))
+    .map((ref) => ref.slice('refs/tags/'.length))
+    .sort((a, b) => b.localeCompare(a, undefined, { numeric: true }))
 }
 
 function parseTagList(stdout: string): string[] {
@@ -82,16 +141,29 @@ function parseTagList(stdout: string): string[] {
 function toFriendlyError(
   stderr: string,
   gitCredentials: GitFetchCredentials | undefined,
-  sudoPassword: string | undefined
+  sudoPassword: string | undefined,
+  gitKey?: string
 ): Error {
+  const locks = stderr.match(/cannot lock ref/gi)?.length ?? 0
+  const dir = /Unable to create '([^']*?\.git)\//.exec(stderr)?.[1]
   const message =
-    redactSecrets(stderr.trim(), gitCredentials, sudoPassword) ||
-    'Não foi possível listar as tags do repositório'
-  if (!gitCredentials && /could not read username|authentication failed/i.test(message)) {
-    return new Error(`${message} — preencha "Usuário Git" e "Senha Git" em Secrets, na conexão`)
+    locks > 1
+      ? `Sem permissão para gravar em ${dir ?? '.git'} (${locks} refs). A pasta deve pertencer a outro usuário (root, depois de um sudo git?)`
+      : redactSecrets(stderr.trim(), gitCredentials, sudoPassword, gitKey) ||
+        'Não foi possível listar as tags do repositório'
+  if (
+    !gitCredentials &&
+    !gitKey &&
+    /could not read username|authentication failed|publickey/i.test(message)
+  ) {
+    return new Error(
+      `${message} — preencha "Usuário Git" e "Senha Git", ou a "Chave SSH do Git", nas credenciais da conexão`
+    )
   }
-  if (sudoPassword === undefined && /permission denied|dubious ownership/i.test(message)) {
-    return new Error(`${message} — preencha "Senha sudo" em Secrets, na conexão`)
+  if (sudoPassword === undefined && isPermissionError(stderr)) {
+    return new Error(
+      `${message} — preencha "Senha sudo" nas credenciais da conexão, ou corrija o dono da pasta (chown)`
+    )
   }
   return new Error(message)
 }
@@ -100,7 +172,8 @@ function toFriendlyError(
 function redactSecrets(
   text: string,
   gitCredentials: GitFetchCredentials | undefined,
-  sudoPassword: string | undefined
+  sudoPassword: string | undefined,
+  gitKey?: string
 ): string {
   let out = text.replace(/(\/\/)[^/\s@]*@/g, '$1***@')
   const secrets: string[] = []
@@ -110,6 +183,7 @@ function redactSecrets(
     secrets.push(encodeURIComponent(password), password)
   }
   if (sudoPassword) secrets.push(sudoPassword)
+  if (gitKey) secrets.push(gitKey.trim())
   for (const secret of secrets) {
     if (secret) out = out.split(secret).join('***')
   }

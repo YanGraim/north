@@ -93,7 +93,12 @@ export const WorkflowDefinitionSchema = z.object({
   schemaVersion: z.literal(1),
   inputs: z.array(WorkflowInputSchema),
   steps: z.array(WorkflowStepSchema),
-  tracking: WorkflowTrackingSchema.optional()
+  tracking: WorkflowTrackingSchema.optional(),
+  /**
+   * The workflow's variables with their default values (`{{KEY}}`). A group
+   * variable with the same key replaces the default on that group.
+   */
+  variables: z.record(z.string().regex(/^[A-Za-z_][A-Za-z0-9_]*$/), z.string().max(2000)).optional()
 })
 export type WorkflowDefinition = z.infer<typeof WorkflowDefinitionSchema>
 
@@ -316,7 +321,9 @@ export type AuthHint = z.infer<typeof AuthHintSchema>
 export const WORKFLOW_SECRET_KINDS = {
   sudo: 'sudo',
   git: 'git',
-  gitUsername: 'git_username'
+  gitUsername: 'git_username',
+  /** Private key for Git over SSH (deploy key); used instead of user/password when set. */
+  gitKey: 'git_key'
 } as const
 
 const SshExecStepConfigObjectSchema = z.object({
