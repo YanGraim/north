@@ -511,8 +511,7 @@ export const WHATS_NEW_ENTRIES: readonly WhatsNewEntry[] = [
     bodies: { 'pt-BR': notes066Pt, en: notes066En, es: notes066Es }
   },
   {
-    // beta: renamed to 0.1.67 when the stable release ships
-    version: '0.1.67-beta.1',
+    version: '0.1.67',
     chapter: 'connect',
     bodies: { 'pt-BR': notes067Pt, en: notes067En, es: notes067Es }
   }
