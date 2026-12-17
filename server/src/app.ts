@@ -12,6 +12,7 @@ import { registerAdminPanel } from './routes/admin-panel'
 import { registerAuditRoutes } from './routes/audit'
 import { registerAuthRoutes } from './routes/auth'
 import { registerInventoryRoutes } from './routes/inventory'
+import { registerPipelineRoutes } from './routes/pipelines'
 import { registerSecretRoutes } from './routes/secrets'
 import { registerWorkflowRoutes } from './routes/workflows'
 import { findActiveUser, type User } from './store/users'
@@ -111,6 +112,7 @@ export async function buildApp(deps: { db: Db; config: ServerConfig }): Promise<
   registerAuthRoutes(app, db, config, oidc)
   registerInventoryRoutes(app, db, config.masterKey)
   registerWorkflowRoutes(app, db)
+  registerPipelineRoutes(app, db, config.masterKey)
   registerSecretRoutes(app, db, config.masterKey)
   registerAuditRoutes(app, db)
   registerAdminRoutes(app, db, hub)

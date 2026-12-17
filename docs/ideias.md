@@ -1,6 +1,6 @@
 # Ideias (backlog)
 
-- **Última atualização:** 2026-12-11
+- **Última atualização:** 2026-12-15
 
 Primeiro passo de toda funcionalidade nova: a ideia é registrada aqui, amadurece e, quando aprovada, vira um recurso em [`recursos/`](./recursos/README.md). Defeitos em algo que já existe **não** entram aqui, e sim em [`correcoes.md`](./correcoes.md). O procedimento está na skill `ciclo-vida-recursos` (`.agents/skills/`).
 
@@ -49,6 +49,7 @@ Temas de longo prazo ainda sem forma de ideia continuam no [roadmap](./07-roadma
 | IDEIA-024 | Melhorias no auto-update | 🚀 Promovida | Média | ⚡ Low | 2026-11-13 | REC-026 |
 | IDEIA-025 | Cofre de senhas da equipe | 💡 Nova | Alta | 🧠 High | 2026-12-03 | — |
 | IDEIA-026 | Painel de containers com motor leve | 🚀 Promovida | Média | 🧠 High | 2026-12-11 | REC-028 |
+| IDEIA-027 | Pipelines de CI/CD no estilo GitHub Actions | 🚀 Promovida | Alta | 🧠 High | 2026-12-15 | REC-029 |
 
 ## Detalhamento
 
@@ -655,3 +656,21 @@ Sem `--global`, as duas opções valem só para aquele repositório. `HTTP/1.1` 
 - **Área:** sessões / sistema
 
 **Descrição:** Painel de containers dentro do North (protótipo: tela 6 do artefato "North — nova interface"). O North orquestra um motor leve por sistema (Colima/Lima no macOS, Docker no WSL2 sem Docker Desktop no Windows, Docker nativo no Linux), com limite de memória, desligamento após inatividade, limpeza de containers parados e Docker remoto via SSH. Exige backend novo no main e ADR (nova superfície de sistema).
+
+### IDEIA-027 — Pipelines de CI/CD no estilo GitHub Actions
+
+- **Status:** 🚀 Promovida → [REC-029](./recursos/rec-029-pipelines-ci-cd/especificacao.md)
+- **Prioridade:** Alta
+- **Esforço do agente:** 🧠 High
+- **Registrada em:** 2026-12-15
+- **Área:** workflows
+
+**Descrição:** Pipelines declarados em YAML (`jobs`, `steps`, `needs`, `env`, `secrets`), no formato do GitHub Actions, em que `runs-on` aponta para conexões SSH do North. O próprio app desktop é o runner: execução manual, agendada e por polling do repositório, com logs ao vivo por step e histórico.
+
+**Motivação:** o deploy em servidores internos (atrás de VPN) hoje é feito à mão ou com workflows simples; runners na nuvem não alcançam essa rede.
+
+**Impacto esperado:** build e deploy repetíveis, com os segredos vindos do cofre e o histórico auditável.
+
+**Notas técnicas:** reaproveita o ProtocolManager, a VPN e o cofre. Com o app fechado, os gatilhos não disparam, e o usuário é avisado ao fechar. Fase 2: o mesmo executor roda no North Server (webhooks, sempre ligado). ADR necessária.
+
+**Questões em aberto:** respondidas em 2026-12-15. O runner fica no app, com aviso ao fechar; o North Server entra na fase 2.

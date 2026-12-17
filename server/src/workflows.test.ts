@@ -87,6 +87,19 @@ beforeEach(async () => {
 })
 
 describe('workflows', () => {
+  it('keeps the workflow variables with their defaults', async () => {
+    const { group } = await tree()
+    const definition = { ...DEFINITION, variables: { API_DIR: '/var/www/html/wms-api' } }
+    const created = await body(admin, 'POST', '/api/v1/workflows', {
+      groupId: group.id,
+      name: 'Com variáveis',
+      definition
+    })
+    expect(created.definition.variables).toEqual({ API_DIR: '/var/www/html/wms-api' })
+    const read = await body(admin, 'GET', `/api/v1/workflows/${created.id}`)
+    expect(read.definition).toEqual(definition)
+  })
+
   it('keeps the definition and lists by group', async () => {
     const { group, web, workflow } = await tree()
     expect(workflow).toMatchObject({

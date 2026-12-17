@@ -88,3 +88,47 @@ describe('WorkflowService VPN', () => {
     expect(calls[1]).toMatch(/^release:git-tags:/)
   })
 })
+
+describe('workflow variables', () => {
+  it('uses the workflow default unless the group overrides it, in commands and paths', async () => {
+    const { repos, service, group, connection, calls } = setup()
+    const workflow = repos.workflows.create({
+      groupId: group.id,
+      name: 'deploy',
+      definition: {
+        schemaVersion: 1,
+        inputs: [],
+        variables: { API_DIR: '/var/www/html/wms-api', CONTAINER: 'wms-api-php-wms-1' },
+        tracking: { type: 'git-update', repositoryPath: '{{API_DIR}}' },
+        steps: [
+          {
+            id: crypto.randomUUID(),
+            type: 'ssh.exec',
+            name: 'pull',
+            policy: { onFailure: 'stop' },
+            config: { command: 'cd {{API_DIR}} && git pull' }
+          }
+        ]
+      }
+    })
+    repos.groupVariables.create({
+      groupId: group.id,
+      key: 'API_DIR',
+      value: '/var/www/html/wmsapi'
+    })
+    const run = await service.startRun({
+      workflowId: workflow.id,
+      mode: 'live',
+      targets: [{ connectionId: connection.id }]
+    })
+    await vi.waitFor(() => expect(calls).toContain(`release:workflow:${run.id}`), {
+      timeout: 10_000
+    })
+    const stored = repos.workflowRuns.get(run.id)
+    expect(stored?.variablesSnapshot).toMatchObject({
+      API_DIR: '/var/www/html/wmsapi',
+      CONTAINER: 'wms-api-php-wms-1'
+    })
+    expect(stored?.definitionSnapshot.tracking?.repositoryPath).toBe('/var/www/html/wmsapi')
+  })
+})

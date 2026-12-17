@@ -23,6 +23,7 @@ import { KnownHostsRepository } from './known-hosts-repository'
 import { OrganizationKeyPathsRepository } from './organization-key-paths-repository'
 import { OrganizationVpnChoicesRepository } from './organization-vpn-choices-repository'
 import { OrganizationVpnLinksRepository } from './organization-vpn-links-repository'
+import { PipelinesRepository } from './pipelines-repository'
 import { TagsRepository } from './tags-repository'
 import { VpnHistoryRepository } from './vpn-history-repository'
 import { VpnProfilesRepository } from './vpn-profiles-repository'
@@ -66,6 +67,8 @@ export type Repositories = {
   organizationWorkflowRuns: WorkflowRunsRepository
   /** Git/sudo passwords those runs learned, per organization connection. */
   organizationConnectionSecrets: ConnectionSecretsRepository
+  /** CI/CD pipelines run by this computer (REC-029). */
+  pipelines: PipelinesRepository
 }
 
 export function createRepositories(db: SqliteDatabase): Repositories {
@@ -104,7 +107,8 @@ export function createRepositories(db: SqliteDatabase): Repositories {
     organizationConnectionSecrets: new ConnectionSecretsRepository(
       db,
       'organization_connection_secrets'
-    )
+    ),
+    pipelines: new PipelinesRepository(db)
   }
 }
 

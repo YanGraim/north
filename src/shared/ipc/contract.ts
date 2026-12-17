@@ -77,6 +77,8 @@ import type {
   ApiRequest,
   ApiRequestHistoryEntry,
   ApiVariablePublic,
+  ApprovePipelineRunInput,
+  AppVersion,
   Client,
   Connection,
   ConnectionHealthEvent,
@@ -92,6 +94,7 @@ import type {
   CreateApiFolderInput,
   CreateApiPresetInput,
   CreateApiRequestInput,
+  CreateAppVersionInput,
   CreateClientInput,
   CreateConnectionInput,
   CreateEnvironmentInput,
@@ -114,8 +117,14 @@ import type {
   LogFollowStartInput,
   LogFollowStartResult,
   MoveApiRequestInput,
+  Pipeline,
+  PipelineRun,
+  PipelineRunDetail,
+  PipelineRunEventPayload,
   RecordConnectionInput,
   RevealSecretInput,
+  RunPipelineInput,
+  SavePipelineInput,
   SearchIndexItem,
   SerialPortInfo,
   ServerMetrics,
@@ -123,6 +132,7 @@ import type {
   SetApiVariableInput,
   SetConnectionSecretInput,
   SetConnectionTagsInput,
+  SetPipelineSecretInput,
   SetSecretInput,
   StartWorkflowRunInput,
   StatsOverview,
@@ -716,7 +726,7 @@ export interface IpcInvokeMap {
     result: undefined
   }
   [IpcChannels.WORKFLOWS_LIST_GIT_TAGS]: {
-    args: [connectionId: string, repositoryPath: string]
+    args: [connectionId: string, repositoryPath: string, workflowId?: string]
     result: string[]
   }
 
@@ -912,6 +922,21 @@ export interface IpcInvokeMap {
   [IpcChannels.TUNNELS_LIST]: { args: []; result: TunnelState[] }
   [IpcChannels.TUNNELS_START]: { args: [spec: TunnelSpec]; result: TunnelState }
   [IpcChannels.TUNNELS_STOP]: { args: [id: string]; result: void }
+  [IpcChannels.PIPELINES_LIST]: { args: []; result: Pipeline[] }
+  [IpcChannels.PIPELINES_SAVE]: { args: [input: SavePipelineInput]; result: Pipeline }
+  [IpcChannels.PIPELINES_DELETE]: { args: [id: string]; result: boolean }
+  [IpcChannels.PIPELINES_SET_SECRET]: { args: [input: SetPipelineSecretInput]; result: Pipeline }
+  [IpcChannels.PIPELINES_RUN]: { args: [input: RunPipelineInput]; result: PipelineRun }
+  [IpcChannels.PIPELINES_APPROVE]: { args: [input: ApprovePipelineRunInput]; result: boolean }
+  [IpcChannels.PIPELINES_CANCEL]: { args: [runId: string]; result: boolean }
+  [IpcChannels.PIPELINES_RUNS]: { args: [pipelineId: string]; result: PipelineRun[] }
+  [IpcChannels.PIPELINES_LAST_RUNS]: { args: []; result: PipelineRun[] }
+  [IpcChannels.PIPELINES_RUN_DETAIL]: { args: [runId: string]; result: PipelineRunDetail | null }
+  [IpcChannels.PIPELINES_CONNECTIONS]: { args: []; result: Array<{ id: string; name: string }> }
+  [IpcChannels.APP_VERSIONS_LIST]: { args: [connectionId?: string]; result: AppVersion[] }
+  [IpcChannels.APP_VERSIONS_ADD]: { args: [input: CreateAppVersionInput]; result: AppVersion }
+  [IpcChannels.APP_VERSIONS_REMOVE]: { args: [id: string]; result: boolean }
+  [IpcChannels.APP_VERSIONS_REFRESH]: { args: [connectionId: string]; result: AppVersion[] }
   [IpcChannels.CONNECTION_METRICS_READ]: {
     args: [connectionId: string]
     result: ServerMetrics
@@ -1241,7 +1266,12 @@ export interface NorthApi {
     setConnectionSecret: (input: SetConnectionSecretInput) => Promise<ConnectionSecret>
     deleteConnectionSecret: (connectionId: string, kind: string) => Promise<void>
     /** Ad-hoc `git fetch --tags` + list on the connection's host — powers a select input's live tag dropdown. */
-    listGitTags: (connectionId: string, repositoryPath: string) => Promise<string[]>
+    /** `workflowId` resolves `{{VARS}}` in the path (workflow defaults + group variables). */
+    listGitTags: (
+      connectionId: string,
+      repositoryPath: string,
+      workflowId?: string
+    ) => Promise<string[]>
     onRunEvent: (
       listener: (payload: { runId: string; event: WorkflowRunEvent }) => void
     ) => () => void
@@ -1327,6 +1357,33 @@ export interface NorthApi {
     start: (spec: TunnelSpec) => Promise<TunnelState>
     stop: (id: string) => Promise<void>
     onChanged: (listener: () => void) => () => void
+  }
+  /** CI/CD pipelines run by this app (REC-029, ADR 0024). Secret values never come back. */
+  pipelines: {
+    list: () => Promise<Pipeline[]>
+    save: (input: SavePipelineInput) => Promise<Pipeline>
+    delete: (id: string) => Promise<boolean>
+    setSecret: (input: SetPipelineSecretInput) => Promise<Pipeline>
+    run: (input: RunPipelineInput) => Promise<PipelineRun>
+    approve: (input: ApprovePipelineRunInput) => Promise<boolean>
+    cancel: (runId: string) => Promise<boolean>
+    runs: (pipelineId: string) => Promise<PipelineRun[]>
+    lastRuns: () => Promise<PipelineRun[]>
+    runDetail: (runId: string) => Promise<PipelineRunDetail | null>
+    /** Names for `runs-on` autocomplete. */
+    connections: () => Promise<Array<{ id: string; name: string }>>
+    onRunEvent: (listener: (payload: PipelineRunEventPayload) => void) => () => void
+  }
+  /**
+   * Which tag/commit a git checkout on a server is on, per connection
+   * (REC-029). Shared with the organization in an organization workspace.
+   */
+  appVersions: {
+    list: (connectionId?: string) => Promise<AppVersion[]>
+    add: (input: CreateAppVersionInput) => Promise<AppVersion>
+    remove: (id: string) => Promise<boolean>
+    /** Reads every watched folder of the connection over SSH (behind its VPN) and records it. */
+    refresh: (connectionId: string) => Promise<AppVersion[]>
   }
   connectionMonitors: {
     /** Every connection with monitoring configured — enabled or not. */

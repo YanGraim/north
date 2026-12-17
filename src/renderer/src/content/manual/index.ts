@@ -11,6 +11,7 @@ import gettingStartedEn from './en/getting-started.md?raw'
 import importExportEn from './en/import-export.md?raw'
 import organizationEn from './en/organization.md?raw'
 import overviewEn from './en/overview.md?raw'
+import pipelinesEn from './en/pipelines.md?raw'
 import securityEn from './en/security.md?raw'
 import troubleshootingEn from './en/troubleshooting.md?raw'
 import vpnsEn from './en/vpns.md?raw'
@@ -27,6 +28,7 @@ import gettingStartedEs from './es/getting-started.md?raw'
 import importExportEs from './es/import-export.md?raw'
 import organizationEs from './es/organization.md?raw'
 import overviewEs from './es/overview.md?raw'
+import pipelinesEs from './es/pipelines.md?raw'
 import securityEs from './es/security.md?raw'
 import troubleshootingEs from './es/troubleshooting.md?raw'
 import vpnsEs from './es/vpns.md?raw'
@@ -43,6 +45,7 @@ import gettingStartedPt from './pt-BR/getting-started.md?raw'
 import importExportPt from './pt-BR/import-export.md?raw'
 import organizationPt from './pt-BR/organization.md?raw'
 import overviewPt from './pt-BR/overview.md?raw'
+import pipelinesPt from './pt-BR/pipelines.md?raw'
 import securityPt from './pt-BR/security.md?raw'
 import troubleshootingPt from './pt-BR/troubleshooting.md?raw'
 import vpnsPt from './pt-BR/vpns.md?raw'
@@ -62,6 +65,7 @@ export const MANUAL_CHAPTER_IDS = [
   'security',
   'agents',
   'containers',
+  'pipelines',
   'vpns',
   'troubleshooting'
 ] as const
@@ -91,6 +95,7 @@ const BODIES: Record<LocaleCode, Record<ManualChapterId, string>> = {
     agents: agentsPt,
     vpns: vpnsPt,
     containers: containersPt,
+    pipelines: pipelinesPt,
     troubleshooting: troubleshootingPt
   },
   en: {
@@ -108,6 +113,7 @@ const BODIES: Record<LocaleCode, Record<ManualChapterId, string>> = {
     agents: agentsEn,
     vpns: vpnsEn,
     containers: containersEn,
+    pipelines: pipelinesEn,
     troubleshooting: troubleshootingEn
   },
   es: {
@@ -125,6 +131,7 @@ const BODIES: Record<LocaleCode, Record<ManualChapterId, string>> = {
     agents: agentsEs,
     vpns: vpnsEs,
     containers: containersEs,
+    pipelines: pipelinesEs,
     troubleshooting: troubleshootingEs
   }
 }

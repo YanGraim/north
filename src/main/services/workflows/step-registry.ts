@@ -104,7 +104,12 @@ async function resolveAuthCredentials(
     creds.sudo = sudo
   }
 
-  if (hints.includes('git')) {
+  const gitKey = hints.includes('git')
+    ? await ctx.resolveConnectionSecret(WORKFLOW_SECRET_KINDS.gitKey)
+    : null
+  if (gitKey) {
+    creds.gitKey = gitKey
+  } else if (hints.includes('git')) {
     let username = await ctx.resolveConnectionSecret(WORKFLOW_SECRET_KINDS.gitUsername)
     let password = await ctx.resolveConnectionSecret(WORKFLOW_SECRET_KINDS.git)
     if (!password || !username) {

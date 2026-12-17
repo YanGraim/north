@@ -1,13 +1,14 @@
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { NATIVE_CHROME, TITLEBAR_OVERLAY_HEIGHT } from '@shared/lib/theme'
-import { app, BrowserWindow, Notification, shell, type Tray } from 'electron'
+import { app, BrowserWindow, dialog, Notification, shell, type Tray } from 'electron'
 import icon from '../../resources/icon.png?asset'
 import { isQuitting, markQuitting } from './app-quit'
-import { shouldHideOnClose, trayHintCopy } from './close-to-tray'
+import { pipelineQuitCopy, shouldHideOnClose, trayHintCopy } from './close-to-tray'
 import { closeDatabase } from './database'
 import { registerIpcHandlers } from './ipc/handlers'
 import { disposeLogFollows } from './ipc/log-follows'
+import { pipelineActivity, stopPipelines } from './ipc/pipelines'
 import { disposeProtocolManager } from './ipc/sessions'
 import { stopAllTunnels } from './ipc/tunnels'
 import { disposeVpn, hasActiveVpnTunnels, hasVpnProfiles } from './ipc/vpn'
@@ -114,7 +115,8 @@ function createWindow(): void {
       shouldHideOnClose({
         quitting: false,
         hasVpnProfiles: vpn,
-        closeToTray: readWindowPrefs(userData).closeToTray
+        closeToTray: readWindowPrefs(userData).closeToTray,
+        hasPipelineActivity: hasPipelineActivity()
       })
     ) {
       event.preventDefault()
@@ -171,8 +173,33 @@ app.on('window-all-closed', () => {
 })
 
 let vpnShutdownDone = false
+let pipelineQuitConfirmed = false
+
+function hasPipelineActivity(): boolean {
+  const a = pipelineActivity()
+  return a.running > 0 || a.activeTriggers > 0
+}
 
 app.on('before-quit', (event) => {
+  // Pipelines only fire while North is open (ADR 0024): say so before quitting.
+  if (!pipelineQuitConfirmed) {
+    const copy = pipelineQuitCopy(readAppLocale(app.getPath('userData')), pipelineActivity())
+    if (copy) {
+      const choice = dialog.showMessageBoxSync({
+        type: 'warning',
+        message: copy.title,
+        detail: copy.detail,
+        buttons: [copy.quit, copy.stay],
+        defaultId: 1,
+        cancelId: 1
+      })
+      if (choice !== 0) {
+        event.preventDefault()
+        return
+      }
+    }
+    pipelineQuitConfirmed = true
+  }
   markQuitting()
   // Tunnels run as root — hold the quit until they're stopped over management,
   // otherwise they'd outlive North (boot cleanup is only the fallback).
@@ -182,11 +209,14 @@ app.on('before-quit', (event) => {
     void disposeVpn().finally(() => app.quit())
     return
   }
-  void Promise.all([disposeProtocolManager(), disposeLogFollows(), stopAllTunnels()]).finally(
-    () => {
-      closeDatabase()
-    }
-  )
+  void Promise.all([
+    stopPipelines(),
+    disposeProtocolManager(),
+    disposeLogFollows(),
+    stopAllTunnels()
+  ]).finally(() => {
+    closeDatabase()
+  })
 })
 
 app.on('will-quit', () => {
