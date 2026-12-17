@@ -1,6 +1,6 @@
 # Recursos
 
-- **Última atualização:** 2026-12-11
+- **Última atualização:** 2026-12-17
 
 Índice dos recursos promovidos a partir de [ideias](../ideias.md). Cada recurso tem um diretório `rec-xxx-<nome>/` com:
 
@@ -55,3 +55,4 @@ Fluxo e templates: skill `ciclo-vida-recursos`. Pausar, despromover ou abandonar
 | REC-027 | [Nova interface — fase 1](./rec-027-nova-interface/especificacao.md) | 🔄 Em desenvolvimento | — | 🧠 High | `feature/ui-redesign` | 2026-12-11 | — | — |
 | REC-028 | [Painel de containers](./rec-028-painel-containers/especificacao.md) | 🔄 Em desenvolvimento | IDEIA-026 | 🧠 High | `feature/containers` | 2026-12-11 | — | [0022](../adr/0022-painel-containers-motor-local.md) |
 | REC-029 | [Pipelines de CI/CD](./rec-029-pipelines-ci-cd/especificacao.md) | 🧪 Em testes | IDEIA-027 | 🧠 High | `feature/pipelines-ci-cd` | 2026-12-15 | — | [0024](../adr/0024-pipelines-ci-cd.md) |
+| REC-030 | [Atualização automática do North Server](./rec-030-atualizacao-north-server/especificacao.md) | 🔄 Em desenvolvimento | — | 🧠 High | `feature/server-auto-update` | 2026-12-17 | — | [0025](../adr/0025-atualizacao-automatica-north-server.md) |

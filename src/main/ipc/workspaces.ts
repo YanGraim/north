@@ -2,6 +2,7 @@ import { IpcChannels } from '@shared/ipc'
 import {
   AddOrganizationInputSchema,
   CopyToWorkspaceInputSchema,
+  ServerVersionSchema,
   WorkspaceIdSchema
 } from '@shared/types'
 import { ipcMain } from 'electron'
@@ -37,6 +38,12 @@ export function registerWorkspaceHandlers(registry: WorkspaceRegistry): void {
   )
 
   ipcMain.handle(IpcChannels.WORKSPACES_ACCESS, () => registry.access())
+
+  ipcMain.handle(IpcChannels.WORKSPACES_SERVER_UPDATE, () => registry.serverUpdate())
+
+  ipcMain.handle(IpcChannels.WORKSPACES_START_SERVER_UPDATE, (_event, version: unknown) =>
+    registry.startServerUpdate(ServerVersionSchema.parse(version))
+  )
 
   ipcMain.handle(IpcChannels.WORKSPACES_REMOVE, async (_event, id: unknown) => {
     await registry.removeOrganization(WorkspaceIdSchema.parse(id))

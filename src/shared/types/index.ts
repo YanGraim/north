@@ -248,6 +248,17 @@ export {
   SearchIndexKindSchema
 } from './search'
 export { SERIAL_BAUD_RATES, type SerialPortInfo, SerialPortInfoSchema } from './serial'
+export {
+  isNewerServerVersion,
+  type ServerUpdateState,
+  ServerUpdateStateSchema,
+  type ServerUpdateStatus,
+  ServerUpdateStatusSchema,
+  type ServerUpdateStep,
+  ServerUpdateStepSchema,
+  ServerVersionSchema,
+  StartServerUpdateBodySchema
+} from './server-update'
 export { type StatsOverview, StatsOverviewSchema } from './stats'
 export {
   type CreateTagInput,

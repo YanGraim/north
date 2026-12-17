@@ -171,6 +171,7 @@ import type {
   ContainerResult,
   ContainerStats
 } from '../types/containers'
+import type { ServerUpdateStatus } from '../types/server-update'
 import type {
   CreateVpnProfileInput,
   ImportOvpnInput,
@@ -254,6 +255,8 @@ export interface IpcInvokeMap {
   }
   [IpcChannels.WORKSPACES_REMOVE]: { args: [id: string]; result: undefined }
   [IpcChannels.WORKSPACES_ACCESS]: { args: []; result: WorkspaceAccess }
+  [IpcChannels.WORKSPACES_SERVER_UPDATE]: { args: []; result: ServerUpdateStatus | null }
+  [IpcChannels.WORKSPACES_START_SERVER_UPDATE]: { args: [version: string]; result: void }
 
   [IpcChannels.CLIENTS_LIST]: { args: []; result: Client[] }
   [IpcChannels.CLIENTS_GET]: { args: [id: string]; result: Client | null }
@@ -1039,6 +1042,9 @@ export interface NorthApi {
     remove: (id: string) => Promise<void>
     /** Role and project grants in the active workspace, to hide what the user cannot do. */
     access: () => Promise<WorkspaceAccess>
+    /** Admins of the active organization: its server's version and automatic update (ADR 0025). */
+    serverUpdate: () => Promise<ServerUpdateStatus | null>
+    startServerUpdate: (version: string) => Promise<void>
     /** Pushes from an organization's server (inventory/access changed, signed out). */
     onEvent: (listener: (event: WorkspaceEvent) => void) => () => void
   }

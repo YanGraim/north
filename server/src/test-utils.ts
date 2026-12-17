@@ -15,7 +15,10 @@ export const TEST_CONFIG: ServerConfig = {
   host: '127.0.0.1',
   organizationName: 'Acme Test',
   masterKey: Buffer.alloc(32, 42),
-  oidc: null
+  oidc: null,
+  updatesDir: null,
+  updateRepo: 'YanGraim/north',
+  latestRelease: async () => null
 }
 
 let template: Promise<PGlite> | null = null

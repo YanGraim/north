@@ -14,6 +14,7 @@ import { registerAuthRoutes } from './routes/auth'
 import { registerInventoryRoutes } from './routes/inventory'
 import { registerPipelineRoutes } from './routes/pipelines'
 import { registerSecretRoutes } from './routes/secrets'
+import { githubLatestRelease, registerServerUpdateRoutes } from './routes/server-update'
 import { registerWorkflowRoutes } from './routes/workflows'
 import { findActiveUser, type User } from './store/users'
 
@@ -23,7 +24,8 @@ declare module 'fastify' {
   }
 }
 
-export const SERVER_VERSION = '0.1.0'
+/** The North release this image belongs to (set at build time, ADR 0025). */
+export const SERVER_VERSION = process.env.NORTH_SERVER_VERSION?.trim() || '0.0.0'
 
 /**
  * `server/admin/`: next to `src/` in the repo and to `dist/` in the image, so
@@ -116,6 +118,11 @@ export async function buildApp(deps: { db: Db; config: ServerConfig }): Promise<
   registerSecretRoutes(app, db, config.masterKey)
   registerAuditRoutes(app, db)
   registerAdminRoutes(app, db, hub)
+  registerServerUpdateRoutes(app, db, {
+    dir: config.updatesDir,
+    current: SERVER_VERSION,
+    latest: config.latestRelease ?? githubLatestRelease(config.updateRepo)
+  })
   registerAdminPanel(app, ADMIN_DIR, oidc ? new URL(oidc.config.issuer).origin : null)
   return app
 }

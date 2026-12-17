@@ -15,6 +15,7 @@ import type {
   Group,
   GroupVariable,
   OrganizationServerInfo,
+  ServerUpdateStatus,
   SetConnectionSecretInput,
   StartWorkflowRunInput,
   UpdateGroupVariableInput,
@@ -656,6 +657,8 @@ type WorkspacesMock = {
   addOrganization: (input: AddOrganizationInput) => Promise<Workspace>
   remove: (id: string) => Promise<void>
   access: () => Promise<WorkspaceAccess>
+  serverUpdate: () => Promise<ServerUpdateStatus | null>
+  startServerUpdate: (version: string) => Promise<void>
   copyTargets: (workspaceId: string) => Promise<CopyTargetTree>
   copy: (input: CopyToWorkspaceInput) => Promise<CopyToWorkspaceReport>
   /** Harness-only: which workspace the overlay serves. */
@@ -711,6 +714,17 @@ function createWorkspacesMock(
   }
   const signedOut = new Set(mode === 'org-signed-out' ? ['acme'] : [])
   let active = LOCAL_WORKSPACE_ID
+  let serverUpdate: ServerUpdateStatus = {
+    current: '0.1.65',
+    latest: '0.1.66',
+    available: true,
+    updater: true,
+    state: 'idle',
+    step: null,
+    target: null,
+    message: null,
+    at: null
+  }
   const activations: string[] = []
   let entraWait: { resolve: (email: string) => void; reject: (error: Error) => void } | null = null
   const entraOpened: string[] = []
@@ -837,15 +851,35 @@ function createWorkspacesMock(
       rows.splice(index, 1)
       if (active === id) active = LOCAL_WORKSPACE_ID
     },
-    access: async () => {
-      if (active === LOCAL_WORKSPACE_ID || orgRole === 'admin') return { role: 'admin', grants: [] }
-      if (orgRole === 'none') return { role: 'member', grants: [] }
+    serverUpdate: async () => {
+      if (active === LOCAL_WORKSPACE_ID || orgRole !== 'admin') return null
+      return { ...serverUpdate, available: serverUpdate.latest !== serverUpdate.current }
+    },
+    startServerUpdate: async (version: string) => {
+      serverUpdate = { ...serverUpdate, state: 'running', step: 'download', target: version }
+      setTimeout(() => {
+        serverUpdate = {
+          ...serverUpdate,
+          state: 'done',
+          step: 'check',
+          current: version,
+          message: `Atualizado para ${version}`
+        }
+      }, 1500)
+    },
+    access: async (): Promise<WorkspaceAccess> => {
+      const rest = { connectionGrants: [], accessGrants: [], teams: [] }
+      if (active === LOCAL_WORKSPACE_ID || orgRole === 'admin')
+        return { role: 'admin', grants: [], ...rest }
+      if (orgRole === 'none') return { role: 'member', grants: [], ...rest }
       return orgRole === 'viewer'
         ? {
+            ...rest,
             role: 'member',
             grants: [{ scopeType: 'client', scopeId: ORG_IDS.client, role: 'viewer' }]
           }
         : {
+            ...rest,
             role: 'member',
             grants: [{ scopeType: 'group', scopeId: ORG_IDS.group, role: 'editor' }]
           }

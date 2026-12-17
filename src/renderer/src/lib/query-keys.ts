@@ -7,7 +7,8 @@ export const queryKeys = {
   },
   workspaces: {
     list: ['workspaces'] as const,
-    access: ['workspaces', 'access'] as const
+    access: ['workspaces', 'access'] as const,
+    serverUpdate: ['workspaces', 'server-update'] as const
   },
   clients: {
     all: ['clients'] as const,

@@ -177,7 +177,18 @@
       "memberSees_one": "Você vê só o que foi liberado para você ou para suas equipes: {{count}} item liberado (com tudo que está abaixo dele).",
       "memberSees_other": "Você vê só o que foi liberado para você ou para suas equipes: {{count}} itens liberados (com tudo que está abaixo deles)."
     },
-    "sectionsNav": "Seções dos ajustes"
+    "sectionsNav": "Seções dos ajustes",
+    "serverUpdate": {
+      "version": "Versão do servidor",
+      "available": "Disponível: {{version}}",
+      "update": "Atualizar",
+      "confirm": "O North faz backup do banco antes. A API fica fora do ar por alguns segundos e, se algo falhar, volta sozinha para a versão atual com o banco de antes.",
+      "running": "Atualizando para {{version}}",
+      "manual": "Disponível: {{version}}. A atualização automática não está instalada neste servidor; veja o manual.",
+      "upToDate": "O servidor está na versão mais recente.",
+      "done": "Atualizado para {{version}}.",
+      "confirmTitle": "Atualizar o servidor para a {{version}}?"
+    }
   },
   "help": {
     "title": "Manual",

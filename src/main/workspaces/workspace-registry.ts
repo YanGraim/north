@@ -6,6 +6,8 @@ import {
   FULL_ACCESS,
   LOCAL_WORKSPACE_ID,
   type OrganizationServerInfo,
+  type ServerUpdateStatus,
+  ServerUpdateStatusSchema,
   type Workspace,
   type WorkspaceAccess,
   WorkspaceAccessSchema,
@@ -311,6 +313,22 @@ export class WorkspaceRegistry {
     const source = this.active.source
     if (!(source instanceof RemoteDataSource)) return FULL_ACCESS
     return WorkspaceAccessSchema.parse(await source.client.request('GET', '/api/v1/me/access'))
+  }
+
+  /** Admins only: the organization server's version and automatic update; null otherwise. */
+  async serverUpdate(): Promise<ServerUpdateStatus | null> {
+    const source = this.active.source
+    if (!(source instanceof RemoteDataSource)) return null
+    if ((await this.access()).role !== 'admin') return null
+    return ServerUpdateStatusSchema.parse(
+      await source.client.request('GET', '/api/v1/admin/server-update')
+    )
+  }
+
+  async startServerUpdate(version: string): Promise<void> {
+    const source = this.active.source
+    if (!(source instanceof RemoteDataSource)) throw new Error('No organization is active')
+    await source.client.request('POST', '/api/v1/admin/server-update', { version })
   }
 
   /**

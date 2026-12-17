@@ -9,7 +9,10 @@ COPY server ./server
 RUN cd server && npm run build && npm prune --omit=dev
 
 FROM node:22-alpine
+ARG NORTH_SERVER_VERSION=0.0.0
 ENV NODE_ENV=production
+# GET /api/v1/info and the automatic update compare against this (ADR 0025)
+ENV NORTH_SERVER_VERSION=$NORTH_SERVER_VERSION
 WORKDIR /app
 COPY --from=build /repo/server/node_modules ./node_modules
 COPY --from=build /repo/server/dist ./dist

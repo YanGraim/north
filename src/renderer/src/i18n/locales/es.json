@@ -177,7 +177,18 @@
       "memberSees_one": "Solo ves lo que se concedió a ti o a tus equipos: {{count}} elemento (con todo lo que está debajo).",
       "memberSees_other": "Solo ves lo que se concedió a ti o a tus equipos: {{count}} elementos (con todo lo que está debajo)."
     },
-    "sectionsNav": "Secciones de ajustes"
+    "sectionsNav": "Secciones de ajustes",
+    "serverUpdate": {
+      "version": "Versión del servidor",
+      "available": "Disponible: {{version}}",
+      "update": "Actualizar",
+      "confirm": "North hace una copia de la base de datos antes. La API queda fuera de servicio unos segundos y, si algo falla, vuelve sola a la versión actual con la base de datos como estaba.",
+      "running": "Actualizando a {{version}}",
+      "manual": "Disponible: {{version}}. La actualización automática no está instalada en este servidor; consulta el manual.",
+      "upToDate": "El servidor está en la versión más reciente.",
+      "done": "Actualizado a {{version}}.",
+      "confirmTitle": "¿Actualizar el servidor a {{version}}?"
+    }
   },
   "help": {
     "title": "Manual",

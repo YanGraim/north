@@ -171,6 +171,9 @@ const api: NorthApi = {
     copy: (input) => ipcRenderer.invoke(IpcChannels.WORKSPACES_COPY, input),
     remove: (id) => ipcRenderer.invoke(IpcChannels.WORKSPACES_REMOVE, id),
     access: () => ipcRenderer.invoke(IpcChannels.WORKSPACES_ACCESS),
+    serverUpdate: () => ipcRenderer.invoke(IpcChannels.WORKSPACES_SERVER_UPDATE),
+    startServerUpdate: (version) =>
+      ipcRenderer.invoke(IpcChannels.WORKSPACES_START_SERVER_UPDATE, version),
     onEvent: (listener) => {
       const handler = (_event: Electron.IpcRendererEvent, payload: WorkspaceEvent): void => {
         listener(payload)

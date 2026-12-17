@@ -23,3 +23,15 @@ No cadastro de cliente, ambiente, conexão, acesso e tag, dá para digitar um he
 ## Workflows
 
 O **grupo** é o dono dos workflows e das variáveis de projeto. A execução aponta para uma conexão (alvo); credenciais nunca ficam no workflow — só na bolsa de secrets da conexão.
+
+## Atualizar o servidor
+
+Admins veem em **Ajustes → Você em <organização>** a versão do North Server e, quando sai uma release nova, o botão **Atualizar**. Ao confirmar, o servidor:
+
+1. faz backup do banco;
+2. baixa a versão nova (tenta de novo se a rede cair);
+3. reinicia a API (fora do ar por alguns segundos) e confere se ela subiu.
+
+Se a versão nova não subir, o servidor volta sozinho para a anterior, com o banco de antes, e o motivo aparece em Ajustes. Membros não veem esse bloco, e cada atualização fica na auditoria.
+
+Se aparecer "A atualização automática não está instalada", o servidor ainda precisa do container `north-updater`: quem administra o VPS instala uma vez (passo a passo em `server/deploy/README.md`).

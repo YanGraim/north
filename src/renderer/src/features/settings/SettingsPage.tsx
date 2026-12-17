@@ -7,7 +7,8 @@ import {
   AlertDialogDescription,
   AlertDialogFooter,
   AlertDialogHeader,
-  AlertDialogTitle
+  AlertDialogTitle,
+  AlertDialogTrigger
 } from '@renderer/components/ui/alert-dialog'
 import { Button } from '@renderer/components/ui/button'
 import { Input } from '@renderer/components/ui/input'
@@ -51,7 +52,7 @@ import { useWhatsNewStore } from '@renderer/stores/whats-new-store'
 import type { CloseToTrayState } from '@shared/ipc'
 import { isThemePreference } from '@shared/lib/theme'
 import type { UpdateStatus } from '@shared/types'
-import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   BookOpen,
   Copy,
@@ -978,6 +979,82 @@ function OrganizationAccess(): React.JSX.Element {
           ? t('settings.organization.adminSees')
           : t('settings.organization.memberSees', { count: granted })}
       </p>
+      {access.role === 'admin' ? <ServerUpdate /> : null}
+    </div>
+  )
+}
+
+/** The organization server's version and the automatic update (ADR 0025), for admins. */
+function ServerUpdate(): React.JSX.Element | null {
+  const { t } = useTranslation()
+  const queryClient = useQueryClient()
+  const { data: status } = useQuery({
+    queryKey: queryKeys.workspaces.serverUpdate,
+    queryFn: () => window.north.workspaces.serverUpdate(),
+    staleTime: 30_000,
+    refetchInterval: (q) => (q.state.data?.state === 'running' ? 3000 : false)
+  })
+  const start = useMutation({
+    mutationFn: (version: string) => window.north.workspaces.startServerUpdate(version),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.workspaces.serverUpdate }),
+    onError: (error) => toastError(error)
+  })
+  if (!status) return null
+  const running = status.state === 'running' || start.isPending
+  return (
+    <div className="space-y-2 border-t border-border pt-2" data-testid="server-update">
+      <Row label={t('settings.serverUpdate.version')}>
+        <span className="font-mono text-foreground">{status.current}</span>
+      </Row>
+      {running ? (
+        <p className="text-xs text-foreground">
+          {t('settings.serverUpdate.running', { version: status.target ?? '' })}
+          {status.message ? ` · ${status.message}` : ''}
+        </p>
+      ) : status.available && status.latest ? (
+        status.updater ? (
+          <div className="flex items-center justify-between gap-4 text-sm">
+            <span className="text-foreground">
+              {t('settings.serverUpdate.available', { version: status.latest })}
+            </span>
+            <AlertDialog>
+              <AlertDialogTrigger asChild>
+                <Button size="sm">{t('settings.serverUpdate.update')}</Button>
+              </AlertDialogTrigger>
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>
+                    {t('settings.serverUpdate.confirmTitle', { version: status.latest })}
+                  </AlertDialogTitle>
+                  <AlertDialogDescription>
+                    {t('settings.serverUpdate.confirm')}
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel>{t('common.cancel')}</AlertDialogCancel>
+                  <AlertDialogAction onClick={() => status.latest && start.mutate(status.latest)}>
+                    {t('settings.serverUpdate.update')}
+                  </AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
+          </div>
+        ) : (
+          <p className="text-xs text-muted">
+            {t('settings.serverUpdate.manual', { version: status.latest })}
+          </p>
+        )
+      ) : (
+        <p className="text-xs text-muted">{t('settings.serverUpdate.upToDate')}</p>
+      )}
+      {!running && status.state === 'failed' && status.message ? (
+        <p className="text-xs text-destructive">{status.message}</p>
+      ) : null}
+      {!running && status.state === 'done' && status.target === status.current ? (
+        <p className="text-xs text-muted">
+          {t('settings.serverUpdate.done', { version: status.current })}
+        </p>
+      ) : null}
     </div>
   )
 }

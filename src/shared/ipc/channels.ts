@@ -28,6 +28,8 @@ export const IpcChannels = {
   WORKSPACES_COPY: 'workspaces:copy',
   WORKSPACES_REMOVE: 'workspaces:remove',
   WORKSPACES_ACCESS: 'workspaces:access',
+  WORKSPACES_SERVER_UPDATE: 'workspaces:server-update',
+  WORKSPACES_START_SERVER_UPDATE: 'workspaces:start-server-update',
   WORKSPACES_EVENT: 'workspaces:event',
 
   CLIENTS_LIST: 'clients:list',

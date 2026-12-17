@@ -17,6 +17,12 @@ export type ServerConfig = {
   masterKey: Buffer | null
   /** Entra ID (or another OIDC provider) when `entra` is an auth mode (ADR 0018 fase 0). */
   oidc: OidcConfig | null
+  /** Folder shared with the north-updater container (ADR 0025); null = manual updates only. */
+  updatesDir: string | null
+  /** GitHub repository whose latest release is the version to update to. */
+  updateRepo: string
+  /** Tests: replaces the GitHub lookup. */
+  latestRelease?: () => Promise<string | null>
 }
 
 export type OidcConfig = {
@@ -69,7 +75,12 @@ const EnvSchema = z.object({
   NORTH_ORGANIZATION_NAME: z.string().min(1).default('North'),
   PORT: z.coerce.number().int().nonnegative().default(8080),
   HOST: z.string().default('0.0.0.0'),
-  NODE_ENV: z.string().optional()
+  NODE_ENV: z.string().optional(),
+  NORTH_UPDATES_DIR: z.string().optional(),
+  NORTH_UPDATE_REPO: z
+    .string()
+    .regex(/^[\w.-]+\/[\w.-]+$/)
+    .default('YanGraim/north')
 })
 
 export function loadConfig(
@@ -109,7 +120,9 @@ export function loadConfig(
     port: e.PORT,
     host: e.HOST,
     organizationName: e.NORTH_ORGANIZATION_NAME,
-    masterKey
+    masterKey,
+    updatesDir: e.NORTH_UPDATES_DIR?.trim() || null,
+    updateRepo: e.NORTH_UPDATE_REPO
   }
 }
 
