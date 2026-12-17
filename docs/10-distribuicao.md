@@ -129,6 +129,15 @@ git push origin vX.Y.Z
    - updater: `latest*.yml` quando presentes
 5. Rodar checklist de smoke dos instaladores e **publicar** o draft (draft não alimenta o updater).
 
+### Betas (homologação)
+
+Tag `vX.Y.Z-beta.N` (skill `soltar-beta`), de uma `feature/*`, `fix/*` ou da `develop`:
+
+- o build pega a versão da tag (`npm version` no job), sem commit de versão;
+- `generateUpdatesFilesForAllChannels` gera `beta*.yml` (e, nas releases estáveis, também `beta*.yml` ao lado de `latest*.yml`);
+- a release sai **publicada como pré-lançamento** (sem rascunho), e só os computadores no canal **Beta** (Ajustes → Atualizações → Canal) a recebem. O Estável lê só `latest*.yml` de releases publicadas.
+- Ordem: `0.1.65 < 0.1.66-beta.1 < 0.1.66-beta.2 < 0.1.66`. Quem está no Beta recebe a `0.1.66` quando ela for publicada; trocar para o Estável nunca faz downgrade.
+
 ### Execução manual (sem tag)
 
 Use **Actions → Release → Run workflow** para gerar artefatos em qualquer branch sem criar release. Isso é útil para validar o pipeline antes da primeira tag; os artefatos ficam disponíveis temporariamente no GitHub Actions.

@@ -1,11 +1,12 @@
 import { IpcChannels } from '@shared/ipc'
 import { isNewerVersion } from '@shared/lib/semver'
-import type { UpdateStatus } from '@shared/types'
+import type { UpdateChannel, UpdateStatus } from '@shared/types'
 import { app, BrowserWindow, ipcMain } from 'electron'
 import { autoUpdater } from 'electron-updater'
 import { markQuitting } from '../app-quit'
 import { isRunningFromReadOnlyLocation } from '../lib/read-only-location'
 import { stripQuarantine } from '../lib/strip-quarantine'
+import { readUpdateChannel, writeUpdateChannel } from '../update-channel'
 
 const DOWNLOAD_TIMEOUT_MS = 15 * 60 * 1000
 const QUIT_TIMEOUT_MS = 12_000
@@ -14,8 +15,15 @@ const STARTUP_CHECK_DELAY_MS = 8_000
 let configured = false
 let lastDownloadedUpdatePath: string | null = null
 
+let channel: UpdateChannel | null = null
+function currentChannel(): UpdateChannel {
+  channel ??= readUpdateChannel(app.getPath('userData'))
+  return channel
+}
+
 const disabledStatus = (): UpdateStatus => ({
   enabled: false,
+  channel: 'stable',
   checking: false,
   available: false,
   version: null,
@@ -32,7 +40,7 @@ function isUpdatesEnabled(): boolean {
 }
 
 function getStatus(): UpdateStatus {
-  return { ...state, enabled: isUpdatesEnabled() }
+  return { ...state, enabled: isUpdatesEnabled(), channel: currentChannel() }
 }
 
 function broadcast(channel: string, payload: unknown): void {
@@ -72,6 +80,7 @@ function ensureConfigured(): void {
 
   autoUpdater.autoDownload = true
   autoUpdater.autoInstallOnAppQuit = false
+  applyChannel()
 
   autoUpdater.on('checking-for-update', () => {
     patchState({ checking: true, error: null })
@@ -314,6 +323,26 @@ async function installUpdate(): Promise<void> {
   await waitForQuit(QUIT_TIMEOUT_MS)
 }
 
+/**
+ * Beta: GitHub prereleases (`vX.Y.Z-beta.N`) and published releases, from the
+ * `beta*.yml` files. Stable: only `latest*.yml` of published releases. Never
+ * downgrades: going back to stable on a beta waits for the next release.
+ */
+function applyChannel(): void {
+  const beta = currentChannel() === 'beta'
+  autoUpdater.channel = beta ? 'beta' : 'latest'
+  autoUpdater.allowPrerelease = beta
+  autoUpdater.allowDowngrade = false
+}
+
+async function setChannel(next: UpdateChannel): Promise<UpdateStatus> {
+  writeUpdateChannel(app.getPath('userData'), next)
+  channel = next
+  if (configured) applyChannel()
+  patchState({})
+  return isUpdatesEnabled() ? runCheck() : getStatus()
+}
+
 function scheduleStartupUpdateCheck(): void {
   if (!isUpdatesEnabled()) return
 
@@ -328,6 +357,11 @@ export function registerUpdateHandlers(): void {
   ipcMain.handle(IpcChannels.UPDATES_GET_STATUS, () => getStatus())
 
   ipcMain.handle(IpcChannels.UPDATES_INSTALL, () => installUpdate())
+
+  ipcMain.handle(IpcChannels.UPDATES_SET_CHANNEL, (_event, next: unknown) => {
+    if (next !== 'stable' && next !== 'beta') throw new Error('Invalid update channel')
+    return setChannel(next)
+  })
 
   scheduleStartupUpdateCheck()
 }

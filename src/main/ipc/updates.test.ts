@@ -48,7 +48,7 @@ async function loadUpdates() {
     removeListener: vi.fn()
   }
   vi.doMock('electron', () => ({
-    app: { isPackaged: true, getVersion: () => '0.1.0' },
+    app: { isPackaged: true, getVersion: () => '0.1.0', getPath: () => '/nonexistent-north-test' },
     BrowserWindow: { getAllWindows: () => [] },
     ipcMain: { handle: (channel: string, fn: () => Promise<unknown>) => handlers.set(channel, fn) }
   }))

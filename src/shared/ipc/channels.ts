@@ -183,6 +183,7 @@ export const IpcChannels = {
   UPDATES_CHECK: 'updates:check',
   UPDATES_INSTALL: 'updates:install',
   UPDATES_GET_STATUS: 'updates:get-status',
+  UPDATES_SET_CHANNEL: 'updates:set-channel',
   /** Main → renderer (event): update available. */
   UPDATES_AVAILABLE: 'updates:available',
   /** Main → renderer (event): full update state changed. */

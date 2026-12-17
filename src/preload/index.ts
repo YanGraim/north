@@ -427,6 +427,7 @@ const api: NorthApi = {
     check: () => ipcRenderer.invoke(IpcChannels.UPDATES_CHECK),
     getStatus: () => ipcRenderer.invoke(IpcChannels.UPDATES_GET_STATUS),
     install: () => ipcRenderer.invoke(IpcChannels.UPDATES_INSTALL),
+    setChannel: (channel) => ipcRenderer.invoke(IpcChannels.UPDATES_SET_CHANNEL, channel),
     onAvailable: (listener) => {
       const handler = (_event: Electron.IpcRendererEvent, info: { version: string }): void => {
         listener(info)

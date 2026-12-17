@@ -1,6 +1,6 @@
 # Ideias (backlog)
 
-- **Última atualização:** 2026-12-15
+- **Última atualização:** 2026-12-17
 
 Primeiro passo de toda funcionalidade nova: a ideia é registrada aqui, amadurece e, quando aprovada, vira um recurso em [`recursos/`](./recursos/README.md). Defeitos em algo que já existe **não** entram aqui, e sim em [`correcoes.md`](./correcoes.md). O procedimento está na skill `ciclo-vida-recursos` (`.agents/skills/`).
 
@@ -674,3 +674,21 @@ Sem `--global`, as duas opções valem só para aquele repositório. `HTTP/1.1` 
 **Notas técnicas:** reaproveita o ProtocolManager, a VPN e o cofre. Com o app fechado, os gatilhos não disparam, e o usuário é avisado ao fechar. Fase 2: o mesmo executor roda no North Server (webhooks, sempre ligado). ADR necessária.
 
 **Questões em aberto:** respondidas em 2026-12-15. O runner fica no app, com aviso ao fechar; o North Server entra na fase 2.
+
+### IDEIA-028 — Conexões SSH via Teleport (bastion)
+
+- **Status:** 💡 Ideia
+- **Prioridade:** Alta
+- **Esforço do agente:** 🧠 High
+- **Registrada em:** 2026-12-17
+- **Área:** protocolos / segurança
+
+**Descrição:** Uma conexão SSH pode ter a rota **Via Teleport**: em vez de host, porta e senha, o usuário escolhe um cluster (descoberto pela URL com `/webapi/ping` e `/web/config.js`), faz login pela Microsoft com o `tsh` (`--browser=none`, `TELEPORT_HOME` próprio do North) e escolhe o nó (`tsh ls`) e o login (`tsh status`). O transporte é o `tsh proxy ssh` como socket da `ssh2`, autenticando com o certificado emitido pelo Teleport. Assim terminal, SFTP, logs, túneis, workflows e pipelines funcionam pelo bastion sem reescrita.
+
+**Motivação:** um cliente (GMO, "Nexus Bastion") passou a exigir acesso SSH só pelo Teleport, com login Microsoft e MFA.
+
+**Impacto esperado:** o North continua sendo o lugar de trabalho também em clientes com bastion, respeitando a auditoria e a gravação de sessões do Teleport.
+
+**Notas técnicas:** especificação recebida em 2026-12-17. Prova de conceito no mesmo dia (Teleport 18.11.10 no Docker, `tsh` 18.11.10 no macOS): descoberta, `tsh ls`, handshake com chave de host em certificado, autenticação do usuário com certificado, exec, SFTP e PTY funcionando pela `ssh2`, **com um patch de ~40 linhas** (a `ssh2` 1.17 não suporta `*-cert-v01@openssh.com` no host key nem na autenticação). Licença do `tsh` (Teleport Community License): uso só por organizações com menos de 100 funcionários e menos de US$ 10 mi de receita, então o North **usa o `tsh` instalado** e não o distribui nem baixa sozinho. Há binário solto para macOS (`darwin-*-bin.tar.gz`, dentro de `tsh.app`). Na organização, o cluster e as conexões ficam no North Server e o login é por pessoa, no computador dela (como a VPN, REC-025). Exige ADR.
+
+**Questões em aberto:** login real com Entra ID (só testável no GMO); Windows e Linux; `login-ip` com a VPN do North; validar a chave de host contra a CA do cluster em vez de aceitar.
