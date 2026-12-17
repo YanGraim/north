@@ -162,9 +162,10 @@ export class ProtocolManager {
 
   /** Same VPN lease as a session, without registering one. */
   async prepareFollowVpn(connection: Connection, followId: string): Promise<void> {
-    const probeTarget = connection.jumpHostId
-      ? undefined
-      : { host: connection.host, port: connection.port }
+    const probeTarget =
+      connection.jumpHostId || connection.authMethod === 'teleport'
+        ? undefined
+        : { host: connection.host, port: connection.port }
     const profile = await this.sourceForOpen().vpnProfile(connection.id)
     await this.vpnGate?.ensure(profile, followId, probeTarget)
   }
@@ -407,7 +408,9 @@ export class ProtocolManager {
     try {
       // serial is local; behind a jump host only the jump needs to be reachable
       const probeTarget =
-        connection.protocol === 'serial' || connection.jumpHostId
+        connection.protocol === 'serial' ||
+        connection.jumpHostId ||
+        connection.authMethod === 'teleport'
           ? undefined
           : { host: connection.host, port: connection.port }
       await this.vpnGate?.ensure(await source.vpnProfile(connectionId), sessionId, probeTarget)

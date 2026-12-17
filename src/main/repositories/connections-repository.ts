@@ -27,6 +27,7 @@ type ConnectionRow = {
   jump_host_id: string | null
   default_command: string | null
   startup_directory: string | null
+  teleport_proxy: string | null
   log_files: string | null
   notes: string | null
   os: string | null
@@ -49,7 +50,7 @@ type ConnectionRow = {
 
 const CONNECTION_COLUMNS = `
   id, group_id, name, description, protocol, host, port, username, auth_method,
-  credential_ref, private_key_path, agent_forward, jump_host_id, default_command, startup_directory, log_files, notes, os, icon,
+  credential_ref, private_key_path, agent_forward, jump_host_id, default_command, startup_directory, teleport_proxy, log_files, notes, os, icon,
   color, owner, links, vpn_required, vpn_mode, vpn_profile_id, checklist, related_files, is_favorite,
   access_count, total_connected_ms, last_connected_at, created_at, updated_at
 `
@@ -71,6 +72,7 @@ function mapConnection(row: ConnectionRow): Connection {
     jumpHostId: row.jump_host_id,
     defaultCommand: row.default_command,
     startupDirectory: row.startup_directory,
+    teleportProxy: row.teleport_proxy ?? null,
     logFiles: coerceStoredLogFiles(parseJsonArray(row.log_files)),
     notes: row.notes,
     os: row.os,
@@ -109,6 +111,7 @@ function toInsertParams(connection: Connection): Record<string, unknown> {
     jump_host_id: connection.jumpHostId,
     default_command: connection.defaultCommand,
     startup_directory: connection.startupDirectory,
+    teleport_proxy: connection.teleportProxy,
     log_files: toJson(connection.logFiles),
     notes: connection.notes,
     os: connection.os,
@@ -153,12 +156,12 @@ export class ConnectionsRepository {
     this.insertStmt = db.prepare(`
       INSERT INTO connections (
         id, group_id, name, description, protocol, host, port, username, auth_method,
-        credential_ref, private_key_path, agent_forward, jump_host_id, default_command, startup_directory, log_files, notes, os, icon,
+        credential_ref, private_key_path, agent_forward, jump_host_id, default_command, startup_directory, teleport_proxy, log_files, notes, os, icon,
         color, owner, links, vpn_required, vpn_mode, vpn_profile_id, checklist, related_files, is_favorite,
         access_count, total_connected_ms, last_connected_at, created_at, updated_at
       ) VALUES (
         @id, @group_id, @name, @description, @protocol, @host, @port, @username, @auth_method,
-        @credential_ref, @private_key_path, @agent_forward, @jump_host_id, @default_command, @startup_directory, @log_files, @notes, @os, @icon,
+        @credential_ref, @private_key_path, @agent_forward, @jump_host_id, @default_command, @startup_directory, @teleport_proxy, @log_files, @notes, @os, @icon,
         @color, @owner, @links, @vpn_required, @vpn_mode, @vpn_profile_id, @checklist, @related_files, @is_favorite,
         @access_count, @total_connected_ms, @last_connected_at, @created_at, @updated_at
       )
@@ -179,6 +182,7 @@ export class ConnectionsRepository {
         jump_host_id = @jump_host_id,
         default_command = @default_command,
         startup_directory = @startup_directory,
+        teleport_proxy = @teleport_proxy,
         log_files = @log_files,
         notes = @notes,
         os = @os,
@@ -278,6 +282,10 @@ export class ConnectionsRepository {
       jumpHostId: input.jumpHostId ?? null,
       defaultCommand: input.defaultCommand ?? null,
       startupDirectory: input.protocol === 'ssh' ? (input.startupDirectory ?? null) : null,
+      teleportProxy:
+        input.protocol === 'ssh' && input.authMethod === 'teleport'
+          ? (input.teleportProxy ?? null)
+          : null,
       logFiles: input.protocol === 'ssh' ? (input.logFiles ?? []) : [],
       notes: input.notes ?? null,
       os: input.os ?? null,
@@ -330,6 +338,12 @@ export class ConnectionsRepository {
           ? input.startupDirectory === undefined
             ? existing.startupDirectory
             : input.startupDirectory
+          : null,
+      teleportProxy:
+        protocol === 'ssh' && (input.authMethod ?? existing.authMethod) === 'teleport'
+          ? input.teleportProxy === undefined
+            ? existing.teleportProxy
+            : input.teleportProxy
           : null,
       logFiles:
         protocol === 'ssh'

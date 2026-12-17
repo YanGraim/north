@@ -352,7 +352,10 @@
       "logFileRemove": "Remove file",
       "logFileInvalid": "Use an absolute path (/var/log/app.log) or one starting with ~/.",
       "logFileDuplicate": "That file is already in the list.",
-      "logFileLabelInvalid": "The label cannot contain a line break or be longer than 80 characters."
+      "logFileLabelInvalid": "The label cannot contain a line break or be longer than 80 characters.",
+      "teleportProxy": "Teleport bastion",
+      "teleportProxyInvalid": "Enter the Teleport address, e.g. bastion.example.com",
+      "teleportHint": "Host is the server's name in Teleport and User is the login on it. Uses the tsh installed on this computer; sign-in opens in the browser on the first connection."
     },
     "details": {
       "startupDirectory": "Initial directory",

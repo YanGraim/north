@@ -521,6 +521,13 @@ export const migrations: Migration[] = [
         UNIQUE (connection_id, path)
       );
     `
+  },
+  {
+    // IDEIA-028: SSH through a Teleport bastion. Only the proxy address lives
+    // here; each person signs in with their own tsh login on their computer.
+    version: 13,
+    name: '013-connection-teleport',
+    sql: `ALTER TABLE connections ADD COLUMN teleport_proxy TEXT;`
   }
 ]
 

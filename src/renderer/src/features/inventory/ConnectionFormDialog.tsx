@@ -79,6 +79,7 @@ const FormSchema = z
     authMethod: AuthMethodSchema,
     privateKeyPath: z.string().nullable().optional(),
     agentForward: z.boolean(),
+    teleportProxy: z.string(),
     startupDirectory: z.string(),
     logFiles: z.array(
       z.object({
@@ -102,6 +103,16 @@ const FormSchema = z
   })
   .superRefine((values, ctx) => {
     if (values.protocol !== 'ssh') return
+    if (
+      values.authMethod === 'teleport' &&
+      !/^(https?:\/\/)?[a-z0-9.-]+(:\d{1,5})?\/?$/i.test(values.teleportProxy.trim())
+    ) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['teleportProxy'],
+        message: i18n.t('connection.form.teleportProxyInvalid')
+      })
+    }
     if (!normalizeStartupDirectory(values.startupDirectory).ok) {
       ctx.addIssue({
         code: 'custom',
@@ -175,6 +186,7 @@ export function ConnectionFormDialog(): React.JSX.Element | null {
       authMethod: 'password',
       privateKeyPath: null,
       agentForward: false,
+      teleportProxy: '',
       startupDirectory: '',
       logFiles: [],
       password: '',
@@ -242,6 +254,7 @@ export function ConnectionFormDialog(): React.JSX.Element | null {
         authMethod: existing.authMethod,
         privateKeyPath: existing.privateKeyPath,
         agentForward: existing.agentForward,
+        teleportProxy: existing.teleportProxy ?? '',
         startupDirectory: existing.startupDirectory ?? '',
         logFiles: existing.logFiles.map((file) => ({
           id: file.id,
@@ -278,6 +291,7 @@ export function ConnectionFormDialog(): React.JSX.Element | null {
       authMethod: 'password',
       privateKeyPath: null,
       agentForward: false,
+      teleportProxy: '',
       startupDirectory: '',
       logFiles: [],
       password: '',
@@ -360,6 +374,13 @@ export function ConnectionFormDialog(): React.JSX.Element | null {
       credentialRef,
       privateKeyPath: values.privateKeyPath ?? null,
       agentForward: values.agentForward,
+      teleportProxy:
+        values.protocol === 'ssh' && values.authMethod === 'teleport'
+          ? values.teleportProxy
+              .trim()
+              .replace(/^https?:\/\//i, '')
+              .replace(/\/+$/, '')
+          : null,
       startupDirectory: values.protocol === 'ssh' && startup.ok ? startup.value : null,
       logFiles: values.protocol === 'ssh' && logs.ok ? logs.value : [],
       owner: values.owner ?? null,
@@ -630,6 +651,9 @@ export function ConnectionFormDialog(): React.JSX.Element | null {
                             <SelectItem value="key">Chave</SelectItem>
                             <SelectItem value="agent">Agent</SelectItem>
                             <SelectItem value="none">Nenhuma</SelectItem>
+                            {watchedProtocol === 'ssh' ? (
+                              <SelectItem value="teleport">Teleport</SelectItem>
+                            ) : null}
                           </SelectContent>
                         </Select>
                         <FormMessage />
@@ -705,6 +729,28 @@ export function ConnectionFormDialog(): React.JSX.Element | null {
                         />
                       ) : null}
                     </div>
+                  ) : null}
+
+                  {watchedAuthMethod === 'teleport' && watchedProtocol === 'ssh' ? (
+                    <FormField
+                      control={form.control}
+                      name="teleportProxy"
+                      render={({ field }) => (
+                        <FormItem className="sm:col-span-2">
+                          <FormLabel>{t('connection.form.teleportProxy')}</FormLabel>
+                          <FormControl>
+                            <Input
+                              className="font-mono"
+                              placeholder="bastion.example.com"
+                              data-testid="connection-teleport-proxy"
+                              {...field}
+                            />
+                          </FormControl>
+                          <FormDescription>{t('connection.form.teleportHint')}</FormDescription>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
                   ) : null}
 
                   {watchedAuthMethod === 'key' ? (

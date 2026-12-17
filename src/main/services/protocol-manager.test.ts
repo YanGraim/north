@@ -201,6 +201,7 @@ describe('ProtocolManager', () => {
       jumpHostId: null,
       defaultCommand: null,
       startupDirectory: null,
+      teleportProxy: null,
       logFiles: [],
       notes: null,
       os: null,

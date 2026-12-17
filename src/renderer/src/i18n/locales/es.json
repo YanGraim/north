@@ -352,7 +352,10 @@
       "logFileRemove": "Quitar archivo",
       "logFileInvalid": "Usa una ruta absoluta (/var/log/app.log) o una que empiece con ~/.",
       "logFileDuplicate": "Ese archivo ya está en la lista.",
-      "logFileLabelInvalid": "La etiqueta no puede tener un salto de línea ni pasar de 80 caracteres."
+      "logFileLabelInvalid": "La etiqueta no puede tener un salto de línea ni pasar de 80 caracteres.",
+      "teleportProxy": "Bastión de Teleport",
+      "teleportProxyInvalid": "Indica la dirección de Teleport, p. ej. bastion.example.com",
+      "teleportHint": "Host es el nombre del servidor en Teleport y Usuario es el login en él. Usa el tsh instalado en este equipo; el inicio de sesión se abre en el navegador en la primera conexión."
     },
     "details": {
       "startupDirectory": "Directorio inicial",

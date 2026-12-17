@@ -677,7 +677,7 @@ Sem `--global`, as duas opções valem só para aquele repositório. `HTTP/1.1` 
 
 ### IDEIA-028 — Conexões SSH via Teleport (bastion)
 
-- **Status:** 💡 Ideia
+- **Status:** 🚀 Promovida a [REC-032](recursos/rec-032-teleport/especificacao.md)
 - **Prioridade:** Alta
 - **Esforço do agente:** 🧠 High
 - **Registrada em:** 2026-12-17
