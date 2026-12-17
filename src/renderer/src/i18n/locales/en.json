@@ -150,7 +150,12 @@
       "install": "Install and restart",
       "installing": "Installing…",
       "downloading": "Downloading… {{percent}}%",
-      "restarting": "Restarting…"
+      "restarting": "Restarting…",
+      "channel": "Channel",
+      "stable": "Stable",
+      "beta": "Beta (testing)",
+      "stableHint": "Receives only published versions.",
+      "betaHint": "Also receives test versions, before everyone else. They may have issues; to go back to Stable, the next published version replaces the beta."
     },
     "help": {
       "title": "Help & what's new",

@@ -262,7 +262,7 @@ export {
   UpdateTagInputSchema
 } from './tag'
 export { type TunnelSpec, TunnelSpecSchema, type TunnelState, TunnelStateSchema } from './tunnel'
-export type { UpdateStatus } from './updates'
+export type { UpdateChannel, UpdateStatus } from './updates'
 export {
   type RevealSecretInput,
   RevealSecretInputSchema,

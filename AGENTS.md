@@ -85,7 +85,7 @@ Regras de ouro:
 - Commit: liberado sem pedido, no padrão acima, sem mencionar IA (sem `Co-Authored-By` de ferramenta).
 - Merge: o Dev executa pelo PR no GitHub (`gh pr merge`), só depois do APROVADO do Revisor e, quando o diff toca auth, rede, dados, permissões, dependências, auto-update, `.github/workflows`, assinatura/notarização ou `electron-builder.yml`, também do de Segurança.
 - Push: liberado para `feature/*` e `fix/*`, sempre via PR para `develop`. Sem push direto em `main`/`develop` fora do fluxo de release. O Revisor pode aprovar o PR no GitHub (`gh pr review --approve`) quando der APROVADO.
-- Tag e release: decididas pelo Tech Lead (Polaris), com o usuário avisado antes do push da tag (skill `preparar-release`). Push só da tag `vX.Y.Z` da versão atual; ela dispara `release.yml`: acompanhar até ficar verde; se falhar, parar e avisar o usuário, sem apagar, mover ou recriar a tag (corrigir em nova versão). Publicar o draft continua manual, após o QA.
+- Tag e release: decididas pelo Tech Lead (Polaris), com o usuário avisado antes do push da tag (skill `preparar-release`). Push só da tag `vX.Y.Z` da versão atual; ela dispara `release.yml`: acompanhar até ficar verde; se falhar, parar e avisar o usuário, sem apagar, mover ou recriar a tag (corrigir em nova versão). Publicar o draft continua manual, após o QA. Betas (`vX.Y.Z-beta.N`, skill `soltar-beta`) podem sair de `feature/*`, `fix/*` ou `develop` e são publicadas sozinhas como pré-lançamento, só para o canal Beta.
 
 ## Segurança
 
@@ -112,6 +112,7 @@ Em `.agents/skills/` (no Claude Code e no Antigravity também viram comandos `/n
 | `commit-completo` | Stage → mensagem Conventional Commit → commit |
 | `sugerir-versao` | Recomendar o próximo número de versão a partir do histórico |
 | `preparar-release` | Bump de versão + what's new nos 3 idiomas + commit de release + tag e push + acompanhar o Actions |
+| `soltar-beta` | Tag `vX.Y.Z-beta.N` de uma feature → build publicada como pré-lançamento para o canal Beta (homologação) |
 | `atualiza-repositorio` | Push de branches à frente do remoto; avisa tags órfãs, nunca envia `v*` |
 | `resolve-conflitos` | Resolver conflitos de merge arquivo a arquivo, com confirmação |
 

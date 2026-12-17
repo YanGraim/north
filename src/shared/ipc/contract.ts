@@ -146,6 +146,7 @@ import type {
   UpdateApiFolderInput,
   UpdateApiPresetInput,
   UpdateApiRequestInput,
+  UpdateChannel,
   UpdateClientInput,
   UpdateConnectionInput,
   UpdateEnvironmentInput,
@@ -647,6 +648,10 @@ export interface IpcInvokeMap {
   [IpcChannels.UPDATES_INSTALL]: {
     args: []
     result: undefined
+  }
+  [IpcChannels.UPDATES_SET_CHANNEL]: {
+    args: [channel: UpdateChannel]
+    result: UpdateStatus
   }
   [IpcChannels.UPDATES_GET_STATUS]: {
     args: []
@@ -1243,6 +1248,7 @@ export interface NorthApi {
     check: () => Promise<UpdateStatus>
     getStatus: () => Promise<UpdateStatus>
     install: () => Promise<void>
+    setChannel: (channel: UpdateChannel) => Promise<UpdateStatus>
     onAvailable: (listener: (info: { version: string }) => void) => () => void
     onStatusChanged: (listener: (status: UpdateStatus) => void) => () => void
   }

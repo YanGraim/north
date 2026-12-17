@@ -72,6 +72,9 @@ linux:
 appImage:
   artifactName: North-${version}.${ext}
 npmRebuild: true
+# A beta (X.Y.Z-beta.N) writes beta*.yml; a release writes latest*.yml and
+# beta*.yml, so computers on the Beta channel also get the published releases.
+generateUpdatesFilesForAllChannels: true
 publish:
   provider: github
   owner: YanGraim

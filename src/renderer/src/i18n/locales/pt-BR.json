@@ -150,7 +150,12 @@
       "install": "Instalar e reiniciar",
       "installing": "Instalando…",
       "downloading": "Baixando… {{percent}}%",
-      "restarting": "Reiniciando…"
+      "restarting": "Reiniciando…",
+      "channel": "Canal",
+      "stable": "Estável",
+      "beta": "Beta (homologação)",
+      "stableHint": "Recebe só as versões publicadas.",
+      "betaHint": "Recebe também as versões de teste, antes de todo mundo. Elas podem ter problemas; para voltar ao Estável, a próxima versão publicada substitui a beta."
     },
     "help": {
       "title": "Ajuda e novidades",
