@@ -16,6 +16,16 @@ On the **Connect** button, the split menu also lists group workflows. You can op
 
 On the first SSH connection, North asks you to confirm the host key. Accept only if the fingerprint matches what you expect.
 
+## Teleport (bastion)
+
+When a server only accepts access through Teleport, pick **Authentication → Teleport** on an SSH connection:
+
+- **Teleport bastion:** the address you open in the browser (e.g. `bastion.company.com`).
+- **Host:** the server's name as Teleport shows it.
+- **User:** the login on the server (e.g. `deploy`).
+
+North uses the **`tsh` installed** on your computer ([goteleport.com/download](https://goteleport.com/download)). On the first connection, and when the certificate expires, sign-in opens in the browser; after that terminal, files, logs, tunnels, workflows and pipelines work through the bastion. The server key is checked against the cluster's authority, so no host key prompt appears. In an organization, each person signs in on their own.
+
 ## SSH agent (git on the server)
 
 To run `git pull`/`git push` on a server with the key from **your** computer (without copying it there), turn on **Forward SSH agent (ssh -A)** on the connection. It works like `ssh -A` in a terminal and is off by default.

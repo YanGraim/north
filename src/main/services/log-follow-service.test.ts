@@ -54,6 +54,7 @@ function connection(logFiles: Connection['logFiles']): Connection {
     jumpHostId: null,
     defaultCommand: null,
     startupDirectory: null,
+    teleportProxy: null,
     logFiles,
     notes: null,
     os: null,

@@ -16,6 +16,16 @@ No botão **Conectar**, o menu split também lista workflows do grupo. Você pod
 
 Na primeira conexão SSH, o North pede confirmação da chave do host. Aceite só se o fingerprint bater com o esperado.
 
+## Teleport (bastion)
+
+Quando o servidor só aceita acesso pelo Teleport, escolha **Autenticação → Teleport** numa conexão SSH:
+
+- **Bastion do Teleport:** o endereço que você usa no navegador (ex.: `bastion.empresa.com`).
+- **Host:** o nome do servidor como aparece no Teleport.
+- **Usuário:** o login no servidor (ex.: `deploy`).
+
+O North usa o **`tsh` instalado** no seu computador ([goteleport.com/download](https://goteleport.com/download)). Na primeira conexão, e quando o certificado expira, o login abre no navegador; depois disso terminal, arquivos, logs, túneis, workflows e pipelines funcionam pelo bastion. A chave do servidor é conferida pela autoridade do cluster, então não aparece a confirmação de host key. Numa organização, cada pessoa faz o próprio login.
+
 ## Agente SSH (git no servidor)
 
 Para rodar `git pull`/`git push` dentro de um servidor usando a chave do **seu** computador (sem copiá-la para lá), ligue **Encaminhar agente SSH (ssh -A)** na conexão. É o mesmo que `ssh -A` no terminal e vem desligado por padrão.

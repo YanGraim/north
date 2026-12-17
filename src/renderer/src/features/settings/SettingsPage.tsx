@@ -814,32 +814,39 @@ export function SettingsPage(): React.JSX.Element {
               {updatesDisabled ? (
                 <p className="mb-3 text-xs text-muted">{t('settings.updates.devNote')}</p>
               ) : null}
-              <div className="mb-3 space-y-1" data-testid="update-channel">
-                <Row label={t('settings.updates.channel')}>
-                  <Select
-                    value={updateStatus?.channel ?? 'stable'}
-                    onValueChange={(value) => {
-                      if (value !== 'stable' && value !== 'beta') return
-                      void window.north.updates
-                        .setChannel(value)
-                        .then(setUpdateStatus)
-                        .catch((error: unknown) => toastError(error))
-                    }}
+              <div
+                className="mb-4 flex items-center justify-between gap-6 text-sm"
+                data-testid="update-channel"
+              >
+                <div className="min-w-0 space-y-0.5">
+                  <p className="text-foreground">{t('settings.updates.channel')}</p>
+                  <p className="text-xs text-muted">
+                    {updateStatus?.channel === 'beta'
+                      ? t('settings.updates.betaHint')
+                      : t('settings.updates.stableHint')}
+                  </p>
+                </div>
+                <Select
+                  value={updateStatus?.channel ?? 'stable'}
+                  onValueChange={(value) => {
+                    if (value !== 'stable' && value !== 'beta') return
+                    void window.north.updates
+                      .setChannel(value)
+                      .then(setUpdateStatus)
+                      .catch((error: unknown) => toastError(error))
+                  }}
+                >
+                  <SelectTrigger
+                    className="w-36 shrink-0"
+                    aria-label={t('settings.updates.channel')}
                   >
-                    <SelectTrigger className="w-44" aria-label={t('settings.updates.channel')}>
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="stable">{t('settings.updates.stable')}</SelectItem>
-                      <SelectItem value="beta">{t('settings.updates.beta')}</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </Row>
-                <p className="text-xs text-muted">
-                  {updateStatus?.channel === 'beta'
-                    ? t('settings.updates.betaHint')
-                    : t('settings.updates.stableHint')}
-                </p>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="stable">{t('settings.updates.stable')}</SelectItem>
+                    <SelectItem value="beta">{t('settings.updates.beta')}</SelectItem>
+                  </SelectContent>
+                </Select>
               </div>
               {availableVersion ? (
                 <p className="mb-3 text-sm text-foreground">

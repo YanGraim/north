@@ -27,6 +27,7 @@ function baseConnection(overrides: Partial<Connection> = {}): Connection {
     jumpHostId: null,
     defaultCommand: null,
     startupDirectory: null,
+    teleportProxy: null,
     logFiles: [],
     notes: null,
     os: null,

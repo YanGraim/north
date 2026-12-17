@@ -5,6 +5,8 @@ import { resolve } from 'node:path'
 import type { ConnectOptions } from '@shared/protocols'
 import type { Client, ConnectConfig, Prompt } from 'ssh2'
 import { fingerprintHostKey, parseHostKeyType, parseSshConnectionConfig } from './ssh-utils'
+import { teleportConnectConfig } from './teleport/teleport-ssh'
+import { isProfileValid, Tsh, type TshEnv } from './teleport/tsh'
 
 /**
  * Many OpenSSH servers offer `keyboard-interactive` (PAM) instead of `password`.
@@ -74,8 +76,48 @@ export async function resolveLocalSshAgent(
   return null
 }
 
+/** Set once by the main process: where tsh lives and how to open the login page. */
+export type TeleportProvider = TshEnv & { openLoginUrl: (url: string) => void }
+let teleportProvider: TeleportProvider | null = null
+export function setTeleportProvider(provider: TeleportProvider | null): void {
+  teleportProvider = provider
+}
+
+/** Logs in through the browser when this computer has no valid certificate for the proxy. */
+export async function teleportSession(proxy: string): Promise<Tsh> {
+  if (!teleportProvider) throw new Error('Teleport indisponível neste processo')
+  const tsh = await Tsh.open(teleportProvider, proxy)
+  if (!isProfileValid(await tsh.status())) {
+    await tsh.login(null, teleportProvider.openLoginUrl)
+  }
+  return tsh
+}
+
+async function buildTeleportConnectConfig(
+  connection: ConnectOptions['connection']
+): Promise<ConnectConfig> {
+  if (!connection.teleportProxy) throw new Error('Teleport: informe o endereço do bastion')
+  const login = connection.username?.trim()
+  if (!login) throw new Error('Teleport: informe o login do servidor (usuário)')
+  const tsh = await teleportSession(connection.teleportProxy)
+  const profile = await tsh.status()
+  const config = teleportConnectConfig({
+    tsh,
+    material: await tsh.material(),
+    cluster: profile?.cluster || tsh.proxy.split(':')[0] || '',
+    login,
+    node: connection.host.trim()
+  })
+  if (connection.agentForward && profile?.extensions.includes('permit-agent-forwarding')) {
+    const agent = await resolveLocalSshAgent()
+    if (agent) config.agent = agent
+  }
+  return config
+}
+
 export async function buildSshConnectConfig(opts: ConnectOptions): Promise<ConnectConfig> {
   const { connection, resolveSecret, verifyHostKey } = opts
+  if (connection.authMethod === 'teleport') return buildTeleportConnectConfig(connection)
   const { host, port, username } = parseSshConnectionConfig(connection)
 
   const connectConfig: ConnectConfig = {

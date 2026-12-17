@@ -16,6 +16,16 @@ En el botón **Conectar**, el menú split también lista workflows del grupo. Pu
 
 En la primera conexión SSH, North pide confirmar la clave del host. Acepta solo si el fingerprint coincide con lo esperado.
 
+## Teleport (bastión)
+
+Cuando el servidor solo acepta acceso por Teleport, elige **Autenticación → Teleport** en una conexión SSH:
+
+- **Bastión de Teleport:** la dirección que abres en el navegador (p. ej. `bastion.empresa.com`).
+- **Host:** el nombre del servidor tal como aparece en Teleport.
+- **Usuario:** el login en el servidor (p. ej. `deploy`).
+
+North usa el **`tsh` instalado** en tu equipo ([goteleport.com/download](https://goteleport.com/download)). En la primera conexión, y cuando el certificado vence, el inicio de sesión se abre en el navegador; después terminal, archivos, logs, túneles, workflows y pipelines funcionan por el bastión. La clave del servidor se verifica con la autoridad del clúster, así que no aparece la confirmación de host key. En una organización, cada persona inicia su propia sesión.
+
 ## Agente SSH (git en el servidor)
 
 Para ejecutar `git pull`/`git push` en un servidor con la clave de **tu** computadora (sin copiarla allí), activa **Reenviar agente SSH (ssh -A)** en la conexión. Funciona como `ssh -A` en una terminal y viene desactivado por defecto.

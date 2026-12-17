@@ -55,4 +55,5 @@ Fluxo e templates: skill `ciclo-vida-recursos`. Pausar, despromover ou abandonar
 | REC-027 | [Nova interface — fase 1](./rec-027-nova-interface/especificacao.md) | 🔄 Em desenvolvimento | — | 🧠 High | `feature/ui-redesign` | 2026-12-11 | — | — |
 | REC-028 | [Painel de containers](./rec-028-painel-containers/especificacao.md) | 🔄 Em desenvolvimento | IDEIA-026 | 🧠 High | `feature/containers` | 2026-12-11 | — | [0022](../adr/0022-painel-containers-motor-local.md) |
 | REC-029 | [Pipelines de CI/CD](./rec-029-pipelines-ci-cd/especificacao.md) | 🧪 Em testes | IDEIA-027 | 🧠 High | `feature/pipelines-ci-cd` | 2026-12-15 | — | [0024](../adr/0024-pipelines-ci-cd.md) |
-| REC-031 | [Canal Beta (homologação)](./rec-031-canal-beta/especificacao.md) | 🔄 Em desenvolvimento | — | ⚡ Low | `feature/beta-channel` | 2026-12-17 | — | — |
+| REC-031 | [Canal Beta (homologação)](./rec-031-canal-beta/especificacao.md) | 🧪 Em testes | — | ⚡ Low | `feature/beta-channel` | 2026-12-17 | — | — |
+| REC-032 | [SSH via Teleport](./rec-032-teleport/especificacao.md) | 🧪 Em testes | IDEIA-028 | 🧠 High | `feature/teleport` | 2026-12-17 | — | — |

@@ -153,7 +153,7 @@
       "restarting": "Reiniciando…",
       "channel": "Canal",
       "stable": "Estável",
-      "beta": "Beta (homologação)",
+      "beta": "Beta",
       "stableHint": "Recebe só as versões publicadas.",
       "betaHint": "Recebe também as versões de teste, antes de todo mundo. Elas podem ter problemas; para voltar ao Estável, a próxima versão publicada substitui a beta."
     },
@@ -352,7 +352,10 @@
       "logFileRemove": "Remover arquivo",
       "logFileInvalid": "Use um caminho absoluto (/var/log/app.log) ou começando com ~/.",
       "logFileDuplicate": "Esse arquivo já está na lista.",
-      "logFileLabelInvalid": "O rótulo não pode ter quebra de linha nem passar de 80 caracteres."
+      "logFileLabelInvalid": "O rótulo não pode ter quebra de linha nem passar de 80 caracteres.",
+      "teleportProxy": "Bastion do Teleport",
+      "teleportProxyInvalid": "Informe o endereço do Teleport, ex.: bastion.example.com",
+      "teleportHint": "Host é o nome do servidor no Teleport e Usuário é o login nele. Usa o tsh instalado neste computador; o login abre no navegador na primeira conexão."
     },
     "details": {
       "startupDirectory": "Diretório inicial",

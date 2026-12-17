@@ -273,6 +273,7 @@ const CONNECTION_COLUMNS: Record<string, string> = {
   jumpHostId: 'jump_host_id',
   defaultCommand: 'default_command',
   startupDirectory: 'startup_directory',
+  teleportProxy: 'teleport_proxy',
   logFiles: 'log_files',
   notes: 'notes',
   os: 'os',
@@ -304,6 +305,7 @@ const mapConnection = (r: Row): Connection => ({
   jumpHostId: (r.jump_host_id as string | null) ?? null,
   defaultCommand: (r.default_command as string | null) ?? null,
   startupDirectory: (r.startup_directory as string | null) ?? null,
+  teleportProxy: (r.teleport_proxy as string | null) ?? null,
   logFiles: coerceStoredLogFiles(r.log_files),
   notes: (r.notes as string | null) ?? null,
   os: (r.os as string | null) ?? null,
@@ -386,6 +388,10 @@ export async function createConnection(
     ...input,
     vpnProfileId: await knownVpn(db, input.vpnProfileId),
     startupDirectory: input.protocol === 'ssh' ? (input.startupDirectory ?? null) : null,
+    teleportProxy:
+      input.protocol === 'ssh' && input.authMethod === 'teleport'
+        ? (input.teleportProxy ?? null)
+        : null,
     logFiles: input.protocol === 'ssh' ? (input.logFiles ?? []) : []
   }
   const keys = Object.keys(CONNECTION_COLUMNS).filter((k) => values[k] !== undefined)
@@ -415,7 +421,7 @@ export async function updateConnection(
   const vpned = { ...input, vpnProfileId: await knownVpn(db, input.vpnProfileId) }
   const patch: UpdateConnectionInput =
     vpned.protocol && vpned.protocol !== 'ssh'
-      ? { ...vpned, startupDirectory: null, logFiles: [] }
+      ? { ...vpned, startupDirectory: null, teleportProxy: null, logFiles: [] }
       : vpned
   const set = setClause(patch, { ...CONNECTION_COLUMNS, groupId: 'group_id' }, JSON_COLUMNS)
   const { rows } = await db.query(`UPDATE connections SET ${set.sql} WHERE id = $1 RETURNING id`, [
