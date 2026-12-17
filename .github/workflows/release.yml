@@ -105,6 +105,7 @@ jobs:
               release/*.zip
               release/*.blockmap
               release/latest-mac.yml
+              release/beta-mac.yml
           - target: win
             os: windows-latest
             dist_command: dist:win
@@ -113,6 +114,7 @@ jobs:
               release/*.exe
               release/*.blockmap
               release/latest.yml
+              release/beta.yml
           - target: linux
             os: ubuntu-latest
             dist_command: dist:linux
@@ -121,6 +123,7 @@ jobs:
               release/*.AppImage
               release/*.blockmap
               release/latest-linux.yml
+              release/beta-linux.yml
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -136,6 +139,13 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
+
+      # A beta tag (vX.Y.Z-beta.N) is cut from a feature branch without a
+      # version commit: the build takes its version from the tag.
+      - name: Version from beta tag
+        if: contains(github.ref_name, '-')
+        shell: bash
+        run: npm version "${GITHUB_REF_NAME#v}" --no-git-tag-version --allow-same-version
 
       # Workspace tests in src/main import server/src (pglite, jose).
       - name: Install North Server dependencies
@@ -274,7 +284,7 @@ jobs:
           path: ${{ matrix.artifact_glob }}
 
   release:
-    name: Draft GitHub release
+    name: GitHub release
     runs-on: ubuntu-latest
     needs: build
     if: startsWith(github.ref, 'refs/tags/v')
@@ -286,9 +296,13 @@ jobs:
           # only the installers, not the vpn-windows engines artifact
           pattern: north-*
 
-      - name: Create draft release
+      # vX.Y.Z: draft, published by hand after QA. vX.Y.Z-beta.N: published
+      # right away as a prerelease, so the Beta channel gets it (homologação).
+      - name: Create release
         uses: softprops/action-gh-release@v2
         with:
-          draft: true
+          draft: ${{ !contains(github.ref_name, '-') }}
+          prerelease: ${{ contains(github.ref_name, '-') }}
+          make_latest: ${{ !contains(github.ref_name, '-') && 'true' || 'false' }}
           generate_release_notes: true
           files: release-artifacts/**/*

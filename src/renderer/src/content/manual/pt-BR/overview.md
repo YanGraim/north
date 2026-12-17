@@ -34,6 +34,8 @@ O botão no topo do painel de clientes mostra em qual workspace você está; cli
 
 O **Histórico** mostra tudo o que aconteceu, agrupado por dia: sessões, workflows, alertas do monitoramento e conexões de VPN. No topo, escolha **Hoje**, **7 dias**, **30 dias** ou **Tudo**, e filtre por tipo. Clique numa linha para ver os detalhes ao lado (num workflow, os commits aplicados) e **Abrir** o item. **Exportar** baixa a lista filtrada em CSV.
 
+Em **Ajustes → Atualizações**, o **Canal** define o que este computador recebe: **Estável** (só versões publicadas) ou **Beta** (também as versões de teste, para homologar antes de todo mundo; podem ter problemas). Ao voltar para o Estável, você fica na beta até sair a próxima versão publicada.
+
 Em **Ajustes**, o menu à esquerda leva direto a cada seção (Perfil, Aparência, Terminal, Atualizações…). Em **Aparência** você escolhe a cor de destaque, a densidade (**Compacta** mostra mais linhas), a faixa vermelha nas sessões de produção e se o painel de clientes fica escondido durante as sessões.
 
 Em **Agentes**, cada tarefa mostra se está **Rodando**, **Parada** ou já **Mesclada**, e quantas linhas mudaram (+/−). Quando o agente para e fica esperando, a tarefa mostra **Esperando você** com as últimas linhas que ele escreveu (a pergunta), e **Ver mudanças** abre o diff da tarefa contra a branch base.

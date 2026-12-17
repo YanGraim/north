@@ -814,6 +814,33 @@ export function SettingsPage(): React.JSX.Element {
               {updatesDisabled ? (
                 <p className="mb-3 text-xs text-muted">{t('settings.updates.devNote')}</p>
               ) : null}
+              <div className="mb-3 space-y-1" data-testid="update-channel">
+                <Row label={t('settings.updates.channel')}>
+                  <Select
+                    value={updateStatus?.channel ?? 'stable'}
+                    onValueChange={(value) => {
+                      if (value !== 'stable' && value !== 'beta') return
+                      void window.north.updates
+                        .setChannel(value)
+                        .then(setUpdateStatus)
+                        .catch((error: unknown) => toastError(error))
+                    }}
+                  >
+                    <SelectTrigger className="w-44" aria-label={t('settings.updates.channel')}>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="stable">{t('settings.updates.stable')}</SelectItem>
+                      <SelectItem value="beta">{t('settings.updates.beta')}</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </Row>
+                <p className="text-xs text-muted">
+                  {updateStatus?.channel === 'beta'
+                    ? t('settings.updates.betaHint')
+                    : t('settings.updates.stableHint')}
+                </p>
+              </div>
               {availableVersion ? (
                 <p className="mb-3 text-sm text-foreground">
                   {updateReady ? t('settings.updates.ready') : t('settings.updates.available')}{' '}
