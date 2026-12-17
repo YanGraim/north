@@ -276,6 +276,19 @@ jobs:
             exit 1
           fi
 
+      # electron-builder writes beta*.yml only for beta versions. A stable
+      # release must also be offered to the Beta channel (REC-031).
+      - name: Beta channel files for a stable release
+        if: ${{ !contains(github.ref_name, '-') }}
+        shell: bash
+        run: |
+          for f in release/latest*.yml; do
+            [ -e "$f" ] || continue
+            b="release/beta${f#release/latest}"
+            [ -e "$b" ] || cp "$f" "$b"
+          done
+          ls release/*.yml
+
       - name: Upload release artifacts
         uses: actions/upload-artifact@v4
         with:
