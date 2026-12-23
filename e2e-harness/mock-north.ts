@@ -1885,7 +1885,11 @@ function installDatabaseMock(workflowsApi: ReturnType<typeof createWorkflowsApi>
       listDirectory: async () => ({ ok: false as const, reason: 'unavailable' as const }),
       onStdout: () => () => undefined,
       onStateChanged: () => () => undefined,
+      cancelDirectoryChange: async () => undefined,
       onHostKeyPrompt: () => () => undefined
+    },
+    fs: {
+      onProgress: () => () => undefined
     },
     db: {
       test: async () => ({ ok: true, latencyMs: 12 }),
