@@ -25,3 +25,4 @@
 | Data | Apontamento | Ajuste aplicado / arquivos | Status |
 | --- | --- | --- | :---: |
 | 2026-12-23 | Funcional; a escolha dos itens poderia ser mais bonita | Cartões com ícone e olho em Ajustes; ícones no menu de contexto (`SettingsPage.tsx`, `NavRail.tsx`) | 🧪 Aguardando nova conferência |
+| 2026-12-23 | Cartões não agradaram | Lista com ícone e chave por linha, escolhida entre três opções (`SettingsPage.tsx`) | 🧪 Aguardando nova conferência |

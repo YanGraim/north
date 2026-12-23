@@ -58,8 +58,6 @@ import {
   Copy,
   Download,
   ExternalLink,
-  Eye,
-  EyeOff,
   FileSpreadsheet,
   RefreshCw,
   Sparkles,
@@ -493,43 +491,30 @@ export function SettingsPage(): React.JSX.Element {
                     {t('settings.appearance.navItemsHint')}
                   </p>
                 </div>
-                <div className="grid grid-cols-2 lg:grid-cols-3 gap-2">
+                <div className="divide-y divide-border overflow-hidden rounded-lg border border-border">
                   {OPTIONAL_ROUTES.map((route) => {
                     const visible = !hiddenNavItems.includes(route.id)
                     const Icon = route.icon
-                    const StateIcon = visible ? Eye : EyeOff
+                    const inputId = `settings-nav-${route.id}`
                     return (
-                      <button
+                      <label
                         key={route.id}
-                        type="button"
-                        role="switch"
-                        aria-checked={visible}
-                        aria-label={t(route.labelKey)}
-                        onClick={() => setNavItemVisible(route.id, !visible)}
-                        data-testid={`settings-nav-${route.id}`}
+                        htmlFor={inputId}
                         className={cn(
-                          'group flex items-center gap-2.5 rounded-lg border p-2.5 text-left text-[13px] transition-colors',
-                          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                          visible
-                            ? 'border-accent/50 bg-accent/10 text-foreground hover:border-accent'
-                            : 'border-dashed border-border text-muted hover:border-border-strong hover:text-foreground'
+                          'flex cursor-pointer items-center gap-3 px-3.5 py-2 text-[13px] transition-colors hover:bg-surface-elevated/50',
+                          visible ? 'text-foreground' : 'text-muted'
                         )}
                       >
-                        <span
-                          className={cn(
-                            'flex size-8 shrink-0 items-center justify-center rounded-md transition-colors',
-                            visible ? 'bg-accent/15 text-accent' : 'bg-surface-elevated'
-                          )}
-                        >
-                          <Icon className="size-[17px]" />
-                        </span>
-                        <span className="min-w-0 flex-1 truncate font-medium">
-                          {t(route.labelKey)}
-                        </span>
-                        <StateIcon
-                          className={cn('size-4 shrink-0', visible ? 'text-accent' : 'text-faint')}
+                        <Icon className="size-[17px] shrink-0" />
+                        <span className="min-w-0 flex-1 truncate">{t(route.labelKey)}</span>
+                        <Switch
+                          id={inputId}
+                          checked={visible}
+                          onCheckedChange={(checked) => setNavItemVisible(route.id, checked)}
+                          aria-label={t(route.labelKey)}
+                          data-testid={inputId}
                         />
-                      </button>
+                      </label>
                     )
                   })}
                 </div>
