@@ -1,6 +1,6 @@
 # Ideias (backlog)
 
-- **Última atualização:** 2026-12-17
+- **Última atualização:** 2026-12-23
 
 Primeiro passo de toda funcionalidade nova: a ideia é registrada aqui, amadurece e, quando aprovada, vira um recurso em [`recursos/`](./recursos/README.md). Defeitos em algo que já existe **não** entram aqui, e sim em [`correcoes.md`](./correcoes.md). O procedimento está na skill `ciclo-vida-recursos` (`.agents/skills/`).
 
@@ -50,6 +50,8 @@ Temas de longo prazo ainda sem forma de ideia continuam no [roadmap](./07-roadma
 | IDEIA-025 | Cofre de senhas da equipe | 💡 Nova | Alta | 🧠 High | 2026-12-03 | — |
 | IDEIA-026 | Painel de containers com motor leve | 🚀 Promovida | Média | 🧠 High | 2026-12-11 | REC-028 |
 | IDEIA-027 | Pipelines de CI/CD no estilo GitHub Actions | 🚀 Promovida | Alta | 🧠 High | 2026-12-15 | REC-029 |
+| IDEIA-029 | Query params sincronizados com a URL no cliente de API | 🚀 Promovida | Média | ⚡ Low | 2026-12-23 | REC-033 |
+| IDEIA-030 | Escolher os itens do menu lateral | 🚀 Promovida | Média | ⚡ Low | 2026-12-23 | REC-034 |
 
 ## Detalhamento
 
@@ -692,3 +694,35 @@ Sem `--global`, as duas opções valem só para aquele repositório. `HTTP/1.1` 
 **Notas técnicas:** especificação recebida em 2026-12-17. Prova de conceito no mesmo dia (Teleport 18.11.10 no Docker, `tsh` 18.11.10 no macOS): descoberta, `tsh ls`, handshake com chave de host em certificado, autenticação do usuário com certificado, exec, SFTP e PTY funcionando pela `ssh2`, **com um patch de ~40 linhas** (a `ssh2` 1.17 não suporta `*-cert-v01@openssh.com` no host key nem na autenticação). Licença do `tsh` (Teleport Community License): uso só por organizações com menos de 100 funcionários e menos de US$ 10 mi de receita, então o North **usa o `tsh` instalado** e não o distribui nem baixa sozinho. Há binário solto para macOS (`darwin-*-bin.tar.gz`, dentro de `tsh.app`). Na organização, o cluster e as conexões ficam no North Server e o login é por pessoa, no computador dela (como a VPN, REC-025). Exige ADR.
 
 **Questões em aberto:** login real com Entra ID (só testável no GMO); Windows e Linux; `login-ip` com a VPN do North; validar a chave de host contra a CA do cluster em vez de aceitar.
+
+### IDEIA-029 — Query params sincronizados com a URL no cliente de API
+
+- **Status:** 🚀 Promovida → [REC-033](./recursos/rec-033-query-params-na-url/especificacao.md)
+- **Prioridade:** Média
+- **Esforço do agente:** ⚡ Low
+- **Registrada em:** 2026-12-23
+- **Área:** API
+
+**Descrição:** Editar a tabela **Params** muda a URL da request, e editar a query na URL muda a tabela, como no Postman.
+
+**Motivação:** Hoje os params só entram na URL no envio, então não dá para ver nem copiar o endereço completo, e colar uma URL com query não preenche a tabela.
+
+**Impacto esperado:** A URL na tela é a que será enviada.
+
+**Questões em aberto:** nenhuma.
+
+### IDEIA-030 — Escolher os itens do menu lateral
+
+- **Status:** 🚀 Promovida → [REC-034](./recursos/rec-034-itens-do-menu-lateral/especificacao.md)
+- **Prioridade:** Média
+- **Esforço do agente:** ⚡ Low
+- **Registrada em:** 2026-12-23
+- **Área:** UI
+
+**Descrição:** O usuário escolhe quais seções aparecem no menu lateral (por exemplo, esconder Agentes).
+
+**Motivação:** Nem todo mundo usa todas as seções; o menu fica com itens que só ocupam espaço.
+
+**Impacto esperado:** Menu só com o que a pessoa usa, por computador.
+
+**Questões em aberto:** nenhuma.

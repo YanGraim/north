@@ -44,6 +44,10 @@ North guarda solo la **ruta** del archivo y lo lee al enviar; si el archivo se m
 
 La búsqueda en Collections filtra por nombre, método, URL y carpetas/collections. El Historial filtra por método, URL y estado. Cerrar una pestaña con cambios sin guardar pide guardar, descartar o quedarse.
 
+## Params y URL
+
+La pestaña **Params** y la URL van juntas: editar la tabla cambia la URL al instante, y escribir o pegar una URL con `?clave=valor` completa la tabla. Desmarca un param para sacarlo de la URL sin perder la fila. Caracteres como `&`, `#` y el espacio se escapan solos, y `{{variable}}` sigue legible en la URL y solo se resuelve al enviar.
+
 ## Notas de la request
 
 La pestaña **Notas**, en una request, guarda texto libre para documentar qué hace esa request — se muestra como tooltip al pasar el mouse en el árbol de Collections. Separado de la descripción de la collection (que está a nivel de carpeta).

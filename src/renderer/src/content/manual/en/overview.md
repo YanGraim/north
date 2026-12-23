@@ -36,7 +36,7 @@ The button at the top of the clients panel shows which workspace you're in; clic
 
 In **Settings → Updates**, the **Channel** sets what this computer receives: **Stable** (published versions only) or **Beta** (also test versions, to try them before everyone else; they may have issues). When you go back to Stable, you stay on the beta until the next published version.
 
-In **Settings**, the menu on the left jumps straight to each section (Profile, Appearance, Terminal, Updates…). In **Appearance** you pick the accent color, the density (**Compact** shows more rows), the red band on production sessions and whether the clients panel stays hidden during sessions.
+In **Settings**, the menu on the left jumps straight to each section (Profile, Appearance, Terminal, Updates…). In **Appearance** you pick the accent color, the density (**Compact** shows more rows), the red band on production sessions and whether the clients panel stays hidden during sessions. Under **Side menu items**, turn off the sections you don't use (Agents, for example); right-clicking the side menu opens the same choice. Clients and Settings always stay, and the choice applies to this computer only.
 
 In **Agents**, each task shows whether it is **Running**, **Idle** or already **Merged**, and how many lines changed (+/−). When the agent stops and waits, the task shows **Waiting for you** with the last lines it printed (its question), and **View changes** opens the task's diff against the base branch.
 
