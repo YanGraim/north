@@ -22,6 +22,7 @@ import {
 } from '@renderer/components/ui/select'
 import { Separator } from '@renderer/components/ui/separator'
 import { Switch } from '@renderer/components/ui/switch'
+import { OPTIONAL_ROUTES } from '@renderer/features/navigation/nav-items'
 import { useAppVersion } from '@renderer/hooks/use-app-version'
 import { useLocalProfile } from '@renderer/hooks/use-local-profile'
 import { useCurrentWorkspace, useWorkspaceNavigate } from '@renderer/hooks/use-workspaces'
@@ -142,6 +143,8 @@ export function SettingsPage(): React.JSX.Element {
   const setProductionBand = useUiStore((s) => s.setProductionBand)
   const hideClientsInSessions = useUiStore((s) => s.hideClientsInSessions)
   const setHideClientsInSessions = useUiStore((s) => s.setHideClientsInSessions)
+  const hiddenNavItems = useUiStore((s) => s.hiddenNavItems)
+  const setNavItemVisible = useUiStore((s) => s.setNavItemVisible)
   const [activeSection, setActiveSection] = useState<string>(SETTINGS_SECTIONS[0])
   const jumpingUntil = useRef(0)
   const onSectionsScroll = (event: React.UIEvent<HTMLElement>): void => {
@@ -479,6 +482,26 @@ export function SettingsPage(): React.JSX.Element {
                   data-testid="settings-hide-clients"
                 />
               </Row>
+              <div className="space-y-3 border-t border-border pt-3">
+                <div>
+                  <h3 className="text-[13px] font-medium text-foreground">
+                    {t('settings.appearance.navItems')}
+                  </h3>
+                  <p className="mt-0.5 text-xs text-muted">
+                    {t('settings.appearance.navItemsHint')}
+                  </p>
+                </div>
+                {OPTIONAL_ROUTES.map((route) => (
+                  <Row key={route.id} label={t(route.labelKey)}>
+                    <Switch
+                      checked={!hiddenNavItems.includes(route.id)}
+                      onCheckedChange={(checked) => setNavItemVisible(route.id, checked)}
+                      aria-label={t(route.labelKey)}
+                      data-testid={`settings-nav-${route.id}`}
+                    />
+                  </Row>
+                ))}
+              </div>
             </SettingsSection>
 
             <SettingsSection
