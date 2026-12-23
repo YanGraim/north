@@ -138,4 +138,54 @@ describe('postman collection', () => {
     const reparsed = parsePostmanCollection(json)
     expect(reparsed.requests[1].definition.body).toEqual({ type: 'binary', src: '/tmp/data.bin' })
   })
+
+  it('keeps disabled query params on import and enabled ones in the exported url', () => {
+    const parsed = parsePostmanCollection({
+      info: { name: 'Query' },
+      item: [
+        {
+          name: 'List',
+          request: {
+            method: 'GET',
+            url: {
+              raw: 'https://x.test/items?page=1',
+              query: [
+                { key: 'page', value: '1' },
+                { key: 'debug', value: 'true', disabled: true }
+              ]
+            }
+          }
+        }
+      ]
+    })
+    expect(parsed.requests[0].url).toBe('https://x.test/items?page=1')
+    expect(parsed.requests[0].definition.queryParams).toEqual([
+      { key: 'debug', value: 'true', enabled: false }
+    ])
+
+    const json = serializePostmanCollection({
+      name: 'Query',
+      description: null,
+      folders: [],
+      requests: [
+        {
+          id: '11111111-1111-4111-8111-111111111111',
+          collectionId: '22222222-2222-4222-8222-222222222222',
+          folderId: null,
+          name: 'Saved before the sync',
+          description: null,
+          method: 'GET',
+          url: 'https://x.test/items',
+          definition: {
+            ...emptyApiRequestDefinition(),
+            queryParams: [{ key: 'page', value: '2', enabled: true }]
+          },
+          sortOrder: 0,
+          createdAt: '2026-01-01T00:00:00.000Z',
+          updatedAt: '2026-01-01T00:00:00.000Z'
+        }
+      ]
+    })
+    expect(json.item[0].request?.url).toBe('https://x.test/items?page=2')
+  })
 })

@@ -594,6 +594,31 @@ function createApiClientStub() {
   const notImplemented = async (): Promise<never> => {
     throw new Error('not implemented')
   }
+  // Saved before the URL/params sync: enabled params live only in the table.
+  const savedRequest = {
+    id: 'c2000000-0000-4000-8000-0000000000a1',
+    collectionId: 'c1000000-0000-4000-8000-0000000000a1',
+    folderId: null,
+    name: 'Listar pedidos',
+    description: null,
+    method: 'GET',
+    url: 'https://wms.test/pedidos',
+    definition: {
+      schemaVersion: 1,
+      queryParams: [
+        { key: 'status', value: 'aberto', enabled: true },
+        { key: 'debug', value: '1', enabled: false }
+      ],
+      headers: [],
+      body: { type: 'none' },
+      auth: null
+    },
+    sortOrder: 0,
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString()
+  }
+  const updates: unknown[] = []
+  ;(window as unknown as { __e2eApiRequestUpdates?: unknown[] }).__e2eApiRequestUpdates = updates
   return {
     send: notImplemented,
     cancel: async () => undefined,
@@ -631,9 +656,13 @@ function createApiClientStub() {
     folderCreate: notImplemented,
     folderUpdate: notImplemented,
     folderDelete: async () => undefined,
-    requestList: async () => [],
+    requestList: async (collectionId: string) =>
+      collectionId === savedRequest.collectionId ? [savedRequest] : [],
     requestCreate: notImplemented,
-    requestUpdate: notImplemented,
+    requestUpdate: async (_id: string, input: object) => {
+      updates.push(input)
+      return Object.assign(savedRequest, input)
+    },
     requestDelete: async () => undefined,
     requestDuplicate: notImplemented,
     requestMove: notImplemented,
