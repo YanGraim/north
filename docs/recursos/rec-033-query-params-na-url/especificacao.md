@@ -1,6 +1,6 @@
 # REC-033 — Query params na URL
 
-- **Status:** 🧪 Em testes
+- **Status:** ✅ Concluído
 - **Ideia de origem:** IDEIA-029
 - **Criado em:** 2026-12-23
 - **Última atualização:** 2026-12-23
@@ -44,3 +44,7 @@ No cliente de API, a URL e a tabela **Params** são duas vistas da mesma query, 
 
 - Manual: capítulo `api` (extensão).
 - What's new: 0.1.68.
+
+## Resultado final
+
+Entregue na 0.1.68. A URL e a tabela Params são duas vistas da mesma query, sem migration e sem mudança no North Server. Homologado pelo usuário em 2026-12-23, no macOS. Arquivos principais: `src/shared/lib/url-query.ts`, `ApiStudioView.tsx`, `VariableInput.tsx`, `build-request.ts`.

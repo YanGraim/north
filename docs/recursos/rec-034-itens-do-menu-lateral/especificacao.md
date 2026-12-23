@@ -1,6 +1,6 @@
 # REC-034 — Itens do menu lateral
 
-- **Status:** 🧪 Em testes
+- **Status:** ✅ Concluído
 - **Ideia de origem:** IDEIA-030
 - **Criado em:** 2026-12-23
 - **Última atualização:** 2026-12-23
@@ -38,3 +38,7 @@ O usuário escolhe quais seções aparecem no menu lateral.
 
 - Manual: capítulo `overview` (extensão).
 - What's new: 0.1.68.
+
+## Resultado final
+
+Entregue na 0.1.68. Durante a homologação, a escolha passou de chaves simples para cartões e, por fim, para uma lista com ícones. Homologado pelo usuário em 2026-12-23, no macOS. Arquivos principais: `nav-items.ts`, `hidden-nav-items.ts`, `NavRail.tsx`, `SettingsPage.tsx`.
