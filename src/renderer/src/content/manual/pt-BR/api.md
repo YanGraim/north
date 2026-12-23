@@ -44,6 +44,10 @@ O North guarda só o **caminho** do arquivo e o lê na hora de enviar; se o arqu
 
 A busca em Collections filtra por nome, método, URL e pastas/collections. O Histórico filtra por método, URL e status. Fechar uma aba com edições não salvas pede para salvar, descartar ou ficar.
 
+## Params e URL
+
+A aba **Params** e a URL andam juntas: editar a tabela muda a URL na hora, e digitar ou colar uma URL com `?chave=valor` preenche a tabela. Desmarque um param para tirá-lo da URL sem perder a linha. Caracteres como `&`, `#` e espaço são escapados para você, e `{{variavel}}` continua legível na URL e só é resolvida no envio.
+
 ## Notas da request
 
 A aba **Notas**, na request, guarda um texto livre pra documentar o que aquela request faz — visível ao passar o mouse sobre ela na árvore de Collections. Separado da descrição da collection (que fica no nível da pasta).

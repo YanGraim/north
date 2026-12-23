@@ -48,7 +48,9 @@
         "compact": "Compacta"
       },
       "productionBand": "Faixa vermelha nas sessões de produção",
-      "hideClients": "Esconder clientes durante sessões (⌘B mostra)"
+      "hideClients": "Esconder clientes durante sessões (⌘B mostra)",
+      "navItems": "Itens do menu lateral",
+      "navItemsHint": "Escolha o que aparece no menu lateral deste computador. Clientes e Ajustes ficam sempre visíveis."
     },
     "language": {
       "title": "Idioma",
@@ -1157,6 +1159,7 @@
     }
   },
   "rail": {
+    "showInMenu": "Mostrar no menu",
     "label": "Navegação principal",
     "home": "Início",
     "connections": "Conexões",

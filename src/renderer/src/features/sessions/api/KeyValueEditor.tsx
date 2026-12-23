@@ -48,6 +48,7 @@ export function KeyValueEditor({
         return (
           <div
             key={index}
+            data-testid="kv-row"
             className={cn(
               'group grid grid-cols-[auto_minmax(0,1fr)_minmax(0,1fr)_auto] items-center gap-1.5',
               !item.enabled && !phantom && 'opacity-50'

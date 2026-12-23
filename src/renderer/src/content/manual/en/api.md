@@ -44,6 +44,10 @@ North stores only the file's **path** and reads it when sending; if the file is 
 
 Search in Collections filters by name, method, URL, and folder/collection names. History filters by method, URL, and status. Closing a tab with unsaved edits asks to save, discard, or stay.
 
+## Params and URL
+
+The **Params** tab and the URL move together: editing the table changes the URL right away, and typing or pasting a URL with `?key=value` fills in the table. Uncheck a param to take it out of the URL without losing the row. Characters such as `&`, `#` and spaces are escaped for you, and `{{variable}}` stays readable in the URL and is only resolved when sending.
+
 ## Request notes
 
 The **Notes** tab, on a request, holds free text to document what that request does — shown as a tooltip when hovering it in the Collections tree. Separate from a collection's description (which lives at the folder level).

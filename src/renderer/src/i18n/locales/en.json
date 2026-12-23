@@ -48,7 +48,9 @@
         "compact": "Compact"
       },
       "productionBand": "Red band on production sessions",
-      "hideClients": "Hide clients during sessions (⌘B shows them)"
+      "hideClients": "Hide clients during sessions (⌘B shows them)",
+      "navItems": "Side menu items",
+      "navItemsHint": "Choose what shows in the side menu on this computer. Clients and Settings always stay."
     },
     "language": {
       "title": "Language",
@@ -1157,6 +1159,7 @@
     }
   },
   "rail": {
+    "showInMenu": "Show in the menu",
     "label": "Main navigation",
     "home": "Home",
     "connections": "Connections",

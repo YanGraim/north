@@ -5,7 +5,7 @@ import {
   completionStatus
 } from '@codemirror/autocomplete'
 import { defaultKeymap, history, historyKeymap } from '@codemirror/commands'
-import { EditorState, Prec, StateEffect, StateField } from '@codemirror/state'
+import { Annotation, EditorState, Prec, StateEffect, StateField } from '@codemirror/state'
 import {
   placeholder as cmPlaceholder,
   Decoration,
@@ -59,6 +59,9 @@ function buildVariableDecorations(text: string, known: ReadonlySet<string>): Dec
     tokens.map((token) => Decoration.mark({ class: token.cls }).range(token.from, token.to))
   )
 }
+
+/** Marks a change that came from the `value` prop, so it is not reported back as typing. */
+const fromProps = Annotation.define<boolean>()
 
 type VarFieldState = { known: ReadonlySet<string>; deco: DecorationSet }
 
@@ -181,7 +184,10 @@ export const VariableInput = forwardRef<VariableInputHandle, VariableInputProps>
             ),
             keymap.of([...completionKeymap, ...defaultKeymap, ...historyKeymap]),
             EditorView.updateListener.of((update) => {
-              if (update.docChanged) {
+              const typed = update.transactions.some(
+                (tr) => tr.docChanged && !tr.annotation(fromProps)
+              )
+              if (typed) {
                 onChangeRef.current(update.state.doc.toString())
               }
             }),
@@ -238,7 +244,10 @@ export const VariableInput = forwardRef<VariableInputHandle, VariableInputProps>
       const view = viewRef.current
       if (!view) return
       if (view.state.doc.toString() !== value) {
-        view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: value } })
+        view.dispatch({
+          changes: { from: 0, to: view.state.doc.length, insert: value },
+          annotations: fromProps.of(true)
+        })
       }
     }, [value])
 

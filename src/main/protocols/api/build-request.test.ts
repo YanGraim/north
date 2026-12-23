@@ -47,6 +47,18 @@ describe('buildApiRequest', () => {
     expect(built.url).not.toContain('off=')
   })
 
+  it('sends the query typed in the url as is, escaping variables', () => {
+    const built = buildApiRequest({
+      definition: emptyApiRequestDefinition(),
+      apiConfig: emptyApiConfig(),
+      baseUrl: 'https://api.example.com',
+      method: 'GET',
+      url: '/svc?wsdl&q=a%20b&token={{token}}',
+      variables: { token: 'x+y&z' }
+    })
+    expect(built.url).toBe('https://api.example.com/svc?wsdl&q=a%20b&token=x%2By%26z')
+  })
+
   it('applies bearer auth after default headers', () => {
     const built = buildApiRequest({
       definition: emptyApiRequestDefinition(),
