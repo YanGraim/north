@@ -48,7 +48,9 @@
         "compact": "Compacta"
       },
       "productionBand": "Franja roja en sesiones de producción",
-      "hideClients": "Ocultar clientes durante sesiones (⌘B los muestra)"
+      "hideClients": "Ocultar clientes durante sesiones (⌘B los muestra)",
+      "navItems": "Elementos del menú lateral",
+      "navItemsHint": "Elige qué aparece en el menú lateral de este equipo. Clientes y Ajustes siempre quedan visibles."
     },
     "language": {
       "title": "Idioma",
@@ -1157,6 +1159,7 @@
     }
   },
   "rail": {
+    "showInMenu": "Mostrar en el menú",
     "label": "Navegación principal",
     "home": "Inicio",
     "connections": "Conexiones",

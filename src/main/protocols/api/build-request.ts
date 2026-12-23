@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs'
 import { basename } from 'node:path'
 import { interpolate, interpolateDeep } from '@shared/lib/interpolate'
 import { stripJsonComments } from '@shared/lib/jsonc'
+import { interpolateUrl } from '@shared/lib/url-query'
 import type { ApiConfig, ApiKeyValue } from '@shared/types'
 import type { ApiHttpMethod, ApiRequestDefinition } from '@shared/types/api'
 import { contentTypeForPath } from './content-type'
@@ -149,7 +150,7 @@ export function buildApiRequest(opts: {
   variables: Record<string, string>
   readFile?: ReadBodyFile
 }): BuiltApiRequest {
-  const interpolatedUrl = interpolate(opts.url, opts.variables)
+  const interpolatedUrl = interpolateUrl(opts.url, opts.variables)
   const interpolatedBase = interpolate(opts.baseUrl, opts.variables)
   const definition = interpolateDeep(opts.definition, opts.variables)
   const apiConfig = interpolateDeep(opts.apiConfig, opts.variables)
@@ -162,6 +163,7 @@ export function buildApiRequest(opts: {
     throw new Error('URL inválida')
   }
 
+  // Current requests carry enabled params in the URL; these come from ones saved before that.
   for (const param of enabledPairs(definition.queryParams)) {
     url.searchParams.append(param.key, param.value)
   }

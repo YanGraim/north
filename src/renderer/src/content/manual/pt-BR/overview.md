@@ -36,7 +36,7 @@ O **Histórico** mostra tudo o que aconteceu, agrupado por dia: sessões, workfl
 
 Em **Ajustes → Atualizações**, o **Canal** define o que este computador recebe: **Estável** (só versões publicadas) ou **Beta** (também as versões de teste, para homologar antes de todo mundo; podem ter problemas). Ao voltar para o Estável, você fica na beta até sair a próxima versão publicada.
 
-Em **Ajustes**, o menu à esquerda leva direto a cada seção (Perfil, Aparência, Terminal, Atualizações…). Em **Aparência** você escolhe a cor de destaque, a densidade (**Compacta** mostra mais linhas), a faixa vermelha nas sessões de produção e se o painel de clientes fica escondido durante as sessões.
+Em **Ajustes**, o menu à esquerda leva direto a cada seção (Perfil, Aparência, Terminal, Atualizações…). Em **Aparência** você escolhe a cor de destaque, a densidade (**Compacta** mostra mais linhas), a faixa vermelha nas sessões de produção e se o painel de clientes fica escondido durante as sessões. Em **Itens do menu lateral**, desligue as seções que você não usa (por exemplo, Agentes); clicar com o botão direito no menu lateral abre a mesma escolha. Clientes e Ajustes ficam sempre visíveis, e a escolha vale só neste computador.
 
 Em **Agentes**, cada tarefa mostra se está **Rodando**, **Parada** ou já **Mesclada**, e quantas linhas mudaram (+/−). Quando o agente para e fica esperando, a tarefa mostra **Esperando você** com as últimas linhas que ele escreveu (a pergunta), e **Ver mudanças** abre o diff da tarefa contra a branch base.
 
