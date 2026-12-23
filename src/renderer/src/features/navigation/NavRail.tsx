@@ -103,6 +103,7 @@ export function NavRail(): React.JSX.Element {
             onSelect={(event) => event.preventDefault()}
             data-testid={`rail-toggle-${route.id}`}
           >
+            <route.icon className="size-4 text-muted" />
             {t(route.labelKey)}
           </ContextMenuCheckboxItem>
         ))}

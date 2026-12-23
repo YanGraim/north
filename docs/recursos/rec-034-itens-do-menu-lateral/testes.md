@@ -24,4 +24,4 @@
 
 | Data | Apontamento | Ajuste aplicado / arquivos | Status |
 | --- | --- | --- | :---: |
-| — | Aguardando execução pelo usuário | — | — |
+| 2026-12-23 | Funcional; a escolha dos itens poderia ser mais bonita | Cartões com ícone e olho em Ajustes; ícones no menu de contexto (`SettingsPage.tsx`, `NavRail.tsx`) | 🧪 Aguardando nova conferência |
