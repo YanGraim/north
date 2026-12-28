@@ -28,6 +28,7 @@ type ConnectionRow = {
   default_command: string | null
   startup_directory: string | null
   teleport_proxy: string | null
+  teleport_auth: string | null
   log_files: string | null
   notes: string | null
   os: string | null
@@ -50,7 +51,7 @@ type ConnectionRow = {
 
 const CONNECTION_COLUMNS = `
   id, group_id, name, description, protocol, host, port, username, auth_method,
-  credential_ref, private_key_path, agent_forward, jump_host_id, default_command, startup_directory, teleport_proxy, log_files, notes, os, icon,
+  credential_ref, private_key_path, agent_forward, jump_host_id, default_command, startup_directory, teleport_proxy, teleport_auth, log_files, notes, os, icon,
   color, owner, links, vpn_required, vpn_mode, vpn_profile_id, checklist, related_files, is_favorite,
   access_count, total_connected_ms, last_connected_at, created_at, updated_at
 `
@@ -73,6 +74,7 @@ function mapConnection(row: ConnectionRow): Connection {
     defaultCommand: row.default_command,
     startupDirectory: row.startup_directory,
     teleportProxy: row.teleport_proxy ?? null,
+    teleportAuth: row.teleport_auth ?? null,
     logFiles: coerceStoredLogFiles(parseJsonArray(row.log_files)),
     notes: row.notes,
     os: row.os,
@@ -112,6 +114,7 @@ function toInsertParams(connection: Connection): Record<string, unknown> {
     default_command: connection.defaultCommand,
     startup_directory: connection.startupDirectory,
     teleport_proxy: connection.teleportProxy,
+    teleport_auth: connection.teleportAuth,
     log_files: toJson(connection.logFiles),
     notes: connection.notes,
     os: connection.os,
@@ -156,12 +159,12 @@ export class ConnectionsRepository {
     this.insertStmt = db.prepare(`
       INSERT INTO connections (
         id, group_id, name, description, protocol, host, port, username, auth_method,
-        credential_ref, private_key_path, agent_forward, jump_host_id, default_command, startup_directory, teleport_proxy, log_files, notes, os, icon,
+        credential_ref, private_key_path, agent_forward, jump_host_id, default_command, startup_directory, teleport_proxy, teleport_auth, log_files, notes, os, icon,
         color, owner, links, vpn_required, vpn_mode, vpn_profile_id, checklist, related_files, is_favorite,
         access_count, total_connected_ms, last_connected_at, created_at, updated_at
       ) VALUES (
         @id, @group_id, @name, @description, @protocol, @host, @port, @username, @auth_method,
-        @credential_ref, @private_key_path, @agent_forward, @jump_host_id, @default_command, @startup_directory, @teleport_proxy, @log_files, @notes, @os, @icon,
+        @credential_ref, @private_key_path, @agent_forward, @jump_host_id, @default_command, @startup_directory, @teleport_proxy, @teleport_auth, @log_files, @notes, @os, @icon,
         @color, @owner, @links, @vpn_required, @vpn_mode, @vpn_profile_id, @checklist, @related_files, @is_favorite,
         @access_count, @total_connected_ms, @last_connected_at, @created_at, @updated_at
       )
@@ -183,6 +186,7 @@ export class ConnectionsRepository {
         default_command = @default_command,
         startup_directory = @startup_directory,
         teleport_proxy = @teleport_proxy,
+        teleport_auth = @teleport_auth,
         log_files = @log_files,
         notes = @notes,
         os = @os,
@@ -286,6 +290,10 @@ export class ConnectionsRepository {
         input.protocol === 'ssh' && input.authMethod === 'teleport'
           ? (input.teleportProxy ?? null)
           : null,
+      teleportAuth:
+        input.protocol === 'ssh' && input.authMethod === 'teleport'
+          ? (input.teleportAuth ?? null)
+          : null,
       logFiles: input.protocol === 'ssh' ? (input.logFiles ?? []) : [],
       notes: input.notes ?? null,
       os: input.os ?? null,
@@ -344,6 +352,12 @@ export class ConnectionsRepository {
           ? input.teleportProxy === undefined
             ? existing.teleportProxy
             : input.teleportProxy
+          : null,
+      teleportAuth:
+        protocol === 'ssh' && (input.authMethod ?? existing.authMethod) === 'teleport'
+          ? input.teleportAuth === undefined
+            ? existing.teleportAuth
+            : input.teleportAuth
           : null,
       logFiles:
         protocol === 'ssh'

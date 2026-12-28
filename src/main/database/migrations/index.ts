@@ -28,6 +28,7 @@ import { migration026OrganizationKeyPaths } from './026-organization-key-paths'
 import { migration027EnvironmentUpdateTag } from './027-environment-update-tag'
 import { migration028Pipelines } from './028-pipelines'
 import { migration029ConnectionTeleport } from './029-connection-teleport'
+import { migration030ConnectionTeleportAuth } from './030-connection-teleport-auth'
 
 /** Ordered list of schema migrations. Append new ones; never reorder or reuse versions. */
 export const migrations: Migration[] = [
@@ -59,5 +60,6 @@ export const migrations: Migration[] = [
   migration026OrganizationKeyPaths,
   migration027EnvironmentUpdateTag,
   migration028Pipelines,
-  migration029ConnectionTeleport
+  migration029ConnectionTeleport,
+  migration030ConnectionTeleportAuth
 ]

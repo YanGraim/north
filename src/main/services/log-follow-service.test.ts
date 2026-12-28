@@ -55,6 +55,7 @@ function connection(logFiles: Connection['logFiles']): Connection {
     defaultCommand: null,
     startupDirectory: null,
     teleportProxy: null,
+    teleportAuth: null,
     logFiles,
     notes: null,
     os: null,

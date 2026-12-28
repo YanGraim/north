@@ -48,6 +48,27 @@ beforeEach(async () => {
   ;({ auth } = await login(app))
 })
 
+describe('Teleport connections', () => {
+  it('keeps the bastion and its SSO connector, and refuses an invalid name', async () => {
+    const { group } = await seedTree()
+    const body = {
+      groupId: group.id,
+      name: 'srv',
+      protocol: 'ssh',
+      host: 'srv',
+      port: 22,
+      authMethod: 'teleport',
+      teleportProxy: 'bastion.example.com'
+    }
+    const created = (await call('POST', '/api/v1/connections', body)).json()
+    expect(created.teleportAuth).toBeNull()
+    const path = `/api/v1/connections/${created.id}`
+    const saved = (await call('PATCH', path, { teleportAuth: 'entra' })).json()
+    expect(saved).toMatchObject({ teleportProxy: 'bastion.example.com', teleportAuth: 'entra' })
+    expect((await call('PATCH', path, { teleportAuth: 'a b' })).statusCode).toBe(400)
+  })
+})
+
 describe('clients', () => {
   it('creates and lists clients sorted by name, matching the desktop contract', async () => {
     await call('POST', '/api/v1/clients', { name: 'Zeta' })

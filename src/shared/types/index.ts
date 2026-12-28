@@ -121,6 +121,8 @@ export {
   type DirectoryFavoriteAddResult,
   type ListConnectionsFilter,
   ListConnectionsFilterSchema,
+  TELEPORT_AUTH_PATTERN,
+  TeleportAuthSchema,
   type UpdateConnectionInput,
   UpdateConnectionInputSchema
 } from './connection'

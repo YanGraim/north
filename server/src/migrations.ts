@@ -528,6 +528,12 @@ export const migrations: Migration[] = [
     version: 13,
     name: '013-connection-teleport',
     sql: `ALTER TABLE connections ADD COLUMN teleport_proxy TEXT;`
+  },
+  {
+    // BUG-009: SSO connector for the Teleport login; NULL = found on the bastion.
+    version: 14,
+    name: '014-connection-teleport-auth',
+    sql: `ALTER TABLE connections ADD COLUMN teleport_auth TEXT;`
   }
 ]
 

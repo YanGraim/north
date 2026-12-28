@@ -357,7 +357,10 @@
       "logFileLabelInvalid": "O rótulo não pode ter quebra de linha nem passar de 80 caracteres.",
       "teleportProxy": "Bastion do Teleport",
       "teleportProxyInvalid": "Informe o endereço do Teleport, ex.: bastion.example.com",
-      "teleportHint": "Host é o nome do servidor no Teleport e Usuário é o login nele. Usa o tsh instalado neste computador; o login abre no navegador na primeira conexão."
+      "teleportHint": "Host é o nome do servidor no Teleport e Usuário é o login nele. Usa o tsh instalado neste computador; o login abre no navegador na primeira conexão.",
+      "teleportAuth": "Conector de login (SSO)",
+      "teleportAuthInvalid": "Use só letras, números, ponto, hífen e sublinhado, ex.: entra",
+      "teleportAuthHint": "Opcional. Nome do conector SSO no Teleport (o --auth do tsh). Em branco, o North descobre sozinho; preencha se o bastion tiver mais de um."
     },
     "details": {
       "startupDirectory": "Diretório inicial",

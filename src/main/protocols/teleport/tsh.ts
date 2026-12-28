@@ -4,6 +4,7 @@ import { mkdir, readFile } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { join, posix, win32 } from 'node:path'
 import { Duplex } from 'node:stream'
+import { TELEPORT_AUTH_PATTERN } from '@shared/types'
 
 /**
  * Teleport through the official `tsh` already installed on this computer
@@ -62,6 +63,15 @@ export class TshMissingError extends Error {
   constructor() {
     super(
       'Teleport: o tsh não foi encontrado neste computador. Instale o cliente do Teleport (goteleport.com/download) e tente de novo.'
+    )
+  }
+}
+
+/** tsh fell back to a local password, which needs a terminal North doesn't have (BUG-009). */
+export class TeleportPasswordLoginError extends Error {
+  constructor() {
+    super(
+      'Teleport: este bastion pediu login por senha, que o North não faz. Edite a conexão e informe o "Conector de login (SSO)", ex.: entra.'
     )
   }
 }
@@ -155,6 +165,7 @@ export class Tsh {
   /**
    * `tsh login --browser=none`: tsh prints a local URL and waits for the
    * browser to come back. The URL is handed to `openUrl` and never logged.
+   * `auth` is the login connector; null leaves the choice to the cluster.
    */
   login(
     auth: string | null,
@@ -162,6 +173,9 @@ export class Tsh {
     signal?: AbortSignal,
     timeoutMs = 5 * 60_000
   ): Promise<void> {
+    if (auth && !TELEPORT_AUTH_PATTERN.test(auth)) {
+      return Promise.reject(new Error('Teleport: conector de login (SSO) inválido'))
+    }
     return new Promise((resolve, reject) => {
       const args = ['login', `--proxy=${this.proxy}`, '--browser=none']
       if (auth) args.push(`--auth=${auth}`)
@@ -200,9 +214,11 @@ export class Tsh {
         if (code === 0) resolve()
         else if (!signal?.aborted) {
           reject(
-            new Error(
-              cleanTshError(tail.replace(/https?:\/\/\S+/g, '')) || 'Teleport: login falhou'
-            )
+            /cannot perform password login without a terminal/i.test(tail)
+              ? new TeleportPasswordLoginError()
+              : new Error(
+                  cleanTshError(tail.replace(/https?:\/\/\S+/g, '')) || 'Teleport: login falhou'
+                )
           )
         }
       })

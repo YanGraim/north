@@ -23,6 +23,7 @@ When a server only accepts access through Teleport, pick **Authentication → Te
 - **Teleport bastion:** the address you open in the browser (e.g. `bastion.company.com`).
 - **Host:** the server's name as Teleport shows it.
 - **User:** the login on the server (e.g. `deploy`).
+- **Login connector (SSO):** optional. Leave it blank and North finds the connector on the bastion. Enter its name (e.g. `entra`) if the bastion has more than one or if you see the password login message.
 
 North uses the **`tsh` installed** on your computer ([goteleport.com/download](https://goteleport.com/download)). On the first connection, and when the certificate expires, sign-in opens in the browser; after that terminal, files, logs, tunnels, workflows and pipelines work through the bastion. The server key is checked against the cluster's authority, so no host key prompt appears. In an organization, each person signs in on their own.
 
@@ -34,7 +35,7 @@ To run `git pull`/`git push` on a server with the key from **your** computer (wi
 2. Turn the option on for the connection and connect.
 3. On the server, test with `ssh -T git@your-gitlab` (or the command your GitLab tells you).
 
-Only turn it on for trusted servers: anyone with root on the server can use the agent while the session is open. If the agent isn't running or the server blocks forwarding, the session still opens, just without the agent, and North prints a yellow notice in the terminal saying why.
+Only turn it on for trusted servers: anyone with root on the server can use the agent while the session is open. If the agent isn't running or the server blocks forwarding, the session still opens, just without the agent, and North prints a yellow notice in the terminal saying why. Through Teleport, forwarding also depends on your certificate allowing it (`permit-agent-forwarding`).
 
 ## Terminal
 

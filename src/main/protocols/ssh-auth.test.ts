@@ -28,6 +28,7 @@ function baseConnection(overrides: Partial<Connection> = {}): Connection {
     defaultCommand: null,
     startupDirectory: null,
     teleportProxy: null,
+    teleportAuth: null,
     logFiles: [],
     notes: null,
     os: null,

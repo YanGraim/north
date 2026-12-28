@@ -23,6 +23,7 @@ Cuando el servidor solo acepta acceso por Teleport, elige **Autenticación → T
 - **Bastión de Teleport:** la dirección que abres en el navegador (p. ej. `bastion.empresa.com`).
 - **Host:** el nombre del servidor tal como aparece en Teleport.
 - **Usuario:** el login en el servidor (p. ej. `deploy`).
+- **Conector de inicio de sesión (SSO):** opcional. En blanco, North descubre el conector en el bastión. Indica su nombre (p. ej. `entra`) si el bastión tiene más de uno o si aparece el aviso de inicio de sesión con contraseña.
 
 North usa el **`tsh` instalado** en tu equipo ([goteleport.com/download](https://goteleport.com/download)). En la primera conexión, y cuando el certificado vence, el inicio de sesión se abre en el navegador; después terminal, archivos, logs, túneles, workflows y pipelines funcionan por el bastión. La clave del servidor se verifica con la autoridad del clúster, así que no aparece la confirmación de host key. En una organización, cada persona inicia su propia sesión.
 
@@ -34,7 +35,7 @@ Para ejecutar `git pull`/`git push` en un servidor con la clave de **tu** comput
 2. Activa la opción en la conexión y conéctate.
 3. En el servidor, prueba con `ssh -T git@tu-gitlab` (o el comando que indique tu GitLab).
 
-Actívalo solo en servidores de confianza: quien tenga root en el servidor puede usar el agente mientras la sesión esté abierta. Si el agente no está en ejecución o el servidor bloquea el reenvío, la sesión se abre igual, solo que sin el agente, y North muestra un aviso amarillo en la terminal con el motivo.
+Actívalo solo en servidores de confianza: quien tenga root en el servidor puede usar el agente mientras la sesión esté abierta. Si el agente no está en ejecución o el servidor bloquea el reenvío, la sesión se abre igual, solo que sin el agente, y North muestra un aviso amarillo en la terminal con el motivo. Por Teleport, el reenvío también depende de que tu certificado lo permita (`permit-agent-forwarding`).
 
 ## Terminal
 

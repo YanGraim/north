@@ -357,7 +357,10 @@
       "logFileLabelInvalid": "The label cannot contain a line break or be longer than 80 characters.",
       "teleportProxy": "Teleport bastion",
       "teleportProxyInvalid": "Enter the Teleport address, e.g. bastion.example.com",
-      "teleportHint": "Host is the server's name in Teleport and User is the login on it. Uses the tsh installed on this computer; sign-in opens in the browser on the first connection."
+      "teleportHint": "Host is the server's name in Teleport and User is the login on it. Uses the tsh installed on this computer; sign-in opens in the browser on the first connection.",
+      "teleportAuth": "Login connector (SSO)",
+      "teleportAuthInvalid": "Use only letters, numbers, dots, hyphens and underscores, e.g. entra",
+      "teleportAuthHint": "Optional. Name of the SSO connector in Teleport (tsh's --auth). Leave it blank and North finds it; fill it in if the bastion has more than one."
     },
     "details": {
       "startupDirectory": "Initial directory",

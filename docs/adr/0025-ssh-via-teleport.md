@@ -18,6 +18,7 @@ Um cliente passou a exigir acesso SSH só por um bastion Teleport, com login Mic
 6. **Chave de host:** o certificado do nó precisa ser assinado por uma CA `@cert-authority` do `known_hosts` que o `tsh` grava para o cluster. Nó com outra CA é recusado. O prompt de host key do North não aparece, porque a confiança vem da CA.
 7. **Organização (North Server):** a conexão (com `teleportProxy`) fica no servidor (migração 13); o login e o certificado nunca saem do computador de quem conecta, como a VPN (REC-025).
 8. **Encaminhamento de agente** só quando a conexão pede e o certificado tem `permit-agent-forwarding`.
+9. **Conector de login (BUG-009):** a conexão pode guardar o conector SSO (`teleportAuth`, migração local 30 e do servidor 14), passado em `tsh login --auth`. Em branco, o North lê `https://<bastion>/web/config.js` sem credenciais, só quando precisa de login. É um endpoint interno do Teleport: a resposta é tratada como dado (JSON, sem `eval`), e qualquer falha mantém o padrão do cluster.
 
 ## Alternativas consideradas
 

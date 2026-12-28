@@ -42,6 +42,12 @@ export const TeleportProxySchema = z
   .regex(/^[a-z0-9.-]+(:\d{1,5})?$/i)
   .nullable()
 
+/** Name of a Teleport login connector (`tsh login --auth`). */
+export const TELEPORT_AUTH_PATTERN = /^[A-Za-z0-9._-]+$/
+
+/** SSO connector for the Teleport login; null lets North find it on the bastion. */
+export const TeleportAuthSchema = z.string().trim().max(128).regex(TELEPORT_AUTH_PATTERN).nullable()
+
 export type AuthMethod = z.infer<typeof AuthMethodSchema>
 
 export const ConnectionLinkSchema = z.object({
@@ -97,6 +103,8 @@ export const ConnectionSchema = z.object({
   startupDirectory: StartupDirectorySchema.default(null),
   /** Teleport proxy when `authMethod` is `teleport`; `host` is then the node and `username` the login. */
   teleportProxy: TeleportProxySchema.default(null),
+  /** SSO connector for the Teleport login; null = found on the bastion. */
+  teleportAuth: TeleportAuthSchema.default(null),
   /** Remote log files an SSH connection can follow. Empty means no live tail. */
   logFiles: LogFilesParsedSchema.default([]),
   notes: z.string().nullable(),
@@ -137,6 +145,7 @@ export const CreateConnectionInputSchema = z.object({
   defaultCommand: z.string().nullable().optional(),
   startupDirectory: StartupDirectorySchema.optional(),
   teleportProxy: TeleportProxySchema.optional(),
+  teleportAuth: TeleportAuthSchema.optional(),
   logFiles: LogFilesParsedSchema.optional(),
   notes: z.string().nullable().optional(),
   os: z.string().nullable().optional(),
