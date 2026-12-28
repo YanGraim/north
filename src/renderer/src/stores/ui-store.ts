@@ -13,6 +13,11 @@ import {
   removeFavoriteColor as withoutFavorite
 } from '../lib/favorite-colors'
 import {
+  type OptionalNavItem,
+  sanitizeHiddenNavItems,
+  withNavItemVisible
+} from '../lib/hidden-nav-items'
+import {
   DEFAULT_MONO_FONT_FAMILY,
   type MonoFontFamily,
   sanitizeMonoFontFamily,
@@ -88,6 +93,9 @@ interface UiState {
   productionBand: boolean
   /** Clients panel stays hidden while a session is in front (⌘B shows it). On by default. */
   hideClientsInSessions: boolean
+  /** Sections taken off the navigation rail on this computer. */
+  hiddenNavItems: OptionalNavItem[]
+  setNavItemVisible: (id: OptionalNavItem, visible: boolean) => void
   setAccentColor: (color: AccentColor) => void
   setDensity: (density: Density) => void
   setProductionBand: (enabled: boolean) => void
@@ -150,6 +158,7 @@ export const useUiStore = create<UiState>()(
       density: 'comfortable',
       productionBand: true,
       hideClientsInSessions: true,
+      hiddenNavItems: [],
       automaticThemeTick: 0,
       locale: 'pt-BR',
       displayName: '',
@@ -212,6 +221,8 @@ export const useUiStore = create<UiState>()(
       setDensity: (density) => set({ density: density === 'compact' ? 'compact' : 'comfortable' }),
       setProductionBand: (enabled) => set({ productionBand: enabled }),
       setHideClientsInSessions: (enabled) => set({ hideClientsInSessions: enabled }),
+      setNavItemVisible: (id, visible) =>
+        set((state) => ({ hiddenNavItems: withNavItemVisible(state.hiddenNavItems, id, visible) })),
       setTheme: (theme) => {
         if (!isThemePreference(theme)) return
         set({ theme })
@@ -254,7 +265,8 @@ export const useUiStore = create<UiState>()(
             : '#3d8bfd',
           density: persisted.density === 'compact' ? 'compact' : 'comfortable',
           productionBand: persisted.productionBand !== false,
-          hideClientsInSessions: persisted.hideClientsInSessions !== false
+          hideClientsInSessions: persisted.hideClientsInSessions !== false,
+          hiddenNavItems: sanitizeHiddenNavItems(persisted.hiddenNavItems)
         }
       },
       partialize: (state) => ({
@@ -269,6 +281,7 @@ export const useUiStore = create<UiState>()(
         density: state.density,
         productionBand: state.productionBand,
         hideClientsInSessions: state.hideClientsInSessions,
+        hiddenNavItems: state.hiddenNavItems,
         locale: state.locale,
         displayName: state.displayName,
         profileEmail: state.profileEmail,

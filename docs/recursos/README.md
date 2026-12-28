@@ -1,6 +1,6 @@
 # Recursos
 
-- **Última atualização:** 2026-12-17
+- **Última atualização:** 2026-12-23
 
 Índice dos recursos promovidos a partir de [ideias](../ideias.md). Cada recurso tem um diretório `rec-xxx-<nome>/` com:
 
@@ -57,3 +57,5 @@ Fluxo e templates: skill `ciclo-vida-recursos`. Pausar, despromover ou abandonar
 | REC-029 | [Pipelines de CI/CD](./rec-029-pipelines-ci-cd/especificacao.md) | 🧪 Em testes | IDEIA-027 | 🧠 High | `feature/pipelines-ci-cd` | 2026-12-15 | — | [0024](../adr/0024-pipelines-ci-cd.md) |
 | REC-031 | [Canal Beta (homologação)](./rec-031-canal-beta/especificacao.md) | 🧪 Em testes | — | ⚡ Low | `feature/beta-channel` | 2026-12-17 | — | — |
 | REC-032 | [SSH via Teleport](./rec-032-teleport/especificacao.md) | 🧪 Em testes | IDEIA-028 | 🧠 High | `feature/teleport` | 2026-12-17 | — | — |
+| REC-033 | [Query params na URL](./rec-033-query-params-na-url/especificacao.md) | ✅ Concluído | IDEIA-029 | ⚡ Low | `feature/api-params-and-nav-items` | 2026-12-23 | 2026-12-23 | — |
+| REC-034 | [Itens do menu lateral](./rec-034-itens-do-menu-lateral/especificacao.md) | ✅ Concluído | IDEIA-030 | ⚡ Low | `feature/api-params-and-nav-items` | 2026-12-23 | 2026-12-23 | — |

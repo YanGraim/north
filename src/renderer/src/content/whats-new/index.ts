@@ -139,9 +139,12 @@ import notes065Pt from './0.1.65/pt-BR.md?raw'
 import notes066En from './0.1.66/en.md?raw'
 import notes066Es from './0.1.66/es.md?raw'
 import notes066Pt from './0.1.66/pt-BR.md?raw'
-import notes067En from './0.1.67/en.md?raw'
-import notes067Es from './0.1.67/es.md?raw'
-import notes067Pt from './0.1.67/pt-BR.md?raw'
+import notes068En from './0.1.68/en.md?raw'
+import notes068Es from './0.1.68/es.md?raw'
+import notes068Pt from './0.1.68/pt-BR.md?raw'
+import notes069En from './0.1.69/en.md?raw'
+import notes069Es from './0.1.69/es.md?raw'
+import notes069Pt from './0.1.69/pt-BR.md?raw'
 import { filterWhatsNewEntries } from './filter'
 
 export type WhatsNewEntry = {
@@ -511,9 +514,14 @@ export const WHATS_NEW_ENTRIES: readonly WhatsNewEntry[] = [
     bodies: { 'pt-BR': notes066Pt, en: notes066En, es: notes066Es }
   },
   {
-    version: '0.1.67',
+    version: '0.1.68',
+    chapter: 'api',
+    bodies: { 'pt-BR': notes068Pt, en: notes068En, es: notes068Es }
+  },
+  {
+    version: '0.1.69',
     chapter: 'connect',
-    bodies: { 'pt-BR': notes067Pt, en: notes067En, es: notes067Es }
+    bodies: { 'pt-BR': notes069Pt, en: notes069En, es: notes069Es }
   }
 ]
 

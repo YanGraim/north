@@ -59,7 +59,19 @@ import { matchesShortcut } from '@renderer/lib/shortcuts'
 import { toastError, toastSuccess } from '@renderer/lib/toast'
 import { cn } from '@renderer/lib/utils'
 import { useInventoryDialogsStore } from '@renderer/stores/inventory-dialogs-store'
-import type { ApiCollection, ApiFolder, ApiRequest, ApiRequestHistoryEntry } from '@shared/types'
+import {
+  syncParamsFromUrl,
+  syncUrlFromParams,
+  toEditableQuery,
+  toStoredParams
+} from '@shared/lib/url-query'
+import type {
+  ApiCollection,
+  ApiFolder,
+  ApiRequest,
+  ApiRequestDefinition,
+  ApiRequestHistoryEntry
+} from '@shared/types'
 import { emptyApiRequestDefinition } from '@shared/types'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { FolderInput, Globe, Plus, Search } from 'lucide-react'
@@ -82,6 +94,18 @@ import {
 import { RequestEditor } from './RequestEditor'
 import { ResponseViewer } from './ResponseViewer'
 import type { VariableInputHandle } from './VariableInput'
+
+function editableRequest(
+  url: string,
+  definition: ApiRequestDefinition
+): Pick<ApiStudioTab, 'url' | 'definition'> {
+  const query = toEditableQuery(url, definition.queryParams)
+  return { url: query.url, definition: { ...definition, queryParams: query.queryParams } }
+}
+
+function storedDefinition(definition: ApiRequestDefinition): ApiRequestDefinition {
+  return { ...definition, queryParams: toStoredParams(definition.queryParams) }
+}
 
 type SidebarPane = 'collections' | 'history' | 'variables'
 
@@ -269,8 +293,7 @@ export function ApiStudioView({
       name: request.name,
       description: request.description,
       method: request.method,
-      url: request.url,
-      definition: request.definition,
+      ...editableRequest(request.url, request.definition),
       dirty: false,
       response: null,
       error: null,
@@ -293,7 +316,7 @@ export function ApiStudioView({
     }
     const next = emptyScratchTab(t('api.studio.newRequest'))
     next.method = entry.method
-    next.url = entry.url
+    Object.assign(next, editableRequest(entry.url, next.definition))
     setTabs((current) => [...current, next])
     setActiveId(next.id)
   }
@@ -319,7 +342,7 @@ export function ApiStudioView({
         requestId,
         method: tab.method,
         url: tab.url,
-        definition: tab.definition,
+        definition: storedDefinition(tab.definition),
         environmentAccessId: sendAccessId,
         persistedRequestId: tab.requestId,
         collectionId: sendAccessId ? (collectionId ?? collections[0]?.id) : undefined
@@ -359,7 +382,7 @@ export function ApiStudioView({
               description: tab.description,
               method: tab.method,
               url: tab.url,
-              definition: tab.definition
+              definition: storedDefinition(tab.definition)
             }
           })
           patchTab(tab.id, (current) => ({ ...current, dirty: false }))
@@ -377,7 +400,7 @@ export function ApiStudioView({
           description: tab.description,
           method: tab.method,
           url: tab.url,
-          definition: tab.definition
+          definition: storedDefinition(tab.definition)
         })
         patchTab(tab.id, (current) => ({
           ...current,
@@ -828,13 +851,29 @@ export function ApiStudioView({
                           patchTab(activeTab.id, (tab) => ({ ...tab, method, dirty: true }))
                         }
                         onUrlChange={(url) =>
-                          patchTab(activeTab.id, (tab) => ({ ...tab, url, dirty: true }))
+                          patchTab(activeTab.id, (tab) => ({
+                            ...tab,
+                            url,
+                            definition: {
+                              ...tab.definition,
+                              queryParams: syncParamsFromUrl(url, tab.definition.queryParams)
+                            },
+                            dirty: true
+                          }))
                         }
                         onDescriptionChange={(description) =>
                           patchTab(activeTab.id, (tab) => ({ ...tab, description, dirty: true }))
                         }
                         onDefinitionChange={(definition) =>
-                          patchTab(activeTab.id, (tab) => ({ ...tab, definition, dirty: true }))
+                          patchTab(activeTab.id, (tab) => ({
+                            ...tab,
+                            url:
+                              definition.queryParams === tab.definition.queryParams
+                                ? tab.url
+                                : syncUrlFromParams(tab.url, definition.queryParams),
+                            definition,
+                            dirty: true
+                          }))
                         }
                       />
                     </ResizablePanel>
@@ -989,7 +1028,7 @@ export function ApiStudioView({
                 onOpenChange={setCodeOpen}
                 method={activeTab.method}
                 url={activeTab.url}
-                definition={activeTab.definition}
+                definition={storedDefinition(activeTab.definition)}
               />
             ) : null}
             <AlertDialogAction

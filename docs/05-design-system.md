@@ -168,3 +168,4 @@ Ferramentas densas e calmas (TablePlus dark, Linear, Raycast) — não dashboard
 - **Densidade:** `compact` reduz o tamanho da fonte raiz em 8%; tudo em `rem` acompanha. `<html data-density>` fica disponível para ajustes pontuais.
 - **Faixa de produção:** `SessionIdentityBar` ganha fundo e borda vermelhos quando o ambiente é de produção e a preferência está ligada.
 - **Segmentados:** filtros de período/tipo usam o mesmo `fieldset` com botões `aria-pressed` (Histórico, Ajustes → Densidade).
+- **Itens do menu lateral:** `ui-store.hiddenNavItems` guarda as seções escondidas. Seção nova no menu entra em `OPTIONAL_NAV_ITEMS` e `OPTIONAL_ROUTES` e já aparece em Ajustes e no menu de contexto. Clientes e Ajustes são fixos.

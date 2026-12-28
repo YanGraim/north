@@ -1,3 +1,4 @@
+import { toEditableQuery } from '@shared/lib/url-query'
 import {
   type ApiAuth,
   type ApiBody,
@@ -26,7 +27,9 @@ type PostmanItem = {
 
 type PostmanRequest = {
   method?: string
-  url?: string | { raw?: string }
+  url?:
+    | string
+    | { raw?: string; query?: Array<{ key?: string; value?: string; disabled?: boolean }> }
   header?: Array<{ key?: string; value?: string; disabled?: boolean }>
   body?: {
     mode?: string
@@ -124,6 +127,12 @@ function parseUrl(url: PostmanRequest['url']): string {
   return asString(url?.raw)
 }
 
+/** Enabled params are already in the raw URL; only the disabled ones need the table. */
+function parseDisabledParams(url: PostmanRequest['url']): ApiKeyValue[] {
+  if (!url || typeof url === 'string' || !Array.isArray(url.query)) return []
+  return toKeyValues(url.query).filter((param) => !param.enabled)
+}
+
 function parseMethod(method: string | undefined): ApiHttpMethod {
   const upper = asString(method).toUpperCase()
   const parsed = ApiHttpMethodSchema.safeParse(upper)
@@ -189,6 +198,7 @@ function walkItems(
     }
     if (item.request) {
       const definition = emptyApiRequestDefinition()
+      definition.queryParams = parseDisabledParams(item.request.url)
       definition.headers = toKeyValues(item.request.header)
       definition.body = parseBody(item.request.body)
       definition.auth = parseAuth(item.request.auth)
@@ -311,7 +321,7 @@ export function serializePostmanCollection(input: {
       name: request.name,
       request: {
         method: request.method,
-        url: request.url,
+        url: toEditableQuery(request.url, request.definition.queryParams).url,
         header: headersToPostman(request.definition.headers),
         body: bodyToPostman(request.definition.body),
         auth: authToPostman(request.definition.auth) ?? { type: 'noauth' }

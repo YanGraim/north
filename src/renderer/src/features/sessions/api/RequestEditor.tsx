@@ -130,12 +130,14 @@ export function RequestEditor({
       <Separator />
       <div className="min-h-0 flex-1 overflow-auto p-2">
         {tab === 'params' ? (
-          <KeyValueEditor
-            items={definition.queryParams}
-            variables={variables}
-            variableValues={variableValues}
-            onChange={(queryParams) => patch({ queryParams })}
-          />
+          <div data-testid="api-params">
+            <KeyValueEditor
+              items={definition.queryParams}
+              variables={variables}
+              variableValues={variableValues}
+              onChange={(queryParams) => patch({ queryParams })}
+            />
+          </div>
         ) : null}
         {tab === 'headers' ? (
           <div className="flex h-full min-h-0 flex-col">

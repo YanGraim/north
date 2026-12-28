@@ -1,9 +1,9 @@
 # REC-032 — SSH via Teleport
 
-- **Status:** 🧪 Em testes (beta `0.1.67-beta.1`)
+- **Status:** 🧪 Em testes (beta `0.1.69-beta.1`)
 - **Origem:** IDEIA-028
 - **ADR:** [0025](../../adr/0025-ssh-via-teleport.md)
-- **Última atualização:** 2026-12-17
+- **Última atualização:** 2026-12-28
 
 ## Objetivo
 
