@@ -5,6 +5,10 @@
 export const IpcChannels = {
   APP_GET_VERSION: 'app:get-version',
   APP_OPEN_WEST: 'app:open-west',
+  WEST_LINK_GET: 'west-link:get',
+  WEST_LINK_REMOVE: 'west-link:remove',
+  WEST_LINK_TAKE: 'west-link:take',
+  WEST_LINK_REQUESTED: 'west-link:requested',
   APP_GET_IDENTITY: 'app:get-identity',
   APP_SET_THEME: 'app:set-theme',
   APP_GET_LAUNCH_AT_LOGIN: 'app:get-launch-at-login',

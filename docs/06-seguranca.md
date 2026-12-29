@@ -105,3 +105,11 @@ O editor externo ([REC-014](./recursos/rec-014-editar-arquivo-remoto/especificac
 - **SSH via Teleport (ADR 0025):** usa o `tsh` instalado, com `TELEPORT_HOME` próprio por bastion em `userData/teleport/`. O certificado do usuário e a chave ficam lá (gerados pelo `tsh`, nunca no SQLite, no North Server ou no renderer). Só a URL de callback local do `tsh login` é aberta no navegador, e ela não vai para log. Sem conector informado, o North lê `/web/config.js` do bastion sem credenciais, só para achar o conector SSO; o nome é validado e vai ao `tsh` como argumento, sem shell. A chave de host do nó precisa ser assinada pela CA `@cert-authority` do cluster; outra CA é recusada. A `ssh2` recebe um patch (`scripts/patch-ssh2.mjs`) para certificados OpenSSH.
 - **Versões nos servidores:** a leitura usa só comandos git de consulta, numa sessão `exec` com as mesmas checagens de VPN e chave do host. Na organização, ler e gravar a leitura exige ver a conexão; acompanhar ou remover uma pasta exige editar a conexão.
 - **Fechar o app:** com gatilho ativo ou execução em andamento, fechar a janela mantém o app na bandeja, e sair dele pede confirmação. As execuções interrompidas viram `cancelled` na próxima abertura.
+
+## Ligação com a West (ADR 0026)
+
+- Named pipe do Windows, sem porta de rede. Abrir o pipe não dá acesso: o usuário autoriza comparando um código nos dois apps.
+- Conversas seladas com AES-256-GCM; a chave fica no vault e é apagada em **Desconectar**.
+- A West só recebe ids e nomes de clientes, servidores SSH e workflows (e a cor do cliente). Nunca endereços, usuários, anotações ou credenciais.
+- Ela pode pedir para abrir um SSH no North. Workflow só roda depois da confirmação na tela do North.
+- Dados de organização seguem o acesso da pessoa e a West grava só os ids do vínculo.

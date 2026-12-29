@@ -25,6 +25,8 @@ type WorkflowInputsDialogProps = {
   workflow: Workflow
   /** Connection the workflow will run on — needed to fetch live git-tag options. */
   connectionId: string
+  /** Replaces the usual line, when the person did not start this from the server's own page. */
+  description?: string
   open: boolean
   onOpenChange: (open: boolean) => void
   onConfirm: (values: Record<string, string | boolean>) => Promise<void>
@@ -33,6 +35,7 @@ type WorkflowInputsDialogProps = {
 export function WorkflowInputsDialog({
   workflow,
   connectionId,
+  description,
   open,
   onOpenChange,
   onConfirm
@@ -114,7 +117,9 @@ export function WorkflowInputsDialog({
       <DialogContent data-testid="workflow-inputs-dialog" className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>Parâmetros — {workflow.name}</DialogTitle>
-          <DialogDescription>Preencha os inputs antes de executar o workflow.</DialogDescription>
+          <DialogDescription>
+            {description ?? 'Preencha os inputs antes de executar o workflow.'}
+          </DialogDescription>
         </DialogHeader>
         <div className="space-y-3 py-2">
           {workflow.definition.inputs.map((input) => (

@@ -244,6 +244,16 @@ export class WorkspaceRegistry {
     return this.active.source.secrets
   }
 
+  /** Reads a workspace without making it the active one. An organization must be signed in. */
+  async sourceOf(id: string): Promise<WorkspaceDataSource> {
+    const workspace = this.workspaces.get(WorkspaceIdSchema.parse(id))
+    if (!workspace) throw new Error(`Workspace ${id} not found`)
+    if (workspace.kind === 'local') return this.local
+    const source = this.remoteFor(workspace)
+    await source.client.request('GET', '/api/v1/me')
+    return source
+  }
+
   workflows(): WorkflowStore {
     return this.active.source.workflows
   }
