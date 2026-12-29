@@ -1152,6 +1152,12 @@ export function installMockNorth(opts?: {
       openWest: async () => {
         document.documentElement.dataset.westOpened = 'true'
       },
+      westLink: {
+        get: async () => ({ since: null }),
+        remove: async () => ({ since: null }),
+        take: async () => null,
+        onRequested: () => () => undefined
+      },
       getIdentity: async () => ({ osUsername: 'e2e-user' }),
       workspaces: workspacesMock,
       clients: {
@@ -1279,6 +1285,12 @@ export function installMockNorth(opts?: {
     getVersion: async () => '0.0.0-e2e',
     openWest: async () => {
       document.documentElement.dataset.westOpened = 'true'
+    },
+    westLink: {
+      get: async () => ({ since: null }),
+      remove: async () => ({ since: null }),
+      take: async () => null,
+      onRequested: () => () => undefined
     },
     getIdentity: async () => ({ osUsername: 'e2e-user' }),
     workspaces: workspacesMock,
@@ -1689,6 +1701,12 @@ function installDatabaseMock(workflowsApi: ReturnType<typeof createWorkflowsApi>
     getVersion: async () => '0.0.0-e2e',
     openWest: async () => {
       document.documentElement.dataset.westOpened = 'true'
+    },
+    westLink: {
+      get: async () => ({ since: null }),
+      remove: async () => ({ since: null }),
+      take: async () => null,
+      onRequested: () => () => undefined
     },
     getLaunchAtLogin: async () => false,
     setLaunchAtLogin: async (enabled: boolean) => enabled,

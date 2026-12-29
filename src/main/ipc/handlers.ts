@@ -8,6 +8,7 @@ import { createRepositories, type Repositories } from '../repositories'
 import { WorkspacesRepository } from '../repositories/workspaces-repository'
 import { CredentialVault, SafeStorageEncryptor } from '../vault'
 import { openWest } from '../west'
+import { registerWestLink } from '../west-link'
 import { createScopedRepositories, WorkspaceRegistry } from '../workspaces/workspace-registry'
 import { registerAccessHandlers } from './accesses'
 import { registerAgentWorkspaceHandlers } from './agent-workspaces'
@@ -90,6 +91,7 @@ export function registerIpcHandlers(): void {
     osUsername: os.userInfo().username
   }))
   registerThemeHandlers()
+  registerWestLink(registry, vault)
 
   registerVaultHandlers(vault, repositories, secrets, inventory)
   registerClientHandlers(repositories, vault, inventory)

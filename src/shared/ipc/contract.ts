@@ -210,6 +210,18 @@ export interface IpcInvokeMap {
     args: []
     result: void
   }
+  [IpcChannels.WEST_LINK_GET]: {
+    args: []
+    result: WestLinkState
+  }
+  [IpcChannels.WEST_LINK_REMOVE]: {
+    args: []
+    result: WestLinkState
+  }
+  [IpcChannels.WEST_LINK_TAKE]: {
+    args: []
+    result: WestRequest | null
+  }
   [IpcChannels.APP_GET_VERSION]: {
     args: []
     result: string
@@ -1002,6 +1014,16 @@ export interface IpcInvokeMap {
   [IpcChannels.CONTAINERS_LOGS_CLOSE]: { args: [streamId: string]; result: undefined }
 }
 
+/** West asks North to open a server, or to offer a workflow on it. Without a workflow, opens SSH. */
+export type WestRequest = {
+  workspaceId: string
+  connectionId: string
+  workflowId: string | null
+}
+
+/** When the person allowed the West IDE to list the clients, or null. */
+export type WestLinkState = { since: string | null }
+
 /** Tray hint and the rest of the main process need the renderer's language. */
 export type AppLocale = 'pt-BR' | 'en' | 'es'
 
@@ -1017,6 +1039,14 @@ export interface NorthApi {
   getVersion: () => Promise<string>
   /** Opens the West IDE, or its download page when it is not installed. */
   openWest: () => Promise<void>
+  westLink: {
+    get: () => Promise<WestLinkState>
+    /** West stops seeing the clients at once. */
+    remove: () => Promise<WestLinkState>
+    /** What West asked, once. */
+    take: () => Promise<WestRequest | null>
+    onRequested: (listener: () => void) => () => void
+  }
   getIdentity: () => Promise<AppIdentity>
   setTheme: (theme: ThemePreference) => Promise<void>
   getLaunchAtLogin: () => Promise<boolean>

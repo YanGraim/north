@@ -144,6 +144,16 @@ function openContainerLogs(
 const api: NorthApi = {
   getVersion: (): Promise<string> => ipcRenderer.invoke(IpcChannels.APP_GET_VERSION),
   openWest: (): Promise<void> => ipcRenderer.invoke(IpcChannels.APP_OPEN_WEST),
+  westLink: {
+    get: () => ipcRenderer.invoke(IpcChannels.WEST_LINK_GET),
+    remove: () => ipcRenderer.invoke(IpcChannels.WEST_LINK_REMOVE),
+    take: () => ipcRenderer.invoke(IpcChannels.WEST_LINK_TAKE),
+    onRequested: (listener) => {
+      const handler = (): void => listener()
+      ipcRenderer.on(IpcChannels.WEST_LINK_REQUESTED, handler)
+      return () => ipcRenderer.removeListener(IpcChannels.WEST_LINK_REQUESTED, handler)
+    }
+  },
   getIdentity: (): Promise<AppIdentity> => ipcRenderer.invoke(IpcChannels.APP_GET_IDENTITY),
   setTheme: (theme) => ipcRenderer.invoke(IpcChannels.APP_SET_THEME, theme),
   getLaunchAtLogin: () => ipcRenderer.invoke(IpcChannels.APP_GET_LAUNCH_AT_LOGIN),

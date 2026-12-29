@@ -49,7 +49,7 @@ import {
 import { cn } from '@renderer/lib/utils'
 import { ACCENT_COLORS, type LocaleCode, useUiStore } from '@renderer/stores/ui-store'
 import { useWhatsNewStore } from '@renderer/stores/whats-new-store'
-import type { CloseToTrayState } from '@shared/ipc'
+import type { CloseToTrayState, WestLinkState } from '@shared/ipc'
 import { isThemePreference } from '@shared/lib/theme'
 import type { UpdateStatus } from '@shared/types'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
@@ -131,7 +131,7 @@ const SETTINGS_SECTIONS = [
 const isLinux = typeof navigator !== 'undefined' && /Linux/.test(navigator.platform)
 
 export function SettingsPage(): React.JSX.Element {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const navigate = useWorkspaceNavigate()
   const location = useLocation()
   const { data: version, isLoading: versionLoading } = useAppVersion()
@@ -190,11 +190,13 @@ export function SettingsPage(): React.JSX.Element {
   const [closeToTray, setCloseToTray] = useState<CloseToTrayState | null>(null)
   const [vpnNotifications, setVpnNotifications] = useState<boolean | null>(null)
   const [nativeTitleBar, setNativeTitleBar] = useState(false)
+  const [westLink, setWestLink] = useState<WestLinkState>({ since: null })
 
   useEffect(() => {
     void window.north.getLaunchAtLogin().then(setLaunchAtLogin)
     void window.north.getCloseToTray().then(setCloseToTray)
     void window.north.getVpnNotifications().then(setVpnNotifications)
+    void window.north.westLink.get().then(setWestLink)
     if (isLinux) void window.north.getNativeTitleBar().then(setNativeTitleBar)
   }, [])
 
@@ -578,6 +580,27 @@ export function SettingsPage(): React.JSX.Element {
                 />
               </Row>
               <p className="text-xs text-muted">{t('settings.startup.vpnNotificationsHint')}</p>
+              {westLink.since ? (
+                <>
+                  <Row label={t('settings.startup.west')}>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() =>
+                        void window.north.westLink.remove().then(setWestLink).catch(toastError)
+                      }
+                      data-testid="settings-west-disconnect"
+                    >
+                      {t('settings.startup.westDisconnect')}
+                    </Button>
+                  </Row>
+                  <p className="text-xs text-muted">
+                    {t('settings.startup.westHint', {
+                      date: new Date(westLink.since).toLocaleDateString(i18n.language)
+                    })}
+                  </p>
+                </>
+              ) : null}
               {isLinux ? (
                 <>
                   <Row label={t('settings.startup.nativeTitleBar')}>
