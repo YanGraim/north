@@ -7,7 +7,7 @@ import { maybeSeedDevData } from '../database/seed'
 import { createRepositories, type Repositories } from '../repositories'
 import { WorkspacesRepository } from '../repositories/workspaces-repository'
 import { CredentialVault, SafeStorageEncryptor } from '../vault'
-import { openWest } from '../west'
+import { registerWestHandlers } from '../west'
 import { registerWestLink } from '../west-link'
 import { createScopedRepositories, WorkspaceRegistry } from '../workspaces/workspace-registry'
 import { registerAccessHandlers } from './accesses'
@@ -86,7 +86,7 @@ export function registerIpcHandlers(): void {
   ipcMain.handle(IpcChannels.APP_GET_VERSION, (): string => {
     return app.getVersion()
   })
-  ipcMain.handle(IpcChannels.APP_OPEN_WEST, () => openWest())
+  registerWestHandlers()
   ipcMain.handle(IpcChannels.APP_GET_IDENTITY, () => ({
     osUsername: os.userInfo().username
   }))

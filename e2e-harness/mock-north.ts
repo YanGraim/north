@@ -1151,7 +1151,11 @@ export function installMockNorth(opts?: {
       getVersion: async () => '0.0.0-e2e',
       openWest: async () => {
         document.documentElement.dataset.westOpened = 'true'
+        return null
       },
+      installWest: async () => ({ ok: true as const }),
+      cancelWest: async () => undefined,
+      onWestProgress: () => () => undefined,
       westLink: {
         get: async () => ({ since: null }),
         remove: async () => ({ since: null }),
@@ -1285,7 +1289,11 @@ export function installMockNorth(opts?: {
     getVersion: async () => '0.0.0-e2e',
     openWest: async () => {
       document.documentElement.dataset.westOpened = 'true'
+      return null
     },
+    installWest: async () => ({ ok: true as const }),
+    cancelWest: async () => undefined,
+    onWestProgress: () => () => undefined,
     westLink: {
       get: async () => ({ since: null }),
       remove: async () => ({ since: null }),
@@ -1701,7 +1709,11 @@ function installDatabaseMock(workflowsApi: ReturnType<typeof createWorkflowsApi>
     getVersion: async () => '0.0.0-e2e',
     openWest: async () => {
       document.documentElement.dataset.westOpened = 'true'
+      return null
     },
+    installWest: async () => ({ ok: true as const }),
+    cancelWest: async () => undefined,
+    onWestProgress: () => () => undefined,
     westLink: {
       get: async () => ({ since: null }),
       remove: async () => ({ since: null }),

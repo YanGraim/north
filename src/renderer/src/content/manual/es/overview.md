@@ -8,7 +8,7 @@ Organiza clientes, entornos, conexiones remotas y accesos (credenciales de base 
 
 A la izquierda está la **barra de secciones**: Clientes, APIs, VPN, Agentes, Historial y Ajustes (el logo de North lleva al Inicio). Sigue visible dentro de las sesiones.
 
-El botón **West**, justo encima de Historial, abre el IDE West. Si no está instalado, abre la página para descargar el instalador (por ahora, solo para Windows). Si no usas West, oculta el botón en **Ajustes → Apariencia → Elementos del menú lateral**.
+El botón **West**, justo encima de Historial, abre el IDE West. Si no está instalado, North muestra la versión y el tamaño y pregunta si quieres instalarlo: descarga y comprueba el archivo, lo instala solo para tu usuario y abre West. Funciona en Windows, Mac con chip Apple y Linux x64; en otros equipos, o sin internet, abre la página de descarga. Si no usas West, oculta el botón en **Ajustes → Apariencia → Elementos del menú lateral**.
 
 West también puede usar tus clientes. En West, abre **Projetos → Conectar ao North**. North pregunta si lo permites: comprueba que ambos muestran el mismo código y haz clic en **Permitir**. West solo recibe los nombres de clientes, servidores SSH y workflows, de este equipo y de las organizaciones en las que iniciaste sesión, nunca direcciones ni contraseñas. Desde West puedes pedir abrir un SSH, que se abre aquí en North, o ejecutar un workflow, que solo se ejecuta después de que lo confirmes aquí. Para deshacerlo, usa **Ajustes → Inicio → West → Desconectar**.
 

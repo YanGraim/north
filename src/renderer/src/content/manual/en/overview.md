@@ -8,7 +8,7 @@ Organize clients, environments, remote connections and accesses (database creden
 
 On the left is the **section bar**: Clients, APIs, VPN, Agents, History and Settings (the North logo takes you Home). It stays visible inside sessions.
 
-The **West** button, right above History, opens the West IDE. If it is not installed, it opens the page to download the installer (Windows only for now). If you do not use West, hide the button in **Settings → Appearance → Side menu items**.
+The **West** button, right above History, opens the West IDE. If it is not installed, North shows the version and the size and asks whether you want to install it: it downloads and checks the file, installs it only for your user and opens West. This works on Windows, Macs with Apple chips and Linux x64; on other computers, or without internet, it opens the download page. If you do not use West, hide the button in **Settings → Appearance → Side menu items**.
 
 West can also use your clients. In West, open **Projetos → Conectar ao North**. North asks whether you allow it: check that both show the same code and click **Allow**. West only receives the names of clients, SSH servers and workflows, from this computer and from the organizations you are signed in to, never addresses or passwords. From West you can ask to open an SSH session, which opens here in North, or to run a workflow, which only runs after you confirm it here. To undo it, use **Settings → Startup → West → Disconnect**.
 

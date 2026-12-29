@@ -208,6 +208,14 @@ import { IpcChannels } from './channels'
 export interface IpcInvokeMap {
   [IpcChannels.APP_OPEN_WEST]: {
     args: []
+    result: WestOffer | null
+  }
+  [IpcChannels.APP_INSTALL_WEST]: {
+    args: []
+    result: WestInstallResult
+  }
+  [IpcChannels.APP_CANCEL_WEST]: {
+    args: []
     result: void
   }
   [IpcChannels.WEST_LINK_GET]: {
@@ -1021,6 +1029,12 @@ export type WestRequest = {
   workflowId: string | null
 }
 
+/** The West that can be installed from here. The size is in bytes. */
+export type WestOffer = { version: string; size: number }
+/** changed: what arrived is not the published file. */
+export type WestInstallFailure = 'cancelled' | 'download' | 'changed' | 'space' | 'install' | 'open'
+export type WestInstallResult = { ok: true } | { ok: false; reason: WestInstallFailure }
+
 /** When the person allowed the West IDE to list the clients, or null. */
 export type WestLinkState = { since: string | null }
 
@@ -1037,8 +1051,13 @@ export type InvokeResult<C extends InvokeChannel> = IpcInvokeMap[C]['result']
 /** API tipada exposta ao renderer via contextBridge. */
 export interface NorthApi {
   getVersion: () => Promise<string>
-  /** Opens the West IDE, or its download page when it is not installed. */
-  openWest: () => Promise<void>
+  /** Opens the West IDE. When it is not installed, returns the version to offer. */
+  openWest: () => Promise<WestOffer | null>
+  /** Downloads, checks, installs and opens what openWest offered. */
+  installWest: () => Promise<WestInstallResult>
+  /** Only stops the download: an installation that started goes to the end. */
+  cancelWest: () => Promise<void>
+  onWestProgress: (listener: (percent: number) => void) => () => void
   westLink: {
     get: () => Promise<WestLinkState>
     /** West stops seeing the clients at once. */
