@@ -4,6 +4,7 @@ export const OPTIONAL_NAV_ITEMS = [
   'apis',
   'vpns',
   'agents',
+  'west',
   'history'
 ] as const
 export type OptionalNavItem = (typeof OPTIONAL_NAV_ITEMS)[number]
