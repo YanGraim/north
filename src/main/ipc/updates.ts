@@ -56,8 +56,14 @@ function patchState(patch: Partial<UpdateStatus>): void {
   broadcast(IpcChannels.UPDATES_STATUS_CHANGED, getStatus())
 }
 
-function normalizeUpdateError(error: unknown): string {
+export function normalizeUpdateError(error: unknown): string {
   const message = error instanceof Error ? error.message : String(error)
+  const code = (error as { code?: unknown } | null)?.code
+  // The releases feed lists a tag as soon as it is pushed, before its build
+  // uploads the update files: a release being published, not a failure.
+  if (code === 'ERR_UPDATER_CHANNEL_FILE_NOT_FOUND' || /Cannot find .*\.yml/i.test(message)) {
+    return 'Uma versão nova está sendo publicada agora. Tente de novo em alguns minutos.'
+  }
   if (/404|not found|latest/i.test(message)) {
     return 'Não foi possível acessar as releases. Verifique se o repositório é público e sua conexão.'
   }

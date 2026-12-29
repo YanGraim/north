@@ -75,6 +75,35 @@ function seedLocal(local: ReturnType<typeof createRepositories>, vault: Credenti
 }
 
 describe('copy from Meu workspace to an organization', () => {
+  it('keeps the Teleport bastion and connector', async () => {
+    const { registry, local, vault, org } = await setup()
+    const { client, group } = seedLocal(local, vault)
+    const teleport = { teleportProxy: 'bastion.example.com', teleportAuth: 'entra' }
+    local.connections.create({
+      groupId: group.id,
+      name: 'node-01',
+      protocol: 'ssh',
+      host: 'node-01',
+      port: 22,
+      username: 'deploy',
+      authMethod: 'teleport',
+      ...teleport
+    })
+    const report = await registry.copyToWorkspace({
+      kind: 'client',
+      id: client.id,
+      targetWorkspaceId: org.id,
+      targetParentId: null,
+      includePasswords: false
+    })
+    await registry.activate(org.id)
+    const copied = await registry.inventory().connections.list({ clientId: report.root.id })
+    expect(copied.find((c) => c.name === 'node-01')).toMatchObject({
+      authMethod: 'teleport',
+      ...teleport
+    })
+  })
+
   it('copies a whole client: tree, connections, tags, jump host and passwords', async () => {
     const { registry, local, vault, org } = await setup()
     const { client } = seedLocal(local, vault)
