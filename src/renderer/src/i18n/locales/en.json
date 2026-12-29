@@ -1185,7 +1185,7 @@
     "containers": "Containers",
     "pipelines": "Pipelines",
     "west": "West",
-    "westHint": "Open West, the IDE. If it is not installed, opens the download page."
+    "westHint": "Open West, the IDE. If it is not installed, North offers to install it."
   },
   "clientPage": {
     "allEnvironments": "All",
@@ -1801,6 +1801,24 @@
   },
   "west": {
     "runDescription": "Asked by West. It will run on {{server}} ({{workspace}}). Check before running.",
-    "missing": "The server or workflow West asked for no longer exists, or you have no access to it."
+    "missing": "The server or workflow West asked for no longer exists, or you have no access to it.",
+    "install": {
+      "title": "Install West {{version}}?",
+      "description": "North downloads about {{size}} MB from github.com/juancarlo99/west-releases, checks the file and installs it only for your user. West does not have a digital signature yet.",
+      "confirm": "Download and install",
+      "cancel": "Cancel",
+      "retry": "Try again",
+      "downloading": "Downloading…",
+      "installing": "Installing…",
+      "page": "Open the download page",
+      "failed": {
+        "download": "The download did not finish. Check your internet connection and try again.",
+        "changed": "The file received is not the published one, so nothing was installed. Try again.",
+        "space": "There is not enough free space to download and install West.",
+        "install": "West could not be installed.",
+        "open": "West was installed, but it did not open. On Linux, check that the FUSE 2 package (libfuse2) is installed.",
+        "cancelled": "The installation was cancelled."
+      }
+    }
   }
 }

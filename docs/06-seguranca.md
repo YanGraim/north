@@ -113,3 +113,11 @@ O editor externo ([REC-014](./recursos/rec-014-editar-arquivo-remoto/especificac
 - A West só recebe ids e nomes de clientes, servidores SSH e workflows (e a cor do cliente). Nunca endereços, usuários, anotações ou credenciais.
 - Ela pode pedir para abrir um SSH no North. Workflow só roda depois da confirmação na tela do North.
 - Dados de organização seguem o acesso da pessoa e a West grava só os ids do vínculo.
+
+## Instalação da West (ADR 0027)
+
+- Só começa depois da confirmação na tela, que mostra versão, tamanho e origem.
+- O endereço é fixo no main (`juancarlo99/west-releases`, HTTPS). O renderer não envia URL, versão nem caminho.
+- O nome do arquivo precisa seguir o padrão do sistema, e o tamanho e o SHA-512 precisam bater com a lista publicada. Senão, nada é executado.
+- O hash vem do mesmo lugar que o arquivo: protege contra download corrompido ou trocado no caminho, não contra a conta que publica. A West ainda não tem assinatura digital.
+- Instala só para o usuário, sem pedir administrador e sem shell.

@@ -10,6 +10,9 @@ export type {
   InvokeResult,
   IpcInvokeMap,
   NorthApi,
+  WestInstallFailure,
+  WestInstallResult,
   WestLinkState,
+  WestOffer,
   WestRequest
 } from './contract'

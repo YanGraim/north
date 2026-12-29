@@ -5,6 +5,9 @@
 export const IpcChannels = {
   APP_GET_VERSION: 'app:get-version',
   APP_OPEN_WEST: 'app:open-west',
+  APP_INSTALL_WEST: 'app:install-west',
+  APP_CANCEL_WEST: 'app:cancel-west',
+  APP_WEST_PROGRESS: 'app:west-progress',
   WEST_LINK_GET: 'west-link:get',
   WEST_LINK_REMOVE: 'west-link:remove',
   WEST_LINK_TAKE: 'west-link:take',
