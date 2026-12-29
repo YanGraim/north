@@ -61,11 +61,17 @@ export class RemoteExecService {
     // Like the terminal (`ssh -A`): forward the local agent on each channel so
     // `git pull` on the server can use the keys loaded with ssh-add.
     let forwardAgent = opts.connection.agentForward && connectConfig.agent !== undefined
+    let agentNotice = connectConfig.agentNotice
 
     return {
       async exec(command, execOpts = {}) {
         if (disposed) {
           throw new Error('Remote exec session already disposed')
+        }
+        // once per session, and only where someone reads the output
+        if (agentNotice && execOpts.onStderr) {
+          execOpts.onStderr(`${agentNotice}\n`)
+          agentNotice = undefined
         }
         try {
           return await execOnClient(client, command, execOpts, forwardAgent)

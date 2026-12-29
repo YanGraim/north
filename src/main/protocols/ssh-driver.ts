@@ -437,7 +437,9 @@ export class SshDriver implements ProtocolDriver {
             })()
           }
           const wantsForward = opts.connection.agentForward
-          if (wantsForward && connectConfig.agent === undefined) agentNotice = AGENT_MISSING_NOTICE
+          if (wantsForward && connectConfig.agent === undefined) {
+            agentNotice = connectConfig.agentNotice ?? AGENT_MISSING_NOTICE
+          }
           openShell(wantsForward && connectConfig.agent !== undefined)
         })
         .on('error', (err) => {

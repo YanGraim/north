@@ -124,3 +124,14 @@ describe('runCheck (UPDATES_CHECK)', () => {
     }
   })
 })
+
+describe('normalizeUpdateError', () => {
+  it('reads a missing channel file as a release still being published', async () => {
+    const { normalizeUpdateError } = await import('./updates')
+    const error = Object.assign(new Error('Cannot find beta.yml in the latest release artifacts'), {
+      code: 'ERR_UPDATER_CHANNEL_FILE_NOT_FOUND'
+    })
+    expect(normalizeUpdateError(error)).toMatch(/sendo publicada/)
+    expect(normalizeUpdateError(new Error('HttpError: 404'))).toMatch(/acessar as releases/)
+  })
+})
