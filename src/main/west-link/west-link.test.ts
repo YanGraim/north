@@ -1,9 +1,11 @@
+import { spawnSync } from 'node:child_process'
 import { randomBytes, randomUUID } from 'node:crypto'
-import { connect, type Server, type Socket } from 'node:net'
+import { existsSync, mkdtempSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs'
+import { connect, createServer, type Server, type Socket } from 'node:net'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import type { WestRequest } from '@shared/ipc'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import {
   agree,
   commitTo,
@@ -14,6 +16,7 @@ import {
   newNonce
 } from './channel'
 import { westLinkCopy } from './copy'
+import { listenForWest } from './listen'
 import { createWestLink, type StoredLink } from './server'
 
 const WORKSPACES = [
@@ -313,5 +316,47 @@ describe('west link', () => {
     for (const locale of ['pt-BR', 'en', 'es'] as const) {
       expect(westLinkCopy(locale, '482 913').detail).toContain('482 913')
     }
+  })
+})
+
+describe.skipIf(process.platform === 'win32')('socket of the link', () => {
+  let home: string
+  const at = (): string => join(home, 'folder', 'link.sock')
+  const serve = async (address = at()): Promise<Server> => {
+    const server = createServer((socket) => socket.end())
+    open.push(server)
+    await listenForWest(server, address)
+    return server
+  }
+  beforeEach(() => {
+    home = mkdtempSync(join(tmpdir(), 'nw-'))
+    open.push({ close: () => rmSync(home, { recursive: true, force: true }) })
+  })
+
+  it('stays in a folder that only this person opens, and goes away', async () => {
+    const server = await serve()
+    expect(statSync(join(home, 'folder')).mode & 0o777).toBe(0o700)
+    await new Promise((resolve) => server.close(resolve))
+    expect(existsSync(at())).toBe(false)
+  })
+
+  it('takes the place of a North that crashed, never of one that is open', async () => {
+    await serve()
+    await expect(serve()).rejects.toThrow('already open')
+
+    const crashed = join(home, 'folder', 'old.sock')
+    const code = `require('node:net').createServer().listen(${JSON.stringify(crashed)}, () => process.kill(process.pid, 'SIGKILL'))`
+    spawnSync(process.execPath, ['-e', code])
+    expect(existsSync(crashed)).toBe(true)
+    await serve(crashed)
+  })
+
+  it('refuses what is not its folder or its socket', async () => {
+    symlinkSync(tmpdir(), join(home, 'folder'))
+    await expect(serve()).rejects.toThrow('someone else')
+    const file = join(home, 'link.sock')
+    writeFileSync(file, 'important')
+    await expect(serve(file)).rejects.toThrow('not a socket')
+    expect(existsSync(file)).toBe(true)
   })
 })

@@ -108,7 +108,7 @@ O editor externo ([REC-014](./recursos/rec-014-editar-arquivo-remoto/especificac
 
 ## Ligação com a West (ADR 0026)
 
-- Named pipe do Windows, sem porta de rede. Abrir o pipe não dá acesso: o usuário autoriza comparando um código nos dois apps.
+- Named pipe no Windows e socket local em pasta só do usuário no macOS e no Linux, sem porta de rede. Abrir o canal não dá acesso: o usuário autoriza comparando um código nos dois apps.
 - Conversas seladas com AES-256-GCM; a chave fica no vault e é apagada em **Desconectar**.
 - A West só recebe ids e nomes de clientes, servidores SSH e workflows (e a cor do cliente). Nunca endereços, usuários, anotações ou credenciais.
 - Ela pode pedir para abrir um SSH no North. Workflow só roda depois da confirmação na tela do North.
