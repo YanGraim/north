@@ -3,6 +3,7 @@ import {
   Bot,
   Box,
   Braces,
+  CodeXml,
   History,
   type LucideIcon,
   ShieldCheck,
@@ -11,6 +12,9 @@ import {
 } from 'lucide-react'
 
 export type RailRoute = { to: string; labelKey: string; icon: LucideIcon; match: RegExp }
+type OptionalRoute = RailRoute & { id: Exclude<OptionalNavItem, 'west'> }
+/** The West IDE is another app: its button opens it instead of a page. */
+type WestItem = { id: 'west'; labelKey: string; icon: LucideIcon }
 
 /** Home of the app: always on the rail, like Settings. */
 export const CLIENTS_ROUTE: RailRoute = {
@@ -21,7 +25,7 @@ export const CLIENTS_ROUTE: RailRoute = {
 }
 
 /** Sections the user can take off the rail (Settings → Appearance). */
-export const OPTIONAL_ROUTES: ReadonlyArray<RailRoute & { id: OptionalNavItem }> = [
+export const OPTIONAL_ROUTES: ReadonlyArray<OptionalRoute | WestItem> = [
   {
     id: 'containers',
     to: '/containers',
@@ -39,6 +43,7 @@ export const OPTIONAL_ROUTES: ReadonlyArray<RailRoute & { id: OptionalNavItem }>
   { id: 'apis', to: '/apis', labelKey: 'rail.apis', icon: Braces, match: /\/apis(\/|$)/ },
   { id: 'vpns', to: '/vpns', labelKey: 'rail.vpns', icon: ShieldCheck, match: /\/vpns(\/|$)/ },
   { id: 'agents', to: '/agents', labelKey: 'rail.agents', icon: Bot, match: /\/agents(\/|$)/ },
+  { id: 'west', labelKey: 'rail.west', icon: CodeXml },
   {
     id: 'history',
     to: '/history',

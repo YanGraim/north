@@ -1174,7 +1174,9 @@
     "clients": "Clients",
     "apis": "APIs",
     "containers": "Containers",
-    "pipelines": "Pipelines"
+    "pipelines": "Pipelines",
+    "west": "West",
+    "westHint": "Open West, the IDE. If it is not installed, opens the download page."
   },
   "clientPage": {
     "allEnvironments": "All",
