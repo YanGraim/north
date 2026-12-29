@@ -32,7 +32,7 @@ vi.mock('./west-install', async () => {
     }
   }
   return {
-    WEST_RELEASES: 'https://github.com/juancarlo99/west-releases/releases',
+    WEST_RELEASES: 'https://github.com/Kompass-Inc/west-releases/releases',
     WestInstallError,
     readWestRelease: mocks.readWestRelease,
     downloadWest: mocks.downloadWest,

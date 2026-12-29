@@ -12,7 +12,7 @@ import type { WestInstallFailure, WestOffer } from '@shared/ipc'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-const RELEASES = 'https://github.com/juancarlo99/west-releases/releases/latest'
+const RELEASES = 'https://github.com/Kompass-Inc/west-releases/releases/latest'
 
 type Step =
   | { kind: 'ask' }

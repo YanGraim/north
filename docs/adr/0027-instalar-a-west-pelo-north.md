@@ -11,7 +11,7 @@ O botão West abria a página de versões quando a IDE não estava instalada, e 
 ## Decisões
 
 1. **A pessoa confirma antes.** O diálogo mostra versão, tamanho, origem e que a West não tem assinatura digital. Nada é baixado antes disso.
-2. **Origem fixa no main.** Só `github.com/juancarlo99/west-releases`, por HTTPS. O renderer pede "instale o que foi oferecido" e não envia URL, versão nem caminho.
+2. **Origem fixa no main.** Só `github.com/Kompass-Inc/west-releases`, por HTTPS. O renderer pede "instale o que foi oferecido" e não envia URL, versão nem caminho.
 3. **Conferência antes de executar.** O nome precisa seguir o padrão do sistema; tamanho e SHA-512 precisam ser os do `latest*.yml` da versão. O download para se passar do tamanho.
 4. **Instalação só do usuário, sem shell e sem administrador:**
 

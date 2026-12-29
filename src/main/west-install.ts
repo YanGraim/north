@@ -17,7 +17,7 @@ import { parse } from 'yaml'
 import { z } from 'zod'
 
 /** Holds only the installers of West. Fixed: nothing on the screen or in a file can change it. */
-export const WEST_RELEASES = 'https://github.com/juancarlo99/west-releases/releases'
+export const WEST_RELEASES = 'https://github.com/Kompass-Inc/west-releases/releases'
 const BUNDLE_ID = 'br.west.ide'
 const LIST_TIMEOUT_MS = 10_000
 /** Without a single byte for this long, the download is considered lost. */

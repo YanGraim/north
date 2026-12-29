@@ -41,7 +41,7 @@ describe('readWestRelease', () => {
     const fetch = answer(list(name))
     expect(await readWestRelease(fetch, platform, arch)).toEqual({ ...release, name })
     expect(fetch.mock.calls[0][0]).toBe(
-      `https://github.com/juancarlo99/west-releases/releases/latest/download/${file}`
+      `https://github.com/Kompass-Inc/west-releases/releases/latest/download/${file}`
     )
   })
 
@@ -71,7 +71,7 @@ describe('downloadWest', () => {
     expect(readFileSync(path).equals(content)).toBe(true)
     expect(progress).toHaveBeenLastCalledWith(100)
     expect(fetch.mock.calls[0][0]).toBe(
-      'https://github.com/juancarlo99/west-releases/releases/download/v1.2.3/West-1.2.3.AppImage'
+      'https://github.com/Kompass-Inc/west-releases/releases/download/v1.2.3/West-1.2.3.AppImage'
     )
   })
 

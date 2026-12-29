@@ -1804,7 +1804,7 @@
     "missing": "El servidor o el workflow que pidió West ya no existe, o no tienes acceso.",
     "install": {
       "title": "¿Instalar West {{version}}?",
-      "description": "North descarga unos {{size}} MB de github.com/juancarlo99/west-releases, comprueba el archivo y lo instala solo para tu usuario. West todavía no tiene firma digital.",
+      "description": "North descarga unos {{size}} MB de github.com/Kompass-Inc/west-releases, comprueba el archivo y lo instala solo para tu usuario. West todavía no tiene firma digital.",
       "confirm": "Descargar e instalar",
       "cancel": "Cancelar",
       "retry": "Intentar de nuevo",

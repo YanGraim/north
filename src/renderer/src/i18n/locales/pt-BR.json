@@ -1804,7 +1804,7 @@
     "missing": "O servidor ou o workflow pedido pela West não existe mais, ou você não tem acesso a ele.",
     "install": {
       "title": "Instalar a West {{version}}?",
-      "description": "O North baixa cerca de {{size}} MB de github.com/juancarlo99/west-releases, confere o arquivo e instala só para o seu usuário. A West ainda não tem assinatura digital.",
+      "description": "O North baixa cerca de {{size}} MB de github.com/Kompass-Inc/west-releases, confere o arquivo e instala só para o seu usuário. A West ainda não tem assinatura digital.",
       "confirm": "Baixar e instalar",
       "cancel": "Cancelar",
       "retry": "Tentar de novo",
