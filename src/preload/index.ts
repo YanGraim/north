@@ -143,6 +143,7 @@ function openContainerLogs(
 
 const api: NorthApi = {
   getVersion: (): Promise<string> => ipcRenderer.invoke(IpcChannels.APP_GET_VERSION),
+  openWest: (): Promise<void> => ipcRenderer.invoke(IpcChannels.APP_OPEN_WEST),
   getIdentity: (): Promise<AppIdentity> => ipcRenderer.invoke(IpcChannels.APP_GET_IDENTITY),
   setTheme: (theme) => ipcRenderer.invoke(IpcChannels.APP_SET_THEME, theme),
   getLaunchAtLogin: () => ipcRenderer.invoke(IpcChannels.APP_GET_LAUNCH_AT_LOGIN),

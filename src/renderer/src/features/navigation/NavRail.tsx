@@ -11,7 +11,7 @@ import { cn } from '@renderer/lib/utils'
 import { useSessionsStore, WORKSPACE_TAB_ID } from '@renderer/stores/sessions-store'
 import { useUiStore } from '@renderer/stores/ui-store'
 import northIcon from '@resources/icon.png'
-import { Settings } from 'lucide-react'
+import { CodeXml, Settings } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation } from 'react-router-dom'
 import { CLIENTS_ROUTE, OPTIONAL_ROUTES, type RailRoute } from './nav-items'
@@ -21,6 +21,26 @@ const SETTINGS: RailRoute = {
   labelKey: 'rail.settings',
   icon: Settings,
   match: /\/settings(\/|$)/
+}
+
+const ITEM =
+  'flex w-[60px] flex-col items-center gap-1 rounded-lg py-2 text-[10px] leading-none transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
+const IDLE = 'text-muted hover:bg-surface-elevated/50 hover:text-foreground'
+
+function WestButton(): React.JSX.Element {
+  const { t } = useTranslation()
+  return (
+    <button
+      type="button"
+      title={t('rail.westHint')}
+      data-testid="rail-west"
+      onClick={() => void window.north.openWest()}
+      className={cn(ITEM, IDLE)}
+    >
+      <CodeXml className="size-[19px] shrink-0" />
+      <span className="max-w-full truncate px-0.5">{t('rail.west')}</span>
+    </button>
+  )
 }
 
 function RailLink({ route }: { route: RailRoute }): React.JSX.Element {
@@ -48,11 +68,10 @@ function RailLink({ route }: { route: RailRoute }): React.JSX.Element {
       data-testid={`rail-${route.to.slice(1)}`}
       onClick={() => setActiveTab(WORKSPACE_TAB_ID)}
       className={cn(
-        'flex w-[60px] flex-col items-center gap-1 rounded-lg py-2 text-[10px] leading-none transition-colors',
-        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+        ITEM,
         active
           ? 'bg-surface-elevated text-foreground shadow-[inset_2px_0_0_var(--color-accent)]'
-          : 'text-muted hover:bg-surface-elevated/50 hover:text-foreground'
+          : IDLE
       )}
     >
       <Icon className="size-[19px] shrink-0" />
@@ -86,9 +105,13 @@ export function NavRail(): React.JSX.Element {
             <img src={northIcon} alt="" className="size-8 rounded-lg" />
           </Link>
           <RailLink route={CLIENTS_ROUTE} />
-          {OPTIONAL_ROUTES.filter((route) => !hidden.includes(route.id)).map((route) => (
-            <RailLink key={route.to} route={route} />
-          ))}
+          {OPTIONAL_ROUTES.filter((route) => !hidden.includes(route.id)).map((route) =>
+            route.id === 'west' ? (
+              <WestButton key={route.id} />
+            ) : (
+              <RailLink key={route.id} route={route} />
+            )
+          )}
           <div className="flex-1" />
           <RailLink route={SETTINGS} />
         </nav>

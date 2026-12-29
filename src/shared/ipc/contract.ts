@@ -206,6 +206,10 @@ import { IpcChannels } from './channels'
  * Adicione novos canais aqui; main, preload e hooks devem seguir este mapa.
  */
 export interface IpcInvokeMap {
+  [IpcChannels.APP_OPEN_WEST]: {
+    args: []
+    result: void
+  }
   [IpcChannels.APP_GET_VERSION]: {
     args: []
     result: string
@@ -1011,6 +1015,8 @@ export type InvokeResult<C extends InvokeChannel> = IpcInvokeMap[C]['result']
 /** API tipada exposta ao renderer via contextBridge. */
 export interface NorthApi {
   getVersion: () => Promise<string>
+  /** Opens the West IDE, or its download page when it is not installed. */
+  openWest: () => Promise<void>
   getIdentity: () => Promise<AppIdentity>
   setTheme: (theme: ThemePreference) => Promise<void>
   getLaunchAtLogin: () => Promise<boolean>

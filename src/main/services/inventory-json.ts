@@ -67,6 +67,7 @@ export function buildInventoryExport(repositories: Repositories): InventoryExpor
             jumpHostId: null,
             defaultCommand: connection.defaultCommand,
             startupDirectory: connection.startupDirectory,
+            teleportProxy: connection.teleportProxy,
             teleportAuth: connection.teleportAuth,
             logFiles: connection.logFiles,
             notes: connection.notes,

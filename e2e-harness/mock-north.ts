@@ -1149,6 +1149,9 @@ export function installMockNorth(opts?: {
     }
     const api = {
       getVersion: async () => '0.0.0-e2e',
+      openWest: async () => {
+        document.documentElement.dataset.westOpened = 'true'
+      },
       getIdentity: async () => ({ osUsername: 'e2e-user' }),
       workspaces: workspacesMock,
       clients: {
@@ -1274,6 +1277,9 @@ export function installMockNorth(opts?: {
 
   const api = {
     getVersion: async () => '0.0.0-e2e',
+    openWest: async () => {
+      document.documentElement.dataset.westOpened = 'true'
+    },
     getIdentity: async () => ({ osUsername: 'e2e-user' }),
     workspaces: workspacesMock,
     clients: {
@@ -1681,6 +1687,9 @@ function installDatabaseMock(workflowsApi: ReturnType<typeof createWorkflowsApi>
 
   const api = {
     getVersion: async () => '0.0.0-e2e',
+    openWest: async () => {
+      document.documentElement.dataset.westOpened = 'true'
+    },
     getLaunchAtLogin: async () => false,
     setLaunchAtLogin: async (enabled: boolean) => enabled,
     getCloseToTray: async () => ({ enabled: false, locked: false }),

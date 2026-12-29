@@ -30,4 +30,4 @@ Um cliente passou a exigir acesso SSH só por um bastion Teleport, com login Mic
 
 - Atualizar a `ssh2` exige revisar o patch (o script falha o install em outra versão).
 - Depende do `tsh` do usuário estar instalado e compatível com o cluster.
-- Ainda não testado com Entra ID real, no Windows e no Linux: a beta (`0.1.69-beta.N`) existe para isso.
+- Publicado na `0.1.71` com a homologação em bastion real, no Windows e no Linux ainda pendente (REC-032).

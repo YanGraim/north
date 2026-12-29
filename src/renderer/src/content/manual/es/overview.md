@@ -8,6 +8,8 @@ Organiza clientes, entornos, conexiones remotas y accesos (credenciales de base 
 
 A la izquierda está la **barra de secciones**: Clientes, APIs, VPN, Agentes, Historial y Ajustes (el logo de North lleva al Inicio). Sigue visible dentro de las sesiones.
 
+El botón **West**, justo encima de Historial, abre el IDE West. Si no está instalado, abre la página para descargar el instalador (por ahora, solo para Windows). Si no usas West, oculta el botón en **Ajustes → Apariencia → Elementos del menú lateral**.
+
 Al lado, el **panel de clientes** muestra arriba el workspace en uso y **Buscar en todo** (**⌘K** en macOS, **Ctrl+K** en Windows y Linux). Debajo están los **Atajos** (los elementos con estrella, que se abren con **⌘1** a **⌘9** / **Ctrl+1** a **Ctrl+9**), **En uso ahora** (clientes con sesiones abiertas, con una marca del color del ambiente de cada sesión y un aviso en rojo si algo está caído) y **Todos los clientes**. Si hay una VPN conectada, aparece al pie. Oculta o muestra el panel con **⌘B** / **Ctrl+B**; dentro de una sesión queda oculto hasta que lo pidas.
 
 La **página del cliente** tiene una pestaña por ambiente (con la cantidad de elementos y un punto rojo si algo cayó) y **Todos**. **Continuar** muestra los tres elementos usados por última vez, con el botón para conectar. La tabla separa **Servidores**, **Bases de datos**, **APIs y portales** y **Accesos y archivos**; usa las flechas para moverte, **Enter** para conectar y **F** para filtrar. Haz clic en el nombre para ver los detalles a página completa (**Esc** vuelve). Al lado están **Requiere atención**, las notas del cliente y la actividad reciente. La estrella del cliente lo deja arriba de la lista, solo en este equipo. Las etiquetas aparecen arriba de **Todos los clientes**.

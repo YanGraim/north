@@ -13,6 +13,14 @@ describe('navigation rail items', () => {
     cy.get('[data-testid="rail-agents"]').should('be.visible')
   })
 
+  it('has a button for the West IDE right above the history', () => {
+    cy.visit('/connections?scenario=app', { onBeforeLoad: (win) => win.localStorage.clear() })
+    cy.get('[data-testid="rail-west"]').next().should('have.attr', 'data-testid', 'rail-history')
+    cy.get('[data-testid="rail-west"]').click()
+    cy.get('html').should('have.attr', 'data-west-opened', 'true')
+    cy.location('pathname').should('include', '/connections')
+  })
+
   it('toggles sections from the rail context menu', () => {
     cy.visit('/connections?scenario=app', { onBeforeLoad: (win) => win.localStorage.clear() })
     cy.get('[data-testid="rail-history"]').rightclick()

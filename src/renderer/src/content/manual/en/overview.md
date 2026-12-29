@@ -8,6 +8,8 @@ Organize clients, environments, remote connections and accesses (database creden
 
 On the left is the **section bar**: Clients, APIs, VPN, Agents, History and Settings (the North logo takes you Home). It stays visible inside sessions.
 
+The **West** button, right above History, opens the West IDE. If it is not installed, it opens the page to download the installer (Windows only for now). If you do not use West, hide the button in **Settings → Appearance → Side menu items**.
+
 Next to it, the **clients panel** shows the current workspace and **Search everything** (**⌘K** on macOS, **Ctrl+K** on Windows and Linux) at the top. Below are **Shortcuts** (starred items, which open with **⌘1** to **⌘9** / **Ctrl+1** to **Ctrl+9**), **In use now** (clients with open sessions, with a mark in each session's environment color and a red note if something is down) and **All clients**. A connected VPN shows at the bottom. Hide or show the panel with **⌘B** / **Ctrl+B**; inside a session it stays hidden until you ask for it.
 
 The **client page** has one tab per environment (with the item count and a red dot if something is down) plus **All**. **Continue** shows the three items used last, with a button to connect. The table splits **Servers**, **Databases**, **APIs and portals** and **Access and files**; use the arrows to move, **Enter** to connect and **F** to filter. Click a name to see its details as a full page (**Esc** goes back). On the side are **Needs attention**, the client's notes and recent activity. The client's star keeps it at the top of the list, on this computer only. Tags show as labels at the top of **All clients**.
