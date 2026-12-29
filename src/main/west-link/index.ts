@@ -19,7 +19,7 @@ const FileSchema = z.object({ id: z.uuid(), keyRef: z.string(), createdAt: z.str
 
 /**
  * Lets the West IDE list clients and servers, and ask to open one, after the person allows it
- * (ADR 0025). Sessions and workflows always happen here, on the screen of North.
+ * (ADR 0026). Sessions and workflows always happen here, on the screen of North.
  */
 export function registerWestLink(registry: WorkspaceRegistry, vault: CredentialVault): void {
   const file = join(app.getPath('userData'), 'west-link.json')

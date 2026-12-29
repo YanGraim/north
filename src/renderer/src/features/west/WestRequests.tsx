@@ -15,7 +15,7 @@ import { toast } from 'sonner'
 let moving: WestRequest | null = null
 
 /**
- * What the West IDE asked (ADR 0025). Opening a server is the same as clicking on it here. A
+ * What the West IDE asked (ADR 0026). Opening a server is the same as clicking on it here. A
  * workflow never starts by itself: the dialog says where it runs and waits for the person.
  */
 export function WestRequests(): React.JSX.Element | null {

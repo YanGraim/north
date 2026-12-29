@@ -1,4 +1,4 @@
-# ADR 0025 — Ligação com a IDE West
+# ADR 0026 — Ligação com a IDE West
 
 - **Status:** Proposto
 - **Data:** 2026-12-29

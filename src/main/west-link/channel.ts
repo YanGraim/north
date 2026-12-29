@@ -14,7 +14,7 @@ import type { Socket } from 'node:net'
 import { homedir, userInfo } from 'node:os'
 
 /**
- * The conversation between North and West (ADR 0025). The same file lives in both apps.
+ * The conversation between North and West (ADR 0026). The same file lives in both apps.
  *
  * Any program of this computer can open the pipe, or pretend to be North when it is closed.
  * So the first time both show a code made from the keys they exchanged, and from then on

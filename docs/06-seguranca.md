@@ -106,7 +106,7 @@ O editor externo ([REC-014](./recursos/rec-014-editar-arquivo-remoto/especificac
 - **Versões nos servidores:** a leitura usa só comandos git de consulta, numa sessão `exec` com as mesmas checagens de VPN e chave do host. Na organização, ler e gravar a leitura exige ver a conexão; acompanhar ou remover uma pasta exige editar a conexão.
 - **Fechar o app:** com gatilho ativo ou execução em andamento, fechar a janela mantém o app na bandeja, e sair dele pede confirmação. As execuções interrompidas viram `cancelled` na próxima abertura.
 
-## Ligação com a West (ADR 0025)
+## Ligação com a West (ADR 0026)
 
 - Named pipe do Windows, sem porta de rede. Abrir o pipe não dá acesso: o usuário autoriza comparando um código nos dois apps.
 - Conversas seladas com AES-256-GCM; a chave fica no vault e é apagada em **Desconectar**.
