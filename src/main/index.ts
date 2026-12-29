@@ -1,4 +1,5 @@
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
+import { writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { NATIVE_CHROME, TITLEBAR_OVERLAY_HEIGHT } from '@shared/lib/theme'
 import { app, BrowserWindow, dialog, Notification, net, shell, type Tray } from 'electron'
@@ -169,6 +170,10 @@ app.whenReady().then(() => {
       if (/^http:\/\/(127\.0\.0\.1|localhost):\d+\//.test(url)) void shell.openExternal(url)
     }
   })
+  // An AppImage can be anywhere: this is how West finds North (ADR 0026).
+  if (process.env.APPIMAGE) {
+    writeFile(join(app.getPath('userData'), 'app-path'), process.env.APPIMAGE).catch(console.error)
+  }
   registerIpcHandlers()
   createWindow()
   tray = createTray({ open: showWindow, quit: () => app.quit() })
