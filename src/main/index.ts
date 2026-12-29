@@ -1,7 +1,7 @@
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { NATIVE_CHROME, TITLEBAR_OVERLAY_HEIGHT } from '@shared/lib/theme'
-import { app, BrowserWindow, dialog, Notification, shell, type Tray } from 'electron'
+import { app, BrowserWindow, dialog, Notification, net, shell, type Tray } from 'electron'
 import icon from '../../resources/icon.png?asset'
 import { isQuitting, markQuitting } from './app-quit'
 import { pipelineQuitCopy, shouldHideOnClose, trayHintCopy } from './close-to-tray'
@@ -14,6 +14,7 @@ import { stopAllTunnels } from './ipc/tunnels'
 import { disposeVpn, hasActiveVpnTunnels, hasVpnProfiles } from './ipc/vpn'
 import { closeAllLogFollowWindows } from './log-follow-windows'
 import { setMainWindowFocuser } from './main-window'
+import { setTeleportProvider } from './protocols/ssh-auth'
 import { createTray } from './tray'
 import {
   pinCloseToTrayOn,
@@ -159,6 +160,15 @@ app.whenReady().then(() => {
     app.setAppUserModelId('app.north.desktop')
   }
 
+  // Teleport (IDEIA-028): the installed tsh, one TELEPORT_HOME per proxy under userData.
+  setTeleportProvider({
+    dataDir: app.getPath('userData'),
+    fetch: (url, init) => net.fetch(url, init),
+    openLoginUrl: (url) => {
+      // only tsh's local callback page; never anything else from its output
+      if (/^http:\/\/(127\.0\.0\.1|localhost):\d+\//.test(url)) void shell.openExternal(url)
+    }
+  })
   registerIpcHandlers()
   createWindow()
   tray = createTray({ open: showWindow, quit: () => app.quit() })

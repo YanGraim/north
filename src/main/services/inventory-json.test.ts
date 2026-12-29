@@ -115,6 +115,26 @@ function roundTrip(repos: Repositories) {
 }
 
 describe('inventory JSON export/import (schemaVersion 3)', () => {
+  it('keeps the Teleport bastion and connector of a connection', () => {
+    const source = createTestRepositories().repos
+    const { group } = seed(source)
+    const teleport = { teleportProxy: 'bastion.example.com', teleportAuth: 'entra' }
+    source.connections.create({
+      groupId: group.id,
+      name: 'node-01',
+      protocol: 'ssh',
+      host: 'node-01',
+      port: 22,
+      username: 'deploy',
+      authMethod: 'teleport',
+      ...teleport
+    })
+    const target = createTestRepositories().repos
+    importInventory(target, roundTrip(source).data)
+    const imported = target.connections.list({}).find((c) => c.name === 'node-01')
+    expect(imported).toMatchObject({ authMethod: 'teleport', ...teleport })
+  })
+
   it('exports workflows, variables and FortiGate VPNs, without users, secrets or OpenVPN', () => {
     const source = createTestRepositories().repos
     seed(source)

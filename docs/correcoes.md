@@ -1,6 +1,6 @@
 # Correções (bugs)
 
-- **Última atualização:** 2026-12-16
+- **Última atualização:** 2026-12-28
 
 Registro de defeitos, regressões e comportamentos inesperados em funcionalidades existentes, da abertura à correção. Procedimento: skill `ciclo-vida-recursos` (Fase 5). Commits de correção usam `fix(scope): ...` com o trailer `Refs: BUG-XXX`.
 
@@ -32,6 +32,7 @@ Registro de defeitos, regressões e comportamentos inesperados em funcionalidade
 | BUG-006 | Parâmetro "Tag de deploy" não lista tags no workflow da organização | REC-024 | Alta | todas | ✅ Corrigido | 2026-11-12 | 2026-11-15 (0.1.56) |
 | BUG-007 | Organização cujo servidor não existe mais não pode ser removida | REC-022 | Média | todas | ✅ Corrigido | 2026-12-03 | 2026-12-03 |
 | BUG-008 | "Tag de deploy" falha com erro gigante quando o `.git` do servidor é de outro usuário | REC-024 | Alta | todas | ✅ Corrigido | 2026-12-16 | 2026-12-16 |
+| BUG-009 | Login do Teleport falha quando o padrão do cluster é senha e há SSO | REC-032 | Alta | todas | 🔄 Em correção | 2026-12-28 | — |
 
 ## Detalhamento
 
@@ -211,6 +212,26 @@ Os erros de listagem passam a ocultar senha Git, `user:senha@` da URL, token Bas
 **Solução:** quando o fetch falha por permissão, o North tenta `sudo` sem senha (`sudo -n true` para detectar NOPASSWD) e, se não der, lista com `git ls-remote --tags`, que não grava nada. O erro restante vira um resumo ("Sem permissão para gravar em …/.git (N refs)"). Junto: chave SSH do Git (deploy key) nas credenciais da conexão e variáveis do workflow com valor padrão (`{{API_DIR}}`), que o grupo pode trocar.
 **Arquivos:** `src/main/services/workflows/list-git-tags-service.ts`, `src/main/services/workflows/auth-wrap.ts`, `src/main/services/workflows/step-registry.ts`, `src/main/services/workflows/workflow-service.ts`, `src/renderer/src/features/workflows/ConnectionSecretsSection.tsx`, `src/renderer/src/features/workflows/WorkflowVariablesEditor.tsx`
 **Corrigido em:** 2026-12-16
+
+### BUG-009 — Login do Teleport falha quando o padrão do cluster é senha e há SSO
+
+- **Área / Recurso:** REC-032 (SSH via Teleport)
+- **Severidade:** Alta (não dá para conectar pelo bastion)
+- **Plataforma:** todas (visto no Windows, `0.1.69-beta.1`, `tsh` 18.11.10)
+- **Status:** 🔄 Em correção
+- **Reportado em:** 2026-12-28
+
+**Passos para reproduzir:**
+1. Usar um bastion com login local como padrão e um conector SSO (ex.: `entra`).
+2. Conectar sem certificado válido.
+
+**Esperado:** o navegador abrir o login SSO.
+**Atual:** "cannot perform password login without a terminal"; o navegador não abre.
+
+**Causa raiz:** o North rodava `tsh login` sem `--auth`, então o `tsh` usava o padrão do cluster (senha), que exige um terminal.
+
+**Solução:** campo opcional "Conector de login (SSO)" na conexão. Em branco, o North lê `/web/config.js` do bastion (JSON, sem `eval`) e usa o conector quando há só um; com vários, pede para informar; se a leitura falhar, segue sem `--auth`. O erro do `tsh` virou uma orientação em português. Junto: aviso quando o certificado não permite encaminhar o agente SSH.
+**Arquivos:** `src/main/protocols/teleport/connector.ts`, `src/main/protocols/teleport/tsh.ts`, `src/main/protocols/ssh-auth.ts`, `src/renderer/src/features/inventory/ConnectionFormDialog.tsx`
 
 <!--
 ### BUG-XXX — <Título>

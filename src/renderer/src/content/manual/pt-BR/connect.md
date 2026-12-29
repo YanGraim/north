@@ -16,6 +16,17 @@ No botão **Conectar**, o menu split também lista workflows do grupo. Você pod
 
 Na primeira conexão SSH, o North pede confirmação da chave do host. Aceite só se o fingerprint bater com o esperado.
 
+## Teleport (bastion)
+
+Quando o servidor só aceita acesso pelo Teleport, escolha **Autenticação → Teleport** numa conexão SSH:
+
+- **Bastion do Teleport:** o endereço que você usa no navegador (ex.: `bastion.empresa.com`).
+- **Host:** o nome do servidor como aparece no Teleport.
+- **Usuário:** o login no servidor (ex.: `deploy`).
+- **Conector de login (SSO):** opcional. Em branco, o North descobre o conector no bastion. Preencha com o nome dele (ex.: `entra`) se o bastion tiver mais de um ou se aparecer o aviso de login por senha.
+
+O North usa o **`tsh` instalado** no seu computador ([goteleport.com/download](https://goteleport.com/download)). Na primeira conexão, e quando o certificado expira, o login abre no navegador; depois disso terminal, arquivos, logs, túneis, workflows e pipelines funcionam pelo bastion. A chave do servidor é conferida pela autoridade do cluster, então não aparece a confirmação de host key. Numa organização, cada pessoa faz o próprio login.
+
 ## Agente SSH (git no servidor)
 
 Para rodar `git pull`/`git push` dentro de um servidor usando a chave do **seu** computador (sem copiá-la para lá), ligue **Encaminhar agente SSH (ssh -A)** na conexão. É o mesmo que `ssh -A` no terminal e vem desligado por padrão.
@@ -24,7 +35,7 @@ Para rodar `git pull`/`git push` dentro de um servidor usando a chave do **seu**
 2. Ligue a opção na conexão e conecte.
 3. No servidor, teste com `ssh -T git@seu-gitlab` (ou o comando que o seu GitLab indicar).
 
-Ligue só em servidores confiáveis: quem tiver root no servidor pode usar o agente enquanto a sessão estiver aberta. Se o agente não estiver rodando ou o servidor bloquear o encaminhamento, a sessão abre normalmente, só sem o agente, e o North mostra um aviso amarelo no terminal dizendo o motivo.
+Ligue só em servidores confiáveis: quem tiver root no servidor pode usar o agente enquanto a sessão estiver aberta. Se o agente não estiver rodando ou o servidor bloquear o encaminhamento, a sessão abre normalmente, só sem o agente, e o North mostra um aviso amarelo no terminal dizendo o motivo. Pelo Teleport, o encaminhamento também depende de o seu certificado permitir (`permit-agent-forwarding`).
 
 ## Terminal
 

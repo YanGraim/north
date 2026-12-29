@@ -31,7 +31,22 @@ export const ConnectionProtocolSchema = z.enum([
 
 export type ConnectionProtocol = z.infer<typeof ConnectionProtocolSchema>
 
-export const AuthMethodSchema = z.enum(['password', 'key', 'agent', 'none'])
+/** `teleport`: through a Teleport bastion with the user's `tsh` login (IDEIA-028). */
+export const AuthMethodSchema = z.enum(['password', 'key', 'agent', 'none', 'teleport'])
+
+/** `bastion.example.com:443`: the Teleport proxy of an SSH connection with `authMethod: teleport`. */
+export const TeleportProxySchema = z
+  .string()
+  .trim()
+  .max(255)
+  .regex(/^[a-z0-9.-]+(:\d{1,5})?$/i)
+  .nullable()
+
+/** Name of a Teleport login connector (`tsh login --auth`). */
+export const TELEPORT_AUTH_PATTERN = /^[A-Za-z0-9._-]+$/
+
+/** SSO connector for the Teleport login; null lets North find it on the bastion. */
+export const TeleportAuthSchema = z.string().trim().max(128).regex(TELEPORT_AUTH_PATTERN).nullable()
 
 export type AuthMethod = z.infer<typeof AuthMethodSchema>
 
@@ -86,6 +101,10 @@ export const ConnectionSchema = z.object({
   defaultCommand: z.string().nullable(),
   /** Remote directory the SSH shell and its SFTP browser open in. Blank means the login directory. */
   startupDirectory: StartupDirectorySchema.default(null),
+  /** Teleport proxy when `authMethod` is `teleport`; `host` is then the node and `username` the login. */
+  teleportProxy: TeleportProxySchema.default(null),
+  /** SSO connector for the Teleport login; null = found on the bastion. */
+  teleportAuth: TeleportAuthSchema.default(null),
   /** Remote log files an SSH connection can follow. Empty means no live tail. */
   logFiles: LogFilesParsedSchema.default([]),
   notes: z.string().nullable(),
@@ -125,6 +144,8 @@ export const CreateConnectionInputSchema = z.object({
   jumpHostId: IdSchema.nullable().optional(),
   defaultCommand: z.string().nullable().optional(),
   startupDirectory: StartupDirectorySchema.optional(),
+  teleportProxy: TeleportProxySchema.optional(),
+  teleportAuth: TeleportAuthSchema.optional(),
   logFiles: LogFilesParsedSchema.optional(),
   notes: z.string().nullable().optional(),
   os: z.string().nullable().optional(),

@@ -276,6 +276,19 @@ jobs:
             exit 1
           fi
 
+      # With the GitHub provider electron-builder always writes latest*.yml,
+      # also for a beta version. The Beta channel reads beta*.yml (REC-031):
+      # betas and stable releases both have to be offered there.
+      - name: Beta channel files
+        shell: bash
+        run: |
+          for f in release/latest*.yml; do
+            [ -e "$f" ] || continue
+            b="release/beta${f#release/latest}"
+            [ -e "$b" ] || cp "$f" "$b"
+          done
+          ls release/*.yml
+
       - name: Upload release artifacts
         uses: actions/upload-artifact@v4
         with:

@@ -155,7 +155,7 @@
       "restarting": "Reiniciando…",
       "channel": "Canal",
       "stable": "Estable",
-      "beta": "Beta (homologación)",
+      "beta": "Beta",
       "stableHint": "Recibe solo las versiones publicadas.",
       "betaHint": "Recibe también las versiones de prueba, antes que todos. Pueden tener problemas; para volver a Estable, la próxima versión publicada reemplaza la beta."
     },
@@ -354,7 +354,13 @@
       "logFileRemove": "Quitar archivo",
       "logFileInvalid": "Usa una ruta absoluta (/var/log/app.log) o una que empiece con ~/.",
       "logFileDuplicate": "Ese archivo ya está en la lista.",
-      "logFileLabelInvalid": "La etiqueta no puede tener un salto de línea ni pasar de 80 caracteres."
+      "logFileLabelInvalid": "La etiqueta no puede tener un salto de línea ni pasar de 80 caracteres.",
+      "teleportProxy": "Bastión de Teleport",
+      "teleportProxyInvalid": "Indica la dirección de Teleport, p. ej. bastion.example.com",
+      "teleportHint": "Host es el nombre del servidor en Teleport y Usuario es el login en él. Usa el tsh instalado en este equipo; el inicio de sesión se abre en el navegador en la primera conexión.",
+      "teleportAuth": "Conector de inicio de sesión (SSO)",
+      "teleportAuthInvalid": "Usa solo letras, números, puntos, guiones y guiones bajos, p. ej. entra",
+      "teleportAuthHint": "Opcional. Nombre del conector SSO en Teleport (el --auth de tsh). En blanco, North lo descubre solo; indícalo si el bastión tiene más de uno."
     },
     "details": {
       "startupDirectory": "Directorio inicial",
