@@ -10,10 +10,17 @@ import type { WorkspaceRegistry } from '../workspaces/workspace-registry'
 import { createWestCatalog } from './catalog'
 import { linkAddress } from './channel'
 import { westLinkCopy } from './copy'
+import { listenForWest } from './listen'
 import { createWestLink, type StoredLink } from './server'
 
 /** An old request must not surprise the person. */
 const REQUEST_MS = 60_000
+
+/** macOS only lets an app come to the front when it says that it wants to. */
+function comeForward(): void {
+  focusMainWindow()
+  if (process.platform === 'darwin') app.focus({ steal: true })
+}
 
 const FileSchema = z.object({ id: z.uuid(), keyRef: z.string(), createdAt: z.string() })
 
@@ -23,6 +30,8 @@ const FileSchema = z.object({ id: z.uuid(), keyRef: z.string(), createdAt: z.str
  */
 export function registerWestLink(registry: WorkspaceRegistry, vault: CredentialVault): void {
   const file = join(app.getPath('userData'), 'west-link.json')
+  /** Without a keyring (some Linux), the link lasts until North closes. */
+  let unsaved: StoredLink | null = null
 
   const readFile = (): z.infer<typeof FileSchema> | null => {
     try {
@@ -32,22 +41,29 @@ export function registerWestLink(registry: WorkspaceRegistry, vault: CredentialV
     }
   }
   const remove = (): void => {
+    unsaved = null
     const saved = readFile()
     rmSync(file, { force: true })
     if (saved) vault.deleteSecret(saved.keyRef)
   }
   const read = (): StoredLink | null => {
+    if (unsaved) return unsaved
     const saved = readFile()
     if (!saved) return null
     return { id: saved.id, key: vault.resolveSecret(saved.keyRef), createdAt: saved.createdAt }
   }
-  const save = ({ id, key, createdAt }: StoredLink): void => {
+  const save = (link: StoredLink): void => {
     remove()
+    if (!vault.isEncryptionAvailable()) {
+      unsaved = link
+      return
+    }
+    const { id, key, createdAt } = link
     writeFileSync(file, `${JSON.stringify({ id, keyRef: vault.setSecret(key), createdAt })}\n`)
   }
 
   ipcMain.handle(IpcChannels.WEST_LINK_GET, (): WestLinkState => {
-    return { since: readFile()?.createdAt ?? null }
+    return { since: (unsaved ?? readFile())?.createdAt ?? null }
   })
   ipcMain.handle(IpcChannels.WEST_LINK_REMOVE, (): WestLinkState => {
     remove()
@@ -65,15 +81,13 @@ export function registerWestLink(registry: WorkspaceRegistry, vault: CredentialV
   const request = (next: WestRequest): boolean => {
     if (waiting && waiting.until > Date.now()) return false
     waiting = { request: next, until: Date.now() + REQUEST_MS }
-    focusMainWindow()
+    comeForward()
     for (const window of BrowserWindow.getAllWindows()) {
       window.webContents.send(IpcChannels.WEST_LINK_REQUESTED)
     }
     return true
   }
 
-  // West only ships for Windows.
-  if (process.platform !== 'win32') return
   const server = createWestLink({
     read,
     save,
@@ -81,7 +95,7 @@ export function registerWestLink(registry: WorkspaceRegistry, vault: CredentialV
     catalog: createWestCatalog(registry),
     request,
     confirm: async (code, signal) => {
-      focusMainWindow()
+      comeForward()
       const copy = westLinkCopy(readAppLocale(app.getPath('userData')), code)
       const { response } = await dialog.showMessageBox({
         type: 'question',
@@ -97,7 +111,9 @@ export function registerWestLink(registry: WorkspaceRegistry, vault: CredentialV
       return response === 1
     }
   })
-  server.on('error', (error) => console.error('[west-link]', error))
-  server.listen(linkAddress(app.isPackaged))
+  const report = (error: unknown): void => console.error('[west-link]', error)
+  void listenForWest(server, linkAddress(app.isPackaged))
+    .then(() => server.on('error', report))
+    .catch(report)
   app.on('will-quit', () => server.close())
 }

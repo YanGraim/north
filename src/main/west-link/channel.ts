@@ -12,13 +12,14 @@ import {
 } from 'node:crypto'
 import type { Socket } from 'node:net'
 import { homedir, userInfo } from 'node:os'
+import { join } from 'node:path'
 
 /**
  * The conversation between North and West (ADR 0026). The same file lives in both apps.
  *
- * Any program of this computer can open the pipe, or pretend to be North when it is closed.
+ * Any program of this person can open the channel, or pretend to be North when it is closed.
  * So the first time both show a code made from the keys they exchanged, and from then on
- * everything is sealed with a key that never goes through the pipe.
+ * everything is sealed with a key that never goes through it.
  */
 export const LINK_VERSION = 1
 const KEY_BYTES = 32
@@ -40,8 +41,14 @@ const digest = (...parts: (string | Buffer)[]): Buffer => {
 const derive = (key: Buffer, salt: Buffer, use: string): Buffer =>
   Buffer.from(hkdfSync('sha256', key, salt, `north-west-link ${use}`, KEY_BYTES))
 
-/** One name for each person of the computer. It is not a secret. */
+/**
+ * A pipe on Windows, with one name for each person of the computer. It is not a secret.
+ * On macOS and Linux, a socket in a folder that only this person opens.
+ */
 export function linkAddress(isPackaged: boolean): string {
+  if (process.platform !== 'win32') {
+    return join(homedir(), '.north-west', isPackaged ? 'link.sock' : 'link-dev.sock')
+  }
   const person = digest(userInfo().username, homedir().toLowerCase()).toString('hex').slice(0, 24)
   return `\\\\.\\pipe\\north-west-link-${person}${isPackaged ? '' : '-dev'}`
 }
