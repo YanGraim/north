@@ -50,7 +50,13 @@ export function registerWestLink(registry: WorkspaceRegistry, vault: CredentialV
     if (unsaved) return unsaved
     const saved = readFile()
     if (!saved) return null
-    return { id: saved.id, key: vault.resolveSecret(saved.keyRef), createdAt: saved.createdAt }
+    try {
+      return { id: saved.id, key: vault.resolveSecret(saved.keyRef), createdAt: saved.createdAt }
+    } catch {
+      // The system no longer opens the key. Without a link, West asks the person to connect again.
+      remove()
+      return null
+    }
   }
   const save = (link: StoredLink): void => {
     remove()
