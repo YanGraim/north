@@ -5,13 +5,17 @@ import {
   ContextMenuLabel,
   ContextMenuTrigger
 } from '@renderer/components/ui/context-menu'
+import { WestInstallDialog } from '@renderer/features/west/WestInstallDialog'
 import { useClients } from '@renderer/hooks/use-clients'
 import { useWorkspaceHref } from '@renderer/hooks/use-workspaces'
+import { toastError } from '@renderer/lib/toast'
 import { cn } from '@renderer/lib/utils'
 import { useSessionsStore, WORKSPACE_TAB_ID } from '@renderer/stores/sessions-store'
 import { useUiStore } from '@renderer/stores/ui-store'
 import northIcon from '@resources/icon.png'
+import type { WestOffer } from '@shared/ipc'
 import { CodeXml, Settings } from 'lucide-react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation } from 'react-router-dom'
 import { CLIENTS_ROUTE, OPTIONAL_ROUTES, type RailRoute } from './nav-items'
@@ -29,17 +33,33 @@ const IDLE = 'text-muted hover:bg-surface-elevated/50 hover:text-foreground'
 
 function WestButton(): React.JSX.Element {
   const { t } = useTranslation()
+  const [offer, setOffer] = useState<WestOffer | null>(null)
+  const [busy, setBusy] = useState(false)
+  const open = async (): Promise<void> => {
+    setBusy(true)
+    try {
+      setOffer(await window.north.openWest())
+    } catch (error) {
+      toastError(error)
+    } finally {
+      setBusy(false)
+    }
+  }
   return (
-    <button
-      type="button"
-      title={t('rail.westHint')}
-      data-testid="rail-west"
-      onClick={() => void window.north.openWest()}
-      className={cn(ITEM, IDLE)}
-    >
-      <CodeXml className="size-[19px] shrink-0" />
-      <span className="max-w-full truncate px-0.5">{t('rail.west')}</span>
-    </button>
+    <>
+      <button
+        type="button"
+        title={t('rail.westHint')}
+        data-testid="rail-west"
+        disabled={busy}
+        onClick={() => void open()}
+        className={cn(ITEM, IDLE)}
+      >
+        <CodeXml className="size-[19px] shrink-0" />
+        <span className="max-w-full truncate px-0.5">{t('rail.west')}</span>
+      </button>
+      {offer ? <WestInstallDialog offer={offer} onClose={() => setOffer(null)} /> : null}
+    </>
   )
 }
 

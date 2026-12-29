@@ -143,7 +143,14 @@ function openContainerLogs(
 
 const api: NorthApi = {
   getVersion: (): Promise<string> => ipcRenderer.invoke(IpcChannels.APP_GET_VERSION),
-  openWest: (): Promise<void> => ipcRenderer.invoke(IpcChannels.APP_OPEN_WEST),
+  openWest: () => ipcRenderer.invoke(IpcChannels.APP_OPEN_WEST),
+  installWest: () => ipcRenderer.invoke(IpcChannels.APP_INSTALL_WEST),
+  cancelWest: () => ipcRenderer.invoke(IpcChannels.APP_CANCEL_WEST),
+  onWestProgress: (listener) => {
+    const handler = (_event: unknown, percent: number): void => listener(percent)
+    ipcRenderer.on(IpcChannels.APP_WEST_PROGRESS, handler)
+    return () => ipcRenderer.removeListener(IpcChannels.APP_WEST_PROGRESS, handler)
+  },
   westLink: {
     get: () => ipcRenderer.invoke(IpcChannels.WEST_LINK_GET),
     remove: () => ipcRenderer.invoke(IpcChannels.WEST_LINK_REMOVE),
