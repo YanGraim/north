@@ -1,4 +1,7 @@
-export { type IpcChannel, IpcChannels } from './channels'
+export {
+  type IpcChannel,
+  IpcChannels
+} from './channels'
 export type {
   AppLocale,
   CloseToTrayState,
@@ -6,5 +9,7 @@ export type {
   InvokeChannel,
   InvokeResult,
   IpcInvokeMap,
-  NorthApi
+  NorthApi,
+  WestLinkState,
+  WestRequest
 } from './contract'

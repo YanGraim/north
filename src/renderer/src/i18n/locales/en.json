@@ -65,6 +65,9 @@
       "closeToTrayLocked": "With a VPN saved, closing the window always keeps North in the tray.",
       "vpnNotifications": "VPN notifications",
       "vpnNotificationsHint": "Notify when a VPN connects, disconnects, or drops.",
+      "west": "West",
+      "westDisconnect": "Disconnect",
+      "westHint": "West is connected since {{date}}. It only sees the names of clients, SSH servers and workflows, and can ask to open a server here.",
       "nativeTitleBar": "Use the system title bar",
       "nativeTitleBarHint": "Applies the next time North starts. Useful on desktops that don't draw the window buttons."
     },
@@ -1789,5 +1792,9 @@
     "label": "Name",
     "path": "Git folder on the server",
     "save": "Watch"
+  },
+  "west": {
+    "runDescription": "Asked by West. It will run on {{server}} ({{workspace}}). Check before running.",
+    "missing": "The server or workflow West asked for no longer exists, or you have no access to it."
   }
 }

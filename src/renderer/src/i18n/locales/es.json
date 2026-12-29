@@ -65,6 +65,9 @@
       "closeToTrayLocked": "Con una VPN registrada, cerrar la ventana siempre deja North en la bandeja.",
       "vpnNotifications": "Avisos de VPN",
       "vpnNotificationsHint": "Avisa cuando una VPN se conecta, se desconecta o pierde la conexión.",
+      "west": "West",
+      "westDisconnect": "Desconectar",
+      "westHint": "West está conectada desde el {{date}}. Solo ve los nombres de clientes, servidores SSH y workflows, y puede pedir abrir un servidor aquí.",
       "nativeTitleBar": "Usar la barra de título del sistema",
       "nativeTitleBarHint": "Se aplica al próximo inicio de North. Útil en escritorios que no dibujan los botones de la ventana."
     },
@@ -1789,5 +1792,9 @@
     "label": "Nombre",
     "path": "Carpeta git en el servidor",
     "save": "Seguir"
+  },
+  "west": {
+    "runDescription": "Pedido por West. Se ejecutará en {{server}} ({{workspace}}). Revisa antes de ejecutar.",
+    "missing": "El servidor o el workflow que pidió West ya no existe, o no tienes acceso."
   }
 }

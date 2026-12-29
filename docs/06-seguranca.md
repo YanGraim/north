@@ -104,3 +104,11 @@ O editor externo ([REC-014](./recursos/rec-014-editar-arquivo-remoto/especificac
 - **`auth` nos steps:** `auth: [sudo, git]` usa as credenciais da conexão (as mesmas dos workflows, no cofre deste computador), resolvidas no main na hora do step e embrulhadas como nos workflows (askpass, chave em arquivo temporário 600 apagado no fim, `sudo -S` pelo stdin). Os valores usados entram na máscara do log. Sudo sem senha só é usado quando `sudo -n true` passa.
 - **Versões nos servidores:** a leitura usa só comandos git de consulta, numa sessão `exec` com as mesmas checagens de VPN e chave do host. Na organização, ler e gravar a leitura exige ver a conexão; acompanhar ou remover uma pasta exige editar a conexão.
 - **Fechar o app:** com gatilho ativo ou execução em andamento, fechar a janela mantém o app na bandeja, e sair dele pede confirmação. As execuções interrompidas viram `cancelled` na próxima abertura.
+
+## Ligação com a West (ADR 0025)
+
+- Named pipe do Windows, sem porta de rede. Abrir o pipe não dá acesso: o usuário autoriza comparando um código nos dois apps.
+- Conversas seladas com AES-256-GCM; a chave fica no vault e é apagada em **Desconectar**.
+- A West só recebe ids e nomes de clientes, servidores SSH e workflows (e a cor do cliente). Nunca endereços, usuários, anotações ou credenciais.
+- Ela pode pedir para abrir um SSH no North. Workflow só roda depois da confirmação na tela do North.
+- Dados de organização seguem o acesso da pessoa e a West grava só os ids do vínculo.

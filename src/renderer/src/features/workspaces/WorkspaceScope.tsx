@@ -1,4 +1,5 @@
 import { AppShell } from '@renderer/components/layout/AppShell'
+import { WestRequests } from '@renderer/features/west/WestRequests'
 import {
   RootQueryClientContext,
   useWorkspaceHref,
@@ -115,6 +116,7 @@ export function WorkspaceScope(): React.JSX.Element | null {
       <WorkspaceContext.Provider value={activation.workspace}>
         <QueryClientProvider client={clientFor(workspaceId)}>
           <AppShell />
+          <WestRequests />
         </QueryClientProvider>
       </WorkspaceContext.Provider>
     </RootQueryClientContext.Provider>
