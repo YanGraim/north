@@ -38,6 +38,7 @@ import { registerTunnelHandlers } from './tunnels'
 import { registerUpdateHandlers } from './updates'
 import { registerVaultHandlers } from './vault'
 import { registerVpnHandlers } from './vpn'
+import { registerWindowHandlers } from './window'
 import { registerWorkflowHandlers } from './workflows'
 import { registerWorkspaceHandlers } from './workspaces'
 
@@ -86,6 +87,7 @@ export function registerIpcHandlers(): void {
   ipcMain.handle(IpcChannels.APP_GET_VERSION, (): string => {
     return app.getVersion()
   })
+  registerWindowHandlers()
   registerWestHandlers()
   ipcMain.handle(IpcChannels.APP_GET_IDENTITY, () => ({
     osUsername: os.userInfo().username

@@ -1,7 +1,7 @@
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
 import { writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import { NATIVE_CHROME, TITLEBAR_OVERLAY_HEIGHT } from '@shared/lib/theme'
+import { NATIVE_CHROME } from '@shared/lib/theme'
 import { app, BrowserWindow, dialog, Notification, net, shell, type Tray } from 'electron'
 import icon from '../../resources/icon.png?asset'
 import { isQuitting, markQuitting } from './app-quit'
@@ -17,13 +17,13 @@ import { closeAllLogFollowWindows } from './log-follow-windows'
 import { setMainWindowFocuser } from './main-window'
 import { setTeleportProvider } from './protocols/ssh-auth'
 import { createTray } from './tray'
+import { enableCustomControls } from './window-controls'
 import {
   pinCloseToTrayOn,
   readAppLocale,
   readNativeTitleBar,
   readWindowPrefs
 } from './window-prefs'
-import { markTitleBarOverlay } from './window-theme'
 
 // Must run before any app.getPath('userData') / DB access so paths match productName.
 app.setName('North')
@@ -82,14 +82,7 @@ function createWindow(): void {
             titleBarStyle: 'hiddenInset' as const,
             trafficLightPosition: { x: 16, y: 16 }
           }
-        : {
-            titleBarStyle: 'hidden' as const,
-            titleBarOverlay: {
-              color: NATIVE_CHROME.dark.overlayColor,
-              symbolColor: NATIVE_CHROME.dark.overlaySymbol,
-              height: TITLEBAR_OVERLAY_HEIGHT
-            }
-          }),
+        : { titleBarStyle: 'hidden' as const }),
     backgroundColor: NATIVE_CHROME.dark.background,
     ...(process.platform === 'linux' ? { icon } : {}),
     webPreferences: {
@@ -101,7 +94,7 @@ function createWindow(): void {
   })
 
   mainWindow = window
-  if (process.platform !== 'darwin') markTitleBarOverlay(window)
+  if (!isMac && !nativeFrame) enableCustomControls(window)
 
   window.on('ready-to-show', () => {
     window.show()

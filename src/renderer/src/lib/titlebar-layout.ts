@@ -1,12 +1,11 @@
 import type { CSSProperties } from 'react'
 
-/** Overlay content box: starts at x=0 so env(titlebar-area-width) does not sit under caption buttons. */
-export function titlebarContentStyle(isMac: boolean): CSSProperties | undefined {
-  if (isMac) return undefined
-  return {
-    width: 'env(titlebar-area-width, 100%)',
-    marginLeft: 'env(titlebar-area-x, 0px)'
-  }
+/** Room for the three window buttons (WindowControls), including the right margin. */
+export const WINDOW_CONTROLS_WIDTH = 108
+
+/** Keeps the titlebar content clear of the window buttons when North draws them. */
+export function titlebarContentStyle(customControls: boolean): CSSProperties | undefined {
+  return customControls ? { width: `calc(100% - ${WINDOW_CONTROLS_WIDTH}px)` } : undefined
 }
 
 export function titlebarHeaderClass(isMac: boolean): string {
@@ -14,5 +13,5 @@ export function titlebarHeaderClass(isMac: boolean): string {
 }
 
 export function titlebarInnerClass(isMac: boolean): string {
-  return isMac ? 'w-full pl-16' : 'pl-4 pr-2'
+  return isMac ? 'w-full pl-16' : 'w-full pl-4 pr-2'
 }

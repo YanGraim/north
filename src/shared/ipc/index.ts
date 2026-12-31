@@ -14,5 +14,6 @@ export type {
   WestInstallResult,
   WestLinkState,
   WestOffer,
-  WestRequest
+  WestRequest,
+  WindowState
 } from './contract'

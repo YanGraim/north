@@ -2,6 +2,12 @@
   "app": {
     "name": "North"
   },
+  "windowControls": {
+    "minimize": "Minimize",
+    "maximize": "Maximize",
+    "restore": "Restore",
+    "close": "Close"
+  },
   "nav": {
     "overview": "Overview",
     "dashboard": "Dashboard",

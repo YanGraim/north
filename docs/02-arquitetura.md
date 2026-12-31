@@ -117,6 +117,7 @@ src/
 
 ## Janela
 
-- `titleBarStyle: 'hiddenInset'` (traffic lights no macOS)
+- macOS: `titleBarStyle: 'hiddenInset'` (traffic lights nativos)
+- Windows e Linux: `titleBarStyle: 'hidden'`, sem `titleBarOverlay`. O renderer desenha minimizar, maximizar e fechar (`WindowControls`) e age pelos canais `window:*`, que só valem para a janela que chamou. No Linux, a opção de barra nativa desliga esses botões
 - Fundo nativo acompanha o tema (`#0a0e17` / `#f1f5f9`); layout de três painéis (sidebar / lista / detalhes)
 - Abas de sessão ocupam a área de trabalho quando uma conexão está ativa

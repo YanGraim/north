@@ -1,4 +1,4 @@
-import { IpcChannels, type NorthApi } from '@shared/ipc'
+import { IpcChannels, type NorthApi, type WindowState } from '@shared/ipc'
 import type { FsEditNotice } from '@shared/lib/remote-edit'
 import type {
   FsCancelInput,
@@ -173,6 +173,19 @@ const api: NorthApi = {
     ipcRenderer.invoke(IpcChannels.APP_SET_VPN_NOTIFICATIONS, enabled),
   getNativeTitleBar: () => ipcRenderer.invoke(IpcChannels.APP_GET_NATIVE_TITLE_BAR),
   setNativeTitleBar: (enabled) => ipcRenderer.invoke(IpcChannels.APP_SET_NATIVE_TITLE_BAR, enabled),
+  window: {
+    getState: () => ipcRenderer.invoke(IpcChannels.WINDOW_GET_STATE),
+    minimize: () => ipcRenderer.invoke(IpcChannels.WINDOW_MINIMIZE),
+    toggleMaximize: () => ipcRenderer.invoke(IpcChannels.WINDOW_TOGGLE_MAXIMIZE),
+    close: () => ipcRenderer.invoke(IpcChannels.WINDOW_CLOSE),
+    onStateChanged: (listener) => {
+      const handler = (_event: Electron.IpcRendererEvent, state: WindowState): void => {
+        listener(state)
+      }
+      ipcRenderer.on(IpcChannels.WINDOW_STATE_CHANGED, handler)
+      return () => ipcRenderer.removeListener(IpcChannels.WINDOW_STATE_CHANGED, handler)
+    }
+  },
   listExternalEditors: () => ipcRenderer.invoke(IpcChannels.SETTINGS_LIST_EXTERNAL_EDITORS),
   saveExternalEditors: (input) =>
     ipcRenderer.invoke(IpcChannels.SETTINGS_SAVE_EXTERNAL_EDITORS, input),

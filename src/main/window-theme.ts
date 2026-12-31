@@ -9,13 +9,6 @@ import { BrowserWindow, nativeTheme, powerMonitor } from 'electron'
 let currentPreference: ThemePreference = 'dark'
 let listening = false
 let boundaryTimer: ReturnType<typeof setTimeout> | null = null
-const overlayWindowIds = new Set<number>()
-
-/** Windows created with `titleBarOverlay`. Others throw if painted with it. */
-export function markTitleBarOverlay(window: BrowserWindow): void {
-  overlayWindowIds.add(window.id)
-  window.on('closed', () => overlayWindowIds.delete(window.id))
-}
 
 /** Frameless windows on Windows lose their surface when another window opens. */
 export function wakeNativeWindows(): void {
@@ -30,13 +23,6 @@ function paintWindows(preference: ThemePreference): void {
   for (const win of BrowserWindow.getAllWindows()) {
     if (win.isDestroyed()) continue
     win.setBackgroundColor(chrome.background)
-    if (process.platform !== 'darwin' && overlayWindowIds.has(win.id)) {
-      win.setTitleBarOverlay({
-        color: chrome.overlayColor,
-        symbolColor: chrome.overlaySymbol,
-        height: chrome.overlayHeight
-      })
-    }
   }
 }
 
@@ -65,7 +51,7 @@ function scheduleAutomaticRepaint(): void {
 }
 
 /**
- * Keeps AppKit traffic lights / Windows overlay in sync with the renderer theme.
+ * Keeps AppKit traffic lights and the native background in sync with the renderer theme.
  * Unfocused macOS buttons pick their gray from the native appearance — if the
  * window stays "dark" while CSS is light, they vanish on the titlebar.
  */
