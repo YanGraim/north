@@ -64,6 +64,29 @@ function directoryFavoriteApi() {
   }
 }
 
+function createWindowMock() {
+  let state = { customControls: true, maximized: false }
+  const listeners = new Set<(next: typeof state) => void>()
+  const record = (action: string): void => {
+    document.documentElement.dataset.windowAction = action
+  }
+  return {
+    getState: async () => state,
+    minimize: async () => record('minimize'),
+    toggleMaximize: async () => {
+      state = { ...state, maximized: !state.maximized }
+      for (const listener of listeners) listener(state)
+    },
+    close: async () => record('close'),
+    onStateChanged: (listener: (next: typeof state) => void) => {
+      listeners.add(listener)
+      return () => {
+        listeners.delete(listener)
+      }
+    }
+  }
+}
+
 function logFollowsMock() {
   return {
     list: async () => [],
@@ -1149,6 +1172,7 @@ export function installMockNorth(opts?: {
     }
     const api = {
       getVersion: async () => '0.0.0-e2e',
+      window: createWindowMock(),
       openWest: async () => {
         document.documentElement.dataset.westOpened = 'true'
         return null
@@ -1287,6 +1311,7 @@ export function installMockNorth(opts?: {
 
   const api = {
     getVersion: async () => '0.0.0-e2e',
+    window: createWindowMock(),
     openWest: async () => {
       document.documentElement.dataset.westOpened = 'true'
       return null
@@ -1707,6 +1732,7 @@ function installDatabaseMock(workflowsApi: ReturnType<typeof createWorkflowsApi>
 
   const api = {
     getVersion: async () => '0.0.0-e2e',
+    window: createWindowMock(),
     openWest: async () => {
       document.documentElement.dataset.westOpened = 'true'
       return null

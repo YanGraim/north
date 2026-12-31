@@ -73,7 +73,7 @@ Três painéis:
 2. **Lista** — conexões do contexto da rota, com breadcrumb, ordenação e botão primário **Nova conexão** sempre visível
 3. **Detalhes** — seções Acesso / Organização / Operação / Metadados; ações Editar + Conectar (Parte 6) no header
 
-Titlebar frameless (`hiddenInset`) com região de drag. Painéis lista/detalhes redimensionáveis; tamanhos persistidos em `localStorage`.
+Titlebar frameless com região de drag. No Windows e no Linux os botões da janela são do North (`WindowControls`: `Button` ghost `icon-xs`, fechar com hover vermelho) e ficam acima dos diálogos. Painéis lista/detalhes redimensionáveis; tamanhos persistidos em `localStorage`.
 
 ## Navegação e atalhos
 

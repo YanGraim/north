@@ -91,7 +91,7 @@ describe('resolveNativeTheme', () => {
 describe('nativeChromeFor', () => {
   it('uses the light background so inactive traffic lights stay visible', () => {
     expect(nativeChromeFor('light', true).background).toBe(NATIVE_CHROME.light.background)
-    expect(nativeChromeFor('system', false).overlayColor).toBe(NATIVE_CHROME.light.overlayColor)
+    expect(nativeChromeFor('system', false).background).toBe(NATIVE_CHROME.light.background)
     expect(nativeChromeFor('automatic', true, local(2026, 10, 30, 9, 0)).background).toBe(
       NATIVE_CHROME.light.background
     )

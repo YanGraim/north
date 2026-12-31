@@ -1,6 +1,7 @@
 import { Button } from '@renderer/components/ui/button'
 import { VpnTitlebarIndicator } from '@renderer/features/vpns/VpnTitlebarIndicator'
 import { useAppVersion } from '@renderer/hooks/use-app-version'
+import { useWindowState } from '@renderer/hooks/use-window-state'
 import { isApplePlatform } from '@renderer/lib/platform'
 import {
   titlebarContentStyle,
@@ -19,6 +20,7 @@ export function Titlebar(): React.JSX.Element {
   const setSessionPanelOpen = useUiStore((s) => s.setSessionPanelOpen)
   const onWorkspace = useSessionsStore((s) => s.activeTabId === WORKSPACE_TAB_ID)
   const isMac = isApplePlatform()
+  const customControls = useWindowState()?.customControls ?? false
 
   return (
     <header
@@ -29,7 +31,7 @@ export function Titlebar(): React.JSX.Element {
     >
       <div
         className={cn('flex items-center justify-between', titlebarInnerClass(isMac))}
-        style={titlebarContentStyle(isMac)}
+        style={titlebarContentStyle(customControls)}
       >
         <div className="flex items-center gap-2">
           <Button

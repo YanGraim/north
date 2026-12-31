@@ -196,7 +196,8 @@ html.light {
 
   .titlebar button,
   .titlebar a,
-  .titlebar input {
+  .titlebar input,
+  .window-controls {
     -webkit-app-region: no-drag;
   }
 

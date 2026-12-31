@@ -11,18 +11,12 @@ const AUTOMATIC_BOUNDARY_RETRY_MS = 1000
 /** Native window chrome — keep in sync with `html.dark` / `html.light` tokens. */
 export const NATIVE_CHROME = {
   dark: {
-    background: '#0a0e17',
-    overlayColor: '#0f1520',
-    overlaySymbol: '#e8edf7'
+    background: '#0a0e17'
   },
   light: {
-    background: '#f1f5f9',
-    overlayColor: '#ffffff',
-    overlaySymbol: '#0f172a'
+    background: '#f1f5f9'
   }
 } as const
-
-export const TITLEBAR_OVERLAY_HEIGHT = 44
 
 export function isThemePreference(value: unknown): value is ThemePreference {
   return value === 'dark' || value === 'light' || value === 'system' || value === 'automatic'
@@ -77,7 +71,6 @@ export function nativeChromeFor(
   const resolved = resolveNativeTheme(preference, systemIsDark, now)
   return {
     resolved,
-    overlayHeight: TITLEBAR_OVERLAY_HEIGHT,
     ...NATIVE_CHROME[resolved]
   }
 }

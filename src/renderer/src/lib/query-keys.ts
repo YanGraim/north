@@ -3,6 +3,7 @@ import type { ListAccessesFilter, ListConnectionsFilter, ListHistoryFilter } fro
 export const queryKeys = {
   app: {
     version: ['app', 'version'] as const,
+    windowState: ['app', 'window-state'] as const,
     identity: ['app', 'identity'] as const
   },
   workspaces: {

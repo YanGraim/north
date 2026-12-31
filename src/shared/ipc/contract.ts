@@ -254,6 +254,10 @@ export interface IpcInvokeMap {
   [IpcChannels.APP_SET_VPN_NOTIFICATIONS]: { args: [enabled: boolean]; result: boolean }
   [IpcChannels.APP_GET_NATIVE_TITLE_BAR]: { args: []; result: boolean }
   [IpcChannels.APP_SET_NATIVE_TITLE_BAR]: { args: [enabled: boolean]; result: boolean }
+  [IpcChannels.WINDOW_GET_STATE]: { args: []; result: WindowState }
+  [IpcChannels.WINDOW_MINIMIZE]: { args: []; result: void }
+  [IpcChannels.WINDOW_TOGGLE_MAXIMIZE]: { args: []; result: void }
+  [IpcChannels.WINDOW_CLOSE]: { args: []; result: void }
   [IpcChannels.SETTINGS_LIST_EXTERNAL_EDITORS]: {
     args: []
     result: { editors: ExternalEditor[] }
@@ -1049,6 +1053,13 @@ export type InvokeArgs<C extends InvokeChannel> = IpcInvokeMap[C]['args']
 export type InvokeResult<C extends InvokeChannel> = IpcInvokeMap[C]['result']
 
 /** API tipada exposta ao renderer via contextBridge. */
+export type WindowState = {
+  /** North draws minimize/maximize/close (Windows, and Linux without the system title bar). */
+  customControls: boolean
+  /** Maximized or full screen. */
+  maximized: boolean
+}
+
 export interface NorthApi {
   getVersion: () => Promise<string>
   /** Opens the West IDE. When it is not installed, returns the version to offer. */
@@ -1078,6 +1089,15 @@ export interface NorthApi {
   /** Linux: system title bar instead of North's (takes effect after restarting). */
   getNativeTitleBar: () => Promise<boolean>
   setNativeTitleBar: (enabled: boolean) => Promise<boolean>
+  /** The window that is asking; only acts on windows where North draws the buttons. */
+  window: {
+    getState: () => Promise<WindowState>
+    minimize: () => Promise<void>
+    toggleMaximize: () => Promise<void>
+    /** Same path as the system close button (may hide to the tray). */
+    close: () => Promise<void>
+    onStateChanged: (listener: (state: WindowState) => void) => () => void
+  }
   listExternalEditors: () => Promise<{ editors: ExternalEditor[] }>
   saveExternalEditors: (input: SaveExternalEditorsInput) => Promise<SaveExternalEditorsResult>
   pickExecutable: () => Promise<string | null>
